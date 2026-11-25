@@ -20,14 +20,14 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Área evolutiva | Progresso ativo | DONE | Ativas não concluídas | DEFERRED |
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
-| Ferramentas e documentação | **100%** | 6 | 0 | 0 |
-| Transcrição e áudio | **100%** | 10 | 0 | 2 |
-| Sugestões de IA e qualidade | **88%** | 14 | 2 | 0 |
+| Ferramentas e documentação | **100%** | 7 | 0 | 0 |
+| Transcrição e áudio | **63%** | 10 | 6 | 3 |
+| Sugestões de IA e qualidade | **78%** | 14 | 4 | 0 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
-| Resultados e fluxo da reunião | **60%** | 3 | 2 | 0 |
+| Resultados e fluxo da reunião | **50%** | 3 | 3 | 0 |
 | Segurança, privacidade e distribuição | **33%** | 3 | 6 | 4 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **85%** | **56** | **10** | **14** |
+| **Total ativo** | **75%** | **57** | **19** | **15** |
 
 ## Fase atual e sequência protegida
 
@@ -50,8 +50,9 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Gates locais e CI básico | T002 | DONE | 100% | Manter lint, formato, tipos, testes e build. |
 | Runner com tarefas/sessões isoladas | T044 | DONE | 100% | Uma tarefa por sessão e commit local verificável. |
 | Roadmap e evidências rastreáveis | T059, T062, T063, T073 | DONE | 100% | Manter áreas, definições e percentuais derivados do backlog em cada mudança de estado/escopo. |
+| Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
 
-## 3. Transcrição e áudio — 100%
+## 3. Transcrição e áudio — 63%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -59,9 +60,13 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Helper Swift, provider e ciclo local | T013–T015, T017–T019 | DONE | 100% | Captura/transcrição local integrada ao Electron e exibida ao vivo. |
 | Remover eco/duplicação | T056 | DONE | 100% | Supressão textual validada no cenário registrado, sem alegar cancelamento acústico universal. |
 | Avaliar e melhorar STT | T057 | DONE | 100% | Avaliação offline e ensaio físico registrados, com limites do corpus. |
+| Corpus multivoz, comparação com Perssua e ajuste do STT | T082, T083, T091 | TODO | 0% | Medir os erros por condição, priorizar uma correção e testá-la em trechos reservados. |
+| Eco com alto-falantes | T084, T085 | TODO | 0% | Comparar bloqueio durante reprodução e cancelamento acústico no Mac. Oferecer controle nas rotas validadas. |
+| Distinguir vozes do sistema | T086 | TODO | 0% | Medir a atribuição local, sobreposição, latência e recursos antes da integração. |
+| Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar viabilidade e termos de distribuição da T086. |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
 
-## 4. Sugestões de IA e qualidade — 88%
+## 4. Sugestões de IA e qualidade — 78%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -70,6 +75,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Prontidão de contexto e agendamento | T058 | DONE | 100% | Gatilhos locais e debounce compartilhado, com pedido manual preservado. |
 | Orçamento por modalidade | T025 | TODO | 0% | Estimar e limitar custo de texto, imagem e áudio remoto. A execução depende da T016, que está adiada. |
 | Avaliação de qualidade e uso | T027 | DONE | 100% | Protocolo offline e comparação real limitada registrados. |
+| Entrevista de TI simulada | T089, T090 | TODO | 0% | Reproduzir a jornada da candidata e avaliar cartões gerados com referência revisada e STT real. |
 | Feedback local dos cartões | T064 | DONE | 100% | Classificações e métricas locais sem persistir conteúdo sensível. |
 | Verificação factual de vídeos | T078 | BLOCKED | 0% | O ensaio com três pedidos encontrou um cartão inesperado para uma afirmação verdadeira. O reteste exige nova autorização. [Evidências da T078](evidence/tasks/T078.md). |
 | Falhas nas sugestões | T079 | DONE | 100% | O painel exibe o motivo da falha e suspende novas tentativas. [Evidências da T079](evidence/tasks/T079.md). |
@@ -85,7 +91,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Redesign da experiência de reunião | T080 | DONE | 100% | Sessão, consentimento e Preferências redesenhados e verificados no Electron em janela normal, compacta e com zoom de 200%. [Comparação visual](evidence/tasks/T080.md). |
 | Múltiplos monitores, histórico, troca de fonte e controles separados | T045, T049–T051 | DEFERRED | — | Retomar somente após evidência de prioridade de uso. |
 
-## 6. Resultados e fluxo da reunião — 60%
+## 6. Resultados e fluxo da reunião — 50%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -93,7 +99,8 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Perfis de reunião | T061 | DONE | 100% | Descoberta, status, entrevista, negociação e revisão técnica; modo sem perfil preservado. |
 | Escolha do assistente por sessão | T075 | DONE | 100% | Cada sessão começa em **Sem perfil**. O usuário escolhe o foco ao habilitar sugestões, com consentimento separado. [Evidências da T075](evidence/tasks/T075.md). |
 | Ações/decisões revisáveis | T066 | TODO | 0% | Confirmar, corrigir ou descartar itens; responsável/prazo só com suporte explícito. |
-| Exportação explícita | T069 | TODO | 0% | Prévia e seleção para Markdown, texto ou JSON; cancelamento não escreve nem envia. |
+| Salvar conversa e sugestões | T088 | TODO | 0% | Preparar uma cópia em memória por escolha da pessoa, revisar e salvar Markdown ao encerrar. |
+| Ampliar a exportação | T069 | TODO | 0% | Acrescentar os resultados revisados na T066 e os formatos texto e JSON à prévia da T088. |
 
 O histórico continua temporário por padrão. Persistência permanente ou sincronização exige tarefa e consentimento próprios.
 
@@ -122,13 +129,13 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 ## Próximas tarefas
 
-T033, T066 e T070 estão elegíveis. Sem uma seleção explícita, o runner escolhe T033 pela ordem do backlog.
+Para os objetivos desta rodada, começar pela **T082**, o corpus compartilhado. Com ele, a comparação com Perssua (T083), o ensaio de eco (T084), a diarização experimental (T086) e o ajuste de STT (T091) têm referência comum. A ausência de saídas externas afeta somente a T083.
 
-1. **T033** valida sessões prolongadas e libera o empacotamento macOS em T034.
-2. **T066** permite revisar os resultados ligados às falas e libera a exportação com prévia em T069.
-3. **T070** entrega o diagnóstico local sanitizado. T034 e T070 liberam o hardening em T072. Depois do hardening, podem avançar a revisão da distribuição (T035) e as atualizações assinadas (T071).
+O salvamento local (T088) e o roteiro textual de entrevista (T089) já têm seus pré-requisitos concluídos. A entrevista com cartões reais (T090) usa os dois replays e depende de autorização específica para o ensaio.
 
-O runner executa tarefas elegíveis em sessões separadas. Captura, envio, custos e distribuição continuam sujeitos às autorizações do projeto.
+T033, T066 e T070 também têm os pré-requisitos concluídos. T033 libera o empacotamento em T034. T066 e T088 convergem na exportação T069. T034 e T070 liberam o hardening em T072.
+
+O runner para enquanto T078 estiver bloqueada. O handoff descreve a condição de retomada. [Estado atual](PROGRESS.md)
 
 ## Guardrails de produto
 
