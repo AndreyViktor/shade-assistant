@@ -22,12 +22,12 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
 | Ferramentas e documentação | **100%** | 7 | 0 | 0 |
 | Transcrição e áudio | **63%** | 10 | 6 | 3 |
-| Sugestões de IA e qualidade | **78%** | 14 | 4 | 0 |
+| Sugestões de IA e qualidade | **83%** | 15 | 3 | 0 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **50%** | 3 | 3 | 0 |
 | Segurança, privacidade e distribuição | **33%** | 3 | 6 | 4 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **75%** | **57** | **19** | **15** |
+| **Total ativo** | **76%** | **58** | **18** | **15** |
 
 ## Fase atual e sequência protegida
 
@@ -66,7 +66,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar viabilidade e termos de distribuição da T086. |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
 
-## 4. Sugestões de IA e qualidade — 78%
+## 4. Sugestões de IA e qualidade — 83%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -77,7 +77,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Avaliação de qualidade e uso | T027 | DONE | 100% | Protocolo offline e comparação real limitada registrados. |
 | Entrevista de TI simulada | T089, T090 | TODO | 0% | Reproduzir a jornada da candidata e avaliar cartões gerados com referência revisada e STT real. |
 | Feedback local dos cartões | T064 | DONE | 100% | Classificações e métricas locais sem persistir conteúdo sensível. |
-| Verificação factual de vídeos | T078 | BLOCKED | 0% | O ensaio com três pedidos encontrou um cartão inesperado para uma afirmação verdadeira. O reteste exige nova autorização. [Evidências da T078](evidence/tasks/T078.md). |
+| Verificação factual de vídeos | T078 | DONE | 100% | Correção verificada na fonte do cartão e abstenção nas frases verdadeira e ambígua do ensaio sintético. [Evidências da T078](evidence/tasks/T078.md). |
 | Falhas nas sugestões | T079 | DONE | 100% | O painel exibe o motivo da falha e suspende novas tentativas. [Evidências da T079](evidence/tasks/T079.md). |
 
 ## 5. UI/UX e overlay — 100%
@@ -135,7 +135,7 @@ O salvamento local (T088) e o roteiro textual de entrevista (T089) já têm seus
 
 T033, T066 e T070 também têm os pré-requisitos concluídos. T033 libera o empacotamento em T034. T066 e T088 convergem na exportação T069. T034 e T070 liberam o hardening em T072.
 
-O runner para enquanto T078 estiver bloqueada. O handoff descreve a condição de retomada. [Estado atual](PROGRESS.md)
+O runner pode executar a T082 selecionada em sessão própria. [Estado atual](PROGRESS.md)
 
 ## Guardrails de produto
 

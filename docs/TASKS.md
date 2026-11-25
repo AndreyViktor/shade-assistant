@@ -132,7 +132,7 @@ Planejado após o relato de uso real: transcrição precisa permanecer visível 
 
 | ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
 | --- | --- | --- | --- | --- |
-| T078 | BLOCKED | T057,T058,T061,T075 | Perfil de verificação factual para áudio de vídeos | Três chamadas sintéticas autorizadas: correção com fonte consultada aceita após ajuste, mas frase correta gerou card inesperado. Instrução de abstenção reforçada sem validação real posterior; falta avaliar o conteúdo e repetir os casos com nova autorização para chamadas pagas. [Evidências e limites](evidence/tasks/T078.md). |
+| T078 | DONE | T057,T058,T061,T075 | Perfil de verificação factual para áudio de vídeos | Reteste real com texto sintético. Frases verdadeira e ambígua geraram zero cartões. Repetição autorizada do caso falso produziu um cartão com a capital correta, confirmada na página oficial citada. Verify offline aprovado. [Resultados, uso e limites](evidence/tasks/T078.md). |
 
 ## M15 — Falhas nas sugestões
 
