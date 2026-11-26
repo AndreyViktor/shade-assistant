@@ -34,12 +34,13 @@ struct EvaluationOptions: Equatable {
   let locale: String
   let preset: EvaluationPreset
   let showText: Bool
+  let criticalTerms: [[String]]
 
   static func parse(_ arguments: [String]) throws -> EvaluationOptions {
     if arguments.isEmpty || arguments == ["--help"] {
       return EvaluationOptions(
         mode: .help, mediaPath: nil, referencePath: nil, locale: "pt-BR",
-        preset: .production, showText: false)
+        preset: .production, showText: false, criticalTerms: [])
     }
 
     var mediaPath: String?
@@ -47,6 +48,7 @@ struct EvaluationOptions: Equatable {
     var locale = "pt-BR"
     var preset = EvaluationPreset.production
     var showText = false
+    var criticalTerms: [[String]] = []
     var index = 0
     var evaluate = false
 
@@ -72,6 +74,12 @@ struct EvaluationOptions: Equatable {
       case "--show-text":
         guard !showText else { throw EvaluationFailure.invalidArguments }
         showText = true
+      case "--critical-term":
+        let term = WordErrorMetric.normalizedWords(try value(arguments, index: &index))
+        guard !term.isEmpty, !criticalTerms.contains(term) else {
+          throw EvaluationFailure.invalidArguments
+        }
+        criticalTerms.append(term)
       default: throw EvaluationFailure.invalidArguments
       }
       index += 1
@@ -82,7 +90,7 @@ struct EvaluationOptions: Equatable {
     }
     return EvaluationOptions(
       mode: .evaluate, mediaPath: mediaPath, referencePath: referencePath, locale: locale,
-      preset: preset, showText: showText)
+      preset: preset, showText: showText, criticalTerms: criticalTerms)
   }
 
   private static func uniqueValue(

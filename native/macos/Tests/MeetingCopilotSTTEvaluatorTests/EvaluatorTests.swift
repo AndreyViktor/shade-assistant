@@ -20,6 +20,7 @@ import Testing
   #expect(options.preset == .quality)
   #expect(options.locale == "pt-BR")
   #expect(!options.showText)
+  #expect(options.criticalTerms.isEmpty)
 }
 
 @Test(arguments: [
@@ -28,6 +29,12 @@ import Testing
   ["--evaluate", "--media", "a", "--reference", "b", "--preset", "fast"],
   ["--evaluate", "--media", "a", "--media", "b", "--reference", "c"],
   ["--evaluate", "--media", "a", "--reference", "b", "--show-text", "--show-text"],
+  ["--evaluate", "--media", "a", "--reference", "b", "--critical-term"],
+  ["--evaluate", "--media", "a", "--reference", "b", "--critical-term", "..."],
+  [
+    "--evaluate", "--media", "a", "--reference", "b", "--critical-term", "NÃO!",
+    "--critical-term", "não",
+  ],
 ])
 func ambiguousArgumentsAreRejected(_ arguments: [String]) {
   #expect(throws: EvaluationFailure.invalidArguments) { try EvaluationOptions.parse(arguments) }
@@ -61,6 +68,25 @@ func ambiguousArgumentsAreRejected(_ arguments: [String]) {
   #expect(WordErrorMetric.evaluate(reference: "", hypothesis: "fala").wordErrorRate == 1)
 }
 
+@Test func criticalTermsCountExactTokenSequencesAndMultiplicity() throws {
+  let options = try EvaluationOptions.parse([
+    "--evaluate", "--media", "a", "--reference", "b", "--critical-term", "API",
+    "--critical-term", "NÃO", "--critical-term", "por pares",
+  ])
+  let metric = try CriticalTermMetric.evaluate(
+    terms: options.criticalTerms,
+    reference: "API, sigla API. Não. Revisão por pares e aprovação por pares.",
+    hypothesis: "Apito, API. Não, não. Revisão por-pares e aprovação de pares.")
+  #expect(metric == CriticalTermMetric(expected: 5, missed: 2, extra: 1))
+}
+
+@Test func unannotatedSilenceOmitsCriticalTermCountsAndInvalidReferenceFails() throws {
+  #expect(try CriticalTermMetric.evaluate(terms: [], reference: "", hypothesis: "fala") == nil)
+  #expect(throws: EvaluationFailure.invalidArguments) {
+    try CriticalTermMetric.evaluate(terms: [["api"]], reference: "apito", hypothesis: "API")
+  }
+}
+
 @Test func reportOmitsTranscriptsWhenRedacted() throws {
   let report = EvaluationReport(
     version: 1, mediaName: "synthetic.aiff", mediaContainer: "aiff", extractedAudio: false,
@@ -68,8 +94,9 @@ func ambiguousArgumentsAreRejected(_ arguments: [String]) {
     sampleRate: 48_000, channels: 1, mediaDurationMs: 1_000, processingMs: 200,
     firstResultMs: 100, lastFinalMs: 180, partialResults: 2, finalResults: 1,
     metric: .evaluate(reference: "frase sintética", hypothesis: "frase sintética"),
-    reference: nil, hypothesis: nil)
+    criticalTerms: nil, reference: nil, hypothesis: nil)
   let json = String(decoding: try JSONEncoder().encode(report), as: UTF8.self)
   #expect(!json.contains("frase sintética"))
   #expect(json.contains("\"wordErrorRate\":0"))
+  #expect(!json.contains("criticalTerms"))
 }

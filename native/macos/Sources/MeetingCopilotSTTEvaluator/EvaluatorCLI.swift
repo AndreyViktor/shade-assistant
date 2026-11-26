@@ -27,10 +27,12 @@ enum EvaluatorCLI {
     MeetingCopilotSTTEvaluator reads one local media file and never captures or uses a network.
 
     --evaluate --media PATH --reference PATH [--locale pt-BR]
-      [--preset production|quality] [--show-text]
+      [--preset production|quality] [--critical-term TERM]... [--show-text]
 
     production = time-indexed progressive preset used by the app
     quality    = non-progressive transcription preset
+    Repeat --critical-term for distinct words or phrases in the reference.
+    Counts use exact normalized tokens and include repeated occurrences.
     Output is JSON and redacts reference/hypothesis unless --show-text is explicit.
     """
 }

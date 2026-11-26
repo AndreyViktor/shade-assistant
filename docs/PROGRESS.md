@@ -1,8 +1,8 @@
 # Estado atual e handoff
 
-**Atualizado:** 2026-11-25. **Última tarefa concluída:** T078 (retomada).
+**Atualizado:** 2026-11-26. **Última tarefa concluída:** T082.
 
 ## Resultado e próximo passo
 
-- A T081 planejou dez tarefas e aproveitou a T069 para ampliar a exportação. Começar pela T082, que cria a referência para comparar transcrições, eco e vozes. T088 (salvamento opcional) e T089 (entrevista offline) também têm os pré-requisitos concluídos. [Plano e fontes](evidence/tasks/T081.md).
-- A T078 passou nos três casos sintéticos. Na repetição autorizada do caso falso, a página citada confirma a correção. Os casos verdadeiro e ambíguo ficaram sem cartão. O runner pode iniciar a T082 em sessão própria. [Evidências](evidence/tasks/T078.md).
+- O corpus da T082 reproduziu a mesma medição nas duas execuções do STT local. Na validação foram 5 erros em 27 palavras. Em todo o corpus, cinco das 12 trilhas silenciosas produziram uma palavra. [Resultados e limites](evidence/tasks/T082.md).
+- A T083 pode usar os mesmos trechos para comparar o Perssua e o Copilot. Para investigar o eco relatado, a T084 precisa reproduzir o áudio em alto-falantes e medir a recaptura física pelo microfone. [Backlog](TASKS.md).

@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "locale": "pt-BR",
+  "speakers": {
+    "lia": { "source": "mic", "voice": "Luciana" },
+    "caio": { "source": "system", "voice": "Eddy (Português (Brasil))" },
+    "bia": { "source": "system", "voice": "Flo (Português (Brasil))" }
+  },
+  "cases": [
+    {
+      "id": "a01",
+      "split": "ajuste",
+      "condition": "curta",
+      "turns": [
+        {
+          "speaker": "caio",
+          "gapMs": 250,
+          "text": "Pode seguir.",
+          "criticalTerms": []
+        },
+        {
+          "speaker": "bia",
+          "gapMs": 350,
+          "text": "Já salvei.",
+          "criticalTerms": []
+        }
+      ]
+    },
+    {
+      "id": "a02",
+      "split": "ajuste",
+      "condition": "sigla",
+      "turns": [
+        {
+          "speaker": "lia",
+          "gapMs": 250,
+          "text": "A API está pronta.",
+          "criticalTerms": ["API"]
+        }
+      ]
+    },
+    {
+      "id": "a03",
+      "split": "ajuste",
+      "condition": "numero-negacao",
+      "turns": [
+        {
+          "speaker": "bia",
+          "gapMs": 250,
+          "text": "Não envie as quinze caixas.",
+          "criticalTerms": ["não", "quinze"]
+        }
+      ]
+    },
+    {
+      "id": "a04",
+      "split": "ajuste",
+      "condition": "silencio",
+      "durationMs": 1800,
+      "turns": []
+    },
+    {
+      "id": "a05",
+      "split": "ajuste",
+      "condition": "ruido",
+      "noise": { "source": "mic", "seed": 821, "peak": 800 },
+      "turns": [
+        {
+          "speaker": "lia",
+          "gapMs": 250,
+          "text": "O lote azul chegou cedo.",
+          "criticalTerms": ["azul"]
+        }
+      ]
+    },
+    {
+      "id": "a06",
+      "split": "ajuste",
+      "condition": "sobreposicao",
+      "turns": [
+        {
+          "speaker": "caio",
+          "gapMs": 250,
+          "text": "Vou abrir o chamado agora.",
+          "criticalTerms": ["chamado"]
+        },
+        {
+          "speaker": "lia",
+          "gapMs": -750,
+          "text": "Anote o prazo final.",
+          "criticalTerms": ["prazo"]
+        }
+      ]
+    },
+    {
+      "id": "v01",
+      "split": "validacao",
+      "condition": "curta",
+      "turns": [
+        {
+          "speaker": "bia",
+          "gapMs": 250,
+          "text": "Tudo certo?",
+          "criticalTerms": []
+        },
+        {
+          "speaker": "caio",
+          "gapMs": 350,
+          "text": "Está feito.",
+          "criticalTerms": []
+        }
+      ]
+    },
+    {
+      "id": "v02",
+      "split": "validacao",
+      "condition": "sigla",
+      "turns": [
+        {
+          "speaker": "caio",
+          "gapMs": 250,
+          "text": "Vamos testar o SDK.",
+          "criticalTerms": ["SDK"]
+        }
+      ]
+    },
+    {
+      "id": "v03",
+      "split": "validacao",
+      "condition": "numero-negacao",
+      "turns": [
+        {
+          "speaker": "lia",
+          "gapMs": 250,
+          "text": "Não reserve as nove salas.",
+          "criticalTerms": ["não", "nove"]
+        }
+      ]
+    },
+    {
+      "id": "v04",
+      "split": "validacao",
+      "condition": "silencio",
+      "durationMs": 2350,
+      "turns": []
+    },
+    {
+      "id": "v05",
+      "split": "validacao",
+      "condition": "ruido",
+      "noise": { "source": "system", "seed": 822, "peak": 800 },
+      "turns": [
+        {
+          "speaker": "bia",
+          "gapMs": 250,
+          "text": "O pedido verde saiu ontem.",
+          "criticalTerms": ["verde"]
+        }
+      ]
+    },
+    {
+      "id": "v06",
+      "split": "validacao",
+      "condition": "sobreposicao",
+      "turns": [
+        {
+          "speaker": "lia",
+          "gapMs": 250,
+          "text": "Falta revisar a segunda proposta.",
+          "criticalTerms": ["segunda"]
+        },
+        {
+          "speaker": "bia",
+          "gapMs": -850,
+          "text": "Confirmo o custo total.",
+          "criticalTerms": ["custo"]
+        }
+      ]
+    }
+  ]
+}

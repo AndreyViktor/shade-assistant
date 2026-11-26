@@ -16,6 +16,7 @@ struct EvaluationReport: Codable, Equatable {
   let partialResults: Int
   let finalResults: Int
   let metric: WordErrorMetric
+  let criticalTerms: CriticalTermMetric?
   let reference: String?
   let hypothesis: String?
 }

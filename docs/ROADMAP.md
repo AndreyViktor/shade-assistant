@@ -1,6 +1,6 @@
 # Roadmap por áreas — Meeting Copilot
 
-**Atualizado:** 2026-11-25. **Fonte de verdade:** [TASKS.md](TASKS.md).
+**Atualizado:** 2026-11-26. **Fonte de verdade:** [TASKS.md](TASKS.md).
 
 O produto evolui de uma base local e segura para transcrição confiável, assistência avaliada, resultados estruturados, fluxos de reunião reutilizáveis e distribuição macOS endurecida. Marcos e percentuais representam escopo verificável, não estimativas de data.
 
@@ -21,13 +21,13 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
 | Ferramentas e documentação | **100%** | 7 | 0 | 0 |
-| Transcrição e áudio | **63%** | 10 | 6 | 3 |
+| Transcrição e áudio | **69%** | 11 | 5 | 3 |
 | Sugestões de IA e qualidade | **83%** | 15 | 3 | 0 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **50%** | 3 | 3 | 0 |
 | Segurança, privacidade e distribuição | **33%** | 3 | 6 | 4 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **76%** | **58** | **18** | **15** |
+| **Total ativo** | **78%** | **59** | **17** | **15** |
 
 ## Fase atual e sequência protegida
 
@@ -52,7 +52,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Roadmap e evidências rastreáveis | T059, T062, T063, T073 | DONE | 100% | Manter áreas, definições e percentuais derivados do backlog em cada mudança de estado/escopo. |
 | Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
 
-## 3. Transcrição e áudio — 63%
+## 3. Transcrição e áudio — 69%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -60,7 +60,8 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Helper Swift, provider e ciclo local | T013–T015, T017–T019 | DONE | 100% | Captura/transcrição local integrada ao Electron e exibida ao vivo. |
 | Remover eco/duplicação | T056 | DONE | 100% | Supressão textual validada no cenário registrado, sem alegar cancelamento acústico universal. |
 | Avaliar e melhorar STT | T057 | DONE | 100% | Avaliação offline e ensaio físico registrados, com limites do corpus. |
-| Corpus multivoz, comparação com Perssua e ajuste do STT | T082, T083, T091 | TODO | 0% | Medir os erros por condição, priorizar uma correção e testá-la em trechos reservados. |
+| Corpus multivoz e medição do STT | T082 | DONE | 100% | 12 casos sintéticos. Duas execuções produziram as mesmas contagens por fonte e condição. [Evidências](evidence/tasks/T082.md). |
+| Comparação com Perssua e ajuste do STT | T083, T091 | TODO | 0% | Comparar os mesmos trechos, priorizar uma correção e testá-la em trechos reservados. |
 | Eco com alto-falantes | T084, T085 | TODO | 0% | Comparar bloqueio durante reprodução e cancelamento acústico no Mac. Oferecer controle nas rotas validadas. |
 | Distinguir vozes do sistema | T086 | TODO | 0% | Medir a atribuição local, sobreposição, latência e recursos antes da integração. |
 | Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar viabilidade e termos de distribuição da T086. |
@@ -129,13 +130,13 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 ## Próximas tarefas
 
-Para os objetivos desta rodada, começar pela **T082**, o corpus compartilhado. Com ele, a comparação com Perssua (T083), o ensaio de eco (T084), a diarização experimental (T086) e o ajuste de STT (T091) têm referência comum. A ausência de saídas externas afeta somente a T083.
+O corpus da T082 já fornece uma referência comum para a comparação com o Perssua (T083), o ensaio de eco (T084), a diarização experimental (T086) e o ajuste do STT (T091). A comparação externa requer a saída do Perssua nos mesmos trechos.
 
 O salvamento local (T088) e o roteiro textual de entrevista (T089) já têm seus pré-requisitos concluídos. A entrevista com cartões reais (T090) usa os dois replays e depende de autorização específica para o ensaio.
 
 T033, T066 e T070 também têm os pré-requisitos concluídos. T033 libera o empacotamento em T034. T066 e T088 convergem na exportação T069. T034 e T070 liberam o hardening em T072.
 
-O runner pode executar a T082 selecionada em sessão própria. [Estado atual](PROGRESS.md)
+O handoff registra o resultado da última medição. [Estado atual](PROGRESS.md)
 
 ## Guardrails de produto
 

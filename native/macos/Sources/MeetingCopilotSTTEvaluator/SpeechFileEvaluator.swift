@@ -81,6 +81,8 @@ enum SpeechFileEvaluator {
         lastFinalMs: finals.map(\.receivedMs).max(),
         partialResults: results.filter { !$0.isFinal }.count, finalResults: finals.count,
         metric: .evaluate(reference: reference, hypothesis: hypothesis),
+        criticalTerms: try CriticalTermMetric.evaluate(
+          terms: options.criticalTerms, reference: reference, hypothesis: hypothesis),
         reference:
           options.showText ? reference.trimmingCharacters(in: .whitespacesAndNewlines) : nil,
         hypothesis: options.showText ? hypothesis : nil)
