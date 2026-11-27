@@ -24,10 +24,10 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Transcrição e áudio | **69%** | 11 | 5 | 3 |
 | Sugestões de IA e qualidade | **83%** | 15 | 3 | 0 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
-| Resultados e fluxo da reunião | **50%** | 3 | 3 | 0 |
+| Resultados e fluxo da reunião | **67%** | 4 | 2 | 0 |
 | Segurança, privacidade e distribuição | **33%** | 3 | 6 | 4 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **78%** | **59** | **17** | **15** |
+| **Total ativo** | **79%** | **60** | **16** | **15** |
 
 ## Fase atual e sequência protegida
 
@@ -92,7 +92,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Redesign da experiência de reunião | T080 | DONE | 100% | Sessão, consentimento e Preferências redesenhados e verificados no Electron em janela normal, compacta e com zoom de 200%. [Comparação visual](evidence/tasks/T080.md). |
 | Múltiplos monitores, histórico, troca de fonte e controles separados | T045, T049–T051 | DEFERRED | — | Retomar somente após evidência de prioridade de uso. |
 
-## 6. Resultados e fluxo da reunião — 50%
+## 6. Resultados e fluxo da reunião — 67%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -100,7 +100,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Perfis de reunião | T061 | DONE | 100% | Descoberta, status, entrevista, negociação e revisão técnica; modo sem perfil preservado. |
 | Escolha do assistente por sessão | T075 | DONE | 100% | Cada sessão começa em **Sem perfil**. O usuário escolhe o foco ao habilitar sugestões, com consentimento separado. [Evidências da T075](evidence/tasks/T075.md). |
 | Ações/decisões revisáveis | T066 | TODO | 0% | Confirmar, corrigir ou descartar itens; responsável/prazo só com suporte explícito. |
-| Salvar conversa e sugestões | T088 | TODO | 0% | Preparar uma cópia em memória por escolha da pessoa, revisar e salvar Markdown ao encerrar. |
+| Salvar conversa e sugestões | T088 | DONE | 100% | Prévia e arquivo Markdown após escolha da pessoa, com conteúdo mantido em memória até salvar ou descartar. [Evidências](evidence/tasks/T088.md). |
 | Ampliar a exportação | T069 | TODO | 0% | Acrescentar os resultados revisados na T066 e os formatos texto e JSON à prévia da T088. |
 
 O histórico continua temporário por padrão. Persistência permanente ou sincronização exige tarefa e consentimento próprios.

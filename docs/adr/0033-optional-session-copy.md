@@ -1,0 +1,21 @@
+# ADR 0033 — Cópia Markdown opcional da sessão local
+
+26 de novembro de 2026 · T088
+
+## Contexto
+
+A pessoa pode querer levar a conversa e as sugestões para um arquivo ao final da reunião. O painel mostra até 12 segmentos. O contexto de IA resume falas antigas após quatro minutos. Ambos perdem detalhes necessários para uma cópia fiel. O diagnóstico de feedback tem outra finalidade e continua contendo somente contagens anônimas. [Proposta da T081](../evidence/tasks/T081.md) · [ADR 0030](0030-local-suggestion-feedback.md)
+
+## Decisão
+
+A cada início de sessão Apple Local, a pessoa pode escolher preparar uma cópia. A opção começa desligada e independe do consentimento para sugestões. O processo principal reúne em memória falas finais reconciliadas, fonte, tempos e cartões aceitos para exibição. A reconciliação de eco e o descarte de cartões atualizam a cópia. Pausar suspende a coleta e preserva o conteúdo já reunido. Revogar sugestões encerra novos envios e permite excluir cartões da cópia. Desativar a cópia elimina o conteúdo reunido.
+
+O limite é de 1.000 falas finais e 1.000.000 de unidades UTF-16 no texto dessas falas. Quando um desses limites impedir a inclusão de uma fala, a coleta de novas falas termina e a pessoa vê um aviso de incompletude com o intervalo coberto. A cópia comporta até 800 cartões, em linha com o orçamento máximo de sugestões da sessão. [ADR 0026](0026-all-live-suggestion-cards.md)
+
+Encerrar interrompe a captura e os pedidos antes da revisão. A pessoa escolhe conversa, sugestões ou ambas e confere a prévia do Markdown. O IPC v13 valida a ação, o identificador da cópia e a seleção. O main gera o documento a partir do próprio estado. Falas e textos de cartões ficam em blocos de código indentados no Markdown. A prévia os exibe como texto, inclusive quando contêm HTML ou sintaxe de imagens.
+
+Salvar abre um diálogo nativo. O destino escolhido recebe um arquivo temporário privado, substituído no destino por renomeação atômica. Cancelar a escolha preserva a prévia. Uma falha de escrita permite tentar novamente e mantém o arquivo anterior. Descartar, iniciar outra sessão ou fechar/recarregar a janela elimina a cópia em memória, inclusive enquanto o diálogo aguarda uma escolha.
+
+## Alternativas e consequências
+
+Usar o histórico visível do painel ou o contexto da IA perderia as primeiras falas de reuniões longas. Gravar durante a captura criaria um arquivo antes da escolha de conteúdo e destino. A separação em memória permite revisar a seleção e limita a quantidade de conteúdo que pode sobreviver até o encerramento. Um arquivo salvo permanece sob controle de quem escolheu o destino. A T069 poderá ampliar os formatos e os resultados selecionáveis.

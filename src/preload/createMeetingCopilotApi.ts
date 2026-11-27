@@ -153,18 +153,20 @@ export function createMeetingCopilotApi(invoke: Invoke): MeetingCopilotApi {
           ok: false as const,
           code: 'INVALID_REQUEST' as const,
         };
-      // Starting may wait for a human TCC decision. Other commands include helper cleanup.
+      // A permission prompt or native save dialog may wait for a human decision.
       const timeout =
-        request.action === 'start'
+        request.action === 'start' ||
+        request.action === 'export-suggestion-feedback' ||
+        request.action === 'save-copy'
           ? 300000
-          : request.action === 'export-suggestion-feedback'
-            ? 300000
-            : request.action === 'read' ||
-                request.action === 'dismiss-suggestion' ||
-                request.action === 'rate-suggestion' ||
-                request.action === 'clear-suggestion-feedback'
-              ? 5000
-              : 15000;
+          : request.action === 'read' ||
+              request.action === 'dismiss-suggestion' ||
+              request.action === 'rate-suggestion' ||
+              request.action === 'discard-copy' ||
+              request.action === 'clear-copy-cards' ||
+              request.action === 'clear-suggestion-feedback'
+            ? 5000
+            : 15000;
       return parseSessionResult(await call(SESSION_CHANNEL, request, timeout));
     },
     async getStatus(...args: unknown[]) {

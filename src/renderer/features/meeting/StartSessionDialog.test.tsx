@@ -40,7 +40,7 @@ it('allows local transcription even while key metadata is unavailable', async ()
     screen.getByText(/Não precisa de conta, chave ou créditos/),
   ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Iniciar transcrição' }));
-  expect(onStart).toHaveBeenCalledExactlyOnceWith(undefined);
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(undefined, false);
   await waitFor(() => expect(getSettings).toHaveBeenCalledOnce());
   expect(importSecret).not.toHaveBeenCalled();
   expect(screen.queryByText('private details')).not.toBeInTheDocument();
@@ -48,7 +48,9 @@ it('allows local transcription even while key metadata is unavailable', async ()
 
 it('keeps key setup in preferences and never imports or starts implicitly', async () => {
   const { onStart, importSecret } = setup();
-  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  );
   await screen.findByText('Chave ainda não configurada');
   expect(screen.getByText(/Configure a chave em Preferências/)).toBeVisible();
   expect(
@@ -63,7 +65,12 @@ it('keeps key setup in preferences and never imports or starts implicitly', asyn
 
 it('can bypass incomplete AI setup without granting text consent', async () => {
   const { onStart } = setup();
-  fireEvent.click(screen.getByRole('checkbox'));
+  const copy = screen.getByRole('checkbox', { name: /Preparar cópia/ });
+  expect(copy).not.toBeChecked();
+  fireEvent.click(copy);
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  );
   await screen.findByText('Chave ainda não configurada');
   expect(
     screen.getByRole('button', { name: 'Iniciar com sugestões' }),
@@ -71,7 +78,7 @@ it('can bypass incomplete AI setup without granting text consent', async () => {
   fireEvent.click(
     screen.getByRole('button', { name: 'Iniciar apenas a transcrição' }),
   );
-  expect(onStart).toHaveBeenCalledExactlyOnceWith();
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(undefined, true);
 });
 
 it('keeps keyboard focus inside the confirmation and cancels on Escape', async () => {
@@ -81,7 +88,9 @@ it('keeps keyboard focus inside the confirmation and cancels on Escape', async (
   );
   const dialog = screen.getByRole('alertdialog');
   fireEvent.keyDown(dialog, { key: 'Tab' });
-  expect(screen.getByRole('checkbox')).toHaveFocus();
+  expect(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  ).toHaveFocus();
   fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
   expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
   fireEvent.keyDown(dialog, { key: 'Escape' });
@@ -93,8 +102,12 @@ it.each(['gpt-5.4-mini', 'gpt-5.4'])(
   'uses the saved model %s only after fresh consent',
   async (model) => {
     const { onStart } = setup('stored', model);
-    expect(screen.getByRole('checkbox')).not.toBeChecked();
-    fireEvent.click(screen.getByRole('checkbox'));
+    expect(
+      screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+    ).not.toBeChecked();
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+    );
     await screen.findByText('Chave configurada');
     expect(
       screen.queryByRole('combobox', { name: 'Modelo para as sugestões' }),
@@ -107,7 +120,10 @@ it.each(['gpt-5.4-mini', 'gpt-5.4'])(
     fireEvent.click(
       screen.getByRole('button', { name: 'Iniciar com sugestões' }),
     );
-    expect(onStart).toHaveBeenCalledExactlyOnceWith({ model, maxRequests: 10 });
+    expect(onStart).toHaveBeenCalledExactlyOnceWith(
+      { model, maxRequests: 10 },
+      false,
+    );
   },
 );
 
@@ -116,7 +132,9 @@ it('shows all session-only focus choices and selects one without starting', asyn
   expect(
     screen.queryByRole('group', { name: 'Foco do assistente' }),
   ).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  );
   await screen.findByText('Chave configurada');
   expect(screen.getByRole('radio', { name: /Sem perfil/ })).toBeChecked();
   for (const name of [
@@ -134,16 +152,21 @@ it('shows all session-only focus choices and selects one without starting', asyn
   fireEvent.click(
     screen.getByRole('button', { name: 'Iniciar com sugestões' }),
   );
-  expect(onStart).toHaveBeenCalledExactlyOnceWith({
-    model: 'gpt-5.4-mini',
-    maxRequests: 10,
-    meetingProfile: 'technical-review',
-  });
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(
+    {
+      model: 'gpt-5.4-mini',
+      maxRequests: 10,
+      meetingProfile: 'technical-review',
+    },
+    false,
+  );
 });
 
 it('requires explicit web search consent for the video profile', async () => {
   const { onStart } = setup('stored');
-  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  );
   await screen.findByText('Chave configurada');
   fireEvent.click(screen.getByRole('radio', { name: /Verificação de vídeos/ }));
   const start = screen.getByRole('button', { name: 'Iniciar com sugestões' });
@@ -153,17 +176,22 @@ it('requires explicit web search consent for the video profile', async () => {
   );
   expect(start).toBeEnabled();
   fireEvent.click(start);
-  expect(onStart).toHaveBeenCalledExactlyOnceWith({
-    model: 'gpt-5.4-mini',
-    maxRequests: 10,
-    meetingProfile: 'video-fact-check',
-    webSearchConsent: true,
-  });
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(
+    {
+      model: 'gpt-5.4-mini',
+      maxRequests: 10,
+      meetingProfile: 'video-fact-check',
+      webSearchConsent: true,
+    },
+    false,
+  );
 });
 
 it('sends optional context only with explicit suggestions consent and clears it when disabled', async () => {
   const { onStart } = setup('stored');
-  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  );
   await screen.findByText('Chave configurada');
   const input = screen.getByRole('textbox', {
     name: 'Contexto da reunião (opcional)',
@@ -180,25 +208,34 @@ it('sends optional context only with explicit suggestions consent and clears it 
   fireEvent.click(
     screen.getByRole('button', { name: 'Iniciar com sugestões' }),
   );
-  expect(onStart).toHaveBeenLastCalledWith({
-    model: 'gpt-5.4-mini',
-    maxRequests: 10,
-    userContext: 'Objetivo sintético: esclarecer riscos.',
-  });
+  expect(onStart).toHaveBeenLastCalledWith(
+    {
+      model: 'gpt-5.4-mini',
+      maxRequests: 10,
+      userContext: 'Objetivo sintético: esclarecer riscos.',
+    },
+    false,
+  );
   fireEvent.click(
     screen.getByRole('button', { name: 'Iniciar apenas a transcrição' }),
   );
-  expect(onStart).toHaveBeenLastCalledWith();
+  expect(onStart).toHaveBeenLastCalledWith(undefined, false);
   fireEvent.click(screen.getByRole('radio', { name: /Status/ }));
-  fireEvent.click(screen.getByRole('checkbox'));
-  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  );
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  );
   expect(screen.getByRole('textbox')).toHaveValue('');
   expect(screen.getByRole('radio', { name: /Sem perfil/ })).toBeChecked();
 });
 
 it('rejects oversized context but permits transcription and accepts whitespace as absent', async () => {
   const { onStart } = setup('stored');
-  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(
+    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+  );
   await screen.findByText('Chave configurada');
   fireEvent.change(screen.getByRole('textbox'), {
     target: { value: 'a'.repeat(2001) },
@@ -213,8 +250,11 @@ it('rejects oversized context but permits transcription and accepts whitespace a
   fireEvent.click(
     screen.getByRole('button', { name: 'Iniciar com sugestões' }),
   );
-  expect(onStart).toHaveBeenCalledExactlyOnceWith({
-    model: 'gpt-5.4-mini',
-    maxRequests: 10,
-  });
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(
+    {
+      model: 'gpt-5.4-mini',
+      maxRequests: 10,
+    },
+    false,
+  );
 });

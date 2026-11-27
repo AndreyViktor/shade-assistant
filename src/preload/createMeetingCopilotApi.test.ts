@@ -257,7 +257,7 @@ describe('settings preload boundary', () => {
 describe('session preload boundary', () => {
   it('uses only the fixed channel, validates requests and redacts replies', async () => {
     const reply = {
-      version: 12,
+      version: 13,
       ok: true,
       demo: emptyDemo(),
       local: null,
@@ -277,40 +277,69 @@ describe('session preload boundary', () => {
     };
     const invoke = vi.fn().mockResolvedValue(reply);
     const api = createMeetingCopilotApi(invoke);
-    expect(await api.session({ version: 12, action: 'read' })).toEqual(reply);
+    expect(await api.session({ version: 13, action: 'read' })).toEqual(reply);
     expect(invoke).toHaveBeenCalledExactlyOnceWith('meeting-copilot:session', {
-      version: 12,
+      version: 13,
       action: 'read',
     });
     invoke.mockClear();
     for (const args of [
       [],
       [{ version: 7, action: 'read' }],
-      [{ version: 12, action: 'send' }],
-      [{ version: 12, action: 'stop' }, 'extra'],
+      [{ version: 13, action: 'send' }],
+      [{ version: 13, action: 'stop' }, 'extra'],
     ])
       expect(await Reflect.apply(api.session, null, args)).toEqual({
         ...ipcFailure('INVALID_REQUEST'),
-        version: 12,
+        version: 13,
       });
     expect(invoke).not.toHaveBeenCalled();
     invoke.mockResolvedValue({ ...reply, secret: 'synthetic' });
-    expect(await api.session({ version: 12, action: 'read' })).toEqual({
+    expect(await api.session({ version: 13, action: 'read' })).toEqual({
       ...ipcFailure('INVALID_RESPONSE'),
-      version: 12,
+      version: 13,
     });
     invoke.mockRejectedValue(new Error('private'));
-    expect(await api.session({ version: 12, action: 'stop' })).toEqual({
+    expect(await api.session({ version: 13, action: 'stop' })).toEqual({
       ...ipcFailure('UNAVAILABLE'),
-      version: 12,
+      version: 13,
     });
   });
   it('times out session commands with an explicit unconfirmed result', async () => {
     vi.useFakeTimers();
     const api = createMeetingCopilotApi(() => new Promise(() => {}));
-    const result = api.session({ version: 12, action: 'stop' });
+    const result = api.session({ version: 13, action: 'stop' });
     await vi.advanceTimersByTimeAsync(15000);
-    expect(await result).toEqual({ ...ipcFailure('TIMEOUT'), version: 12 });
+    expect(await result).toEqual({ ...ipcFailure('TIMEOUT'), version: 13 });
     expect(vi.getTimerCount()).toBe(0);
+  });
+  it('lets the main process choose the destination and produce the file', async () => {
+    const invoke = vi
+      .fn()
+      .mockResolvedValue({ version: 13, ok: false, code: 'UNAVAILABLE' });
+    const api = createMeetingCopilotApi(invoke);
+    const save = {
+      version: 13,
+      action: 'save-copy',
+      id: 'copy-id',
+      selection: { transcript: true, suggestions: false },
+    } as const;
+    await api.session(save);
+    expect(invoke).toHaveBeenCalledExactlyOnceWith(
+      'meeting-copilot:session',
+      save,
+    );
+    invoke.mockClear();
+    for (const added of [
+      { markdown: 'untrusted' },
+      { filePath: '/private/example.md' },
+    ]) {
+      expect(await api.session({ ...save, ...added })).toEqual({
+        version: 13,
+        ok: false,
+        code: 'INVALID_REQUEST',
+      });
+    }
+    expect(invoke).not.toHaveBeenCalled();
   });
 });

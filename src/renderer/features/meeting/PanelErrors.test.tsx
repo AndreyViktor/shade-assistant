@@ -79,6 +79,8 @@ it.each<SuggestionAttempt['result']>([
       },
       local: transcript,
       demo: emptyDemo(),
+      copy: undefined,
+      copyNotice: '',
       busy: false,
       error: '',
       preferences: null,

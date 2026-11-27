@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SessionRequest } from '../../../contracts/ipc/session';
 import { SESSION_IPC_VERSION } from '../../../contracts/ipc/session';
 import type { SessionSnapshot } from '../../../contracts/meeting/session';
+import type { SessionCopySnapshot } from '../../../contracts/meeting/sessionCopy';
 import { emptyDemo } from '../../../contracts/meeting/demo';
 import type { Preferences } from '../../../contracts/settings/preferences';
 import type { IpcErrorCode } from '../../../contracts/ipc/appStatus';
@@ -13,6 +14,8 @@ export function useMeetingSession() {
   const [session, setSession] = useState<SessionSnapshot | null>(null);
   const [suggestions, setSuggestions] = useState(emptySuggestionSession);
   const [results, setResults] = useState(emptyMeetingResults);
+  const [copy, setCopy] = useState<SessionCopySnapshot>();
+  const [copyNotice, setCopyNotice] = useState('');
   const [demo, setDemo] = useState(emptyDemo);
   const [local, setLocal] = useState<LocalTranscriptSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,6 +51,7 @@ export function useMeetingSession() {
         setLocal(result.local);
         setSuggestions(result.suggestions);
         setResults(result.results);
+        setCopy(result.copy);
       } else setError('Não foi possível verificar a sessão. Reabra o app.');
     }
     void load();
@@ -63,6 +67,7 @@ export function useMeetingSession() {
     revision.current += 1;
     setBusy(true);
     setError('');
+    setCopyNotice('');
     try {
       const result = await window.meetingCopilot.session(request);
       if (!mounted.current) return;
@@ -72,6 +77,16 @@ export function useMeetingSession() {
         setLocal(result.local);
         setSuggestions(result.suggestions);
         setResults(result.results);
+        setCopy(result.copy);
+        if (request.action === 'save-copy') {
+          setCopyNotice(
+            result.copy
+              ? 'Salvamento cancelado. A prévia continua disponível.'
+              : 'Arquivo Markdown salvo.',
+          );
+        }
+        if (request.action === 'discard-copy')
+          setCopyNotice('Cópia descartada.');
       } else {
         setDemo(emptyDemo());
         setLocal(null);
@@ -88,15 +103,21 @@ export function useMeetingSession() {
             setLocal(current.local);
             setSuggestions(current.suggestions);
             setResults(current.results);
+            setCopy(current.copy);
           }
         } catch {
           // Keep the last confirmed session state if a refresh also fails.
         }
-        setError(sessionErrorMessage(result.code));
+        setError(
+          request.action === 'save-copy' && result.code === 'UNAVAILABLE'
+            ? 'Não foi possível gravar o arquivo. Confira o destino e tente novamente.'
+            : sessionErrorMessage(result.code),
+        );
       }
     } catch {
       if (mounted.current) {
         setSession(null);
+        setCopy(undefined);
         setDemo(emptyDemo());
         setLocal(null);
         setSuggestions(emptySuggestionSession());
@@ -130,6 +151,7 @@ export function useMeetingSession() {
         setLocal(result.local);
         setSuggestions(result.suggestions);
         setResults(result.results);
+        setCopy(result.copy);
         if (shouldPoll(result.session, result.demo))
           timer = setTimeout(() => {
             void poll();
@@ -137,6 +159,7 @@ export function useMeetingSession() {
       } catch {
         if (!active || revision.current !== currentRevision) return;
         setSession(null);
+        setCopy(undefined);
         setDemo(emptyDemo());
         setLocal(null);
         setSuggestions(emptySuggestionSession());
@@ -161,6 +184,8 @@ export function useMeetingSession() {
     local,
     suggestions,
     results,
+    copy,
+    copyNotice,
     busy,
     error,
     preferences,

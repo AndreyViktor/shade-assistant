@@ -30,6 +30,7 @@ import type { FocusedMeetingProfileId } from '../../contracts/meeting/meetingPro
 import { SuggestionFeedbackStore } from '../suggestions/SuggestionFeedbackStore';
 import type { SuggestionFeedbackValue } from '../../contracts/meeting/suggestionFeedback';
 import { parseCitation } from '../../contracts/meeting/suggestion';
+import type { SuggestionContent } from '../../contracts/meeting/suggestion';
 
 export type SuggestionProviderFactory = (
   authorization: SuggestionAuthorization,
@@ -71,6 +72,7 @@ export class MeetingSuggestions {
   constructor(
     private readonly session: MeetingSession,
     private readonly createProvider: SuggestionProviderFactory,
+    onCardAccepted?: (id: string, content: SuggestionContent) => void,
   ) {
     this.scheduler = new SuggestionScheduler(
       {
@@ -181,6 +183,7 @@ export class MeetingSuggestions {
       true,
       (updates, context) => this.results.apply(updates, context),
       () => this.results.snapshot().items,
+      onCardAccepted,
     );
   }
 

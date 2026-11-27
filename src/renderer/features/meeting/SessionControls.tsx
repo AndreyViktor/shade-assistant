@@ -2,6 +2,7 @@ import type { Preferences } from '../../../contracts/settings/preferences';
 import { SuggestionCards } from '../suggestions/SuggestionCards';
 import { suggestionFailureMessages } from '../suggestions/SuggestionDiagnosticsPanel';
 import { StartSessionDialog } from './StartSessionDialog';
+import { SessionCopyReview } from './SessionCopyReview';
 import type { SuggestionAuthorization } from '../../../contracts/meeting/suggestionSession';
 import { LocalTranscriptPreview } from './LocalTranscriptPreview';
 import { useRef, useState, type ReactNode } from 'react';
@@ -57,6 +58,8 @@ export function SessionControls({
     local,
     suggestions,
     results,
+    copy,
+    copyNotice,
     busy,
     error,
     preferences,
@@ -86,7 +89,10 @@ export function SessionControls({
     setConfirming(true);
   }
 
-  function confirmLocalConsent(authorization?: SuggestionAuthorization): void {
+  function confirmLocalConsent(
+    authorization: SuggestionAuthorization | undefined,
+    prepareCopy: boolean,
+  ): void {
     setConfirming(false);
     void command({
       version: SESSION_IPC_VERSION,
@@ -99,6 +105,7 @@ export function SessionControls({
           remoteAudio: false,
         },
         ...(authorization ? { suggestions: authorization } : {}),
+        ...(prepareCopy ? { prepareCopy: true } : {}),
         locale,
         sources: selectedSources(source),
       },
@@ -222,7 +229,7 @@ export function SessionControls({
           )}
           {(session?.phase === 'running' ||
             session?.phase === 'paused' ||
-            Boolean(error)) && (
+            (Boolean(error) && copy?.phase !== 'review')) && (
             <button
               disabled={busy}
               onClick={() => {
@@ -239,7 +246,7 @@ export function SessionControls({
         </div>
       </div>
 
-      <div className="workspace-tools">
+      <div className="workspace-tools" hidden={copy?.phase === 'review'}>
         <OverlayViewPicker
           selected={overlayMode}
           onChange={onOverlayModeChange}
@@ -247,7 +254,19 @@ export function SessionControls({
         {preferencesButton}
       </div>
 
-      <div className={`meeting-workspace meeting-workspace-${overlayMode}`}>
+      {copy?.phase === 'review' && (
+        <SessionCopyReview
+          key={copy.id}
+          copy={copy}
+          busy={busy}
+          command={command}
+          error={error || appError}
+        />
+      )}
+      <div
+        className={`meeting-workspace meeting-workspace-${overlayMode}`}
+        hidden={copy?.phase === 'review'}
+      >
         {overlayMode !== 'assistance' && (
           <LocalTranscriptPreview
             transcript={local}
@@ -361,7 +380,46 @@ export function SessionControls({
         ) : null}
       </div>
 
-      <div className="session-privacy">
+      {copy?.phase === 'preparing' && (
+        <div className="copy-controls">
+          <span
+            role="status"
+            className={copy.incomplete ? 'copy-limit' : undefined}
+          >
+            {copy.incomplete
+              ? 'Cópia incompleta. O limite de memória foi atingido.'
+              : 'Cópia em memória neste Mac.'}
+          </span>
+          <button
+            disabled={busy}
+            onClick={() => {
+              void command({
+                version: SESSION_IPC_VERSION,
+                action: 'discard-copy',
+                id: copy.id,
+              });
+            }}
+          >
+            Desativar e apagar cópia
+          </button>
+          {copy.hasCards && !session?.consent.context && (
+            <button
+              disabled={busy}
+              onClick={() => {
+                void command({
+                  version: SESSION_IPC_VERSION,
+                  action: 'clear-copy-cards',
+                  id: copy.id,
+                });
+              }}
+            >
+              Excluir cartões da cópia
+            </button>
+          )}
+        </div>
+      )}
+      {copyNotice && <p role="status">{copyNotice}</p>}
+      <div className="session-privacy" hidden={copy?.phase === 'review'}>
         <PanelIcon name="lockKeyhole" />
         {!session ? (
           <p>

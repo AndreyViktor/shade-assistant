@@ -1,6 +1,7 @@
 import { SuggestionStore } from './SuggestionStore';
 import type { MeetingContext } from '../meeting/ContextManager';
 import type { SuggestionProvider } from './SuggestionProvider';
+import type { SuggestionContent } from '../../contracts/meeting/suggestion';
 import type { Trigger } from './TriggerEngine';
 import { SUGGESTION_AUTOMATIC_DEBOUNCE_MS } from '../../contracts/meeting/suggestionDiagnostics';
 import type {
@@ -58,6 +59,10 @@ export class SuggestionScheduler {
       context: MeetingContext,
     ) => void = () => {},
     private readonly getMeetingResults: () => MeetingResultItem[] = () => [],
+    private readonly onCardAccepted?: (
+      id: string,
+      content: SuggestionContent,
+    ) => void,
   ) {
     this.policy = { ...DEFAULT_SUGGESTION_POLICY, ...policy };
     for (const [key, value] of Object.entries(this.policy)) {
@@ -223,8 +228,10 @@ export class SuggestionScheduler {
       )
         return;
       this.onResultUpdates(result.resultUpdates ?? [], pending.context);
-      for (const content of result.suggestions)
-        this.store.add(`suggestion-${++this.nextId}`, content);
+      for (const content of result.suggestions) {
+        const id = `suggestion-${++this.nextId}`;
+        if (this.store.add(id, content)) this.onCardAccepted?.(id, content);
+      }
     } catch {
       // A faulty adapter must not leak meeting text or an unhandled rejection.
       // Safe provider failures and unexpected exceptions both leave silence.

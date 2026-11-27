@@ -11,6 +11,11 @@ import {
 import type { SuggestionAuthorization } from '../../../contracts/meeting/suggestionSession';
 import type { SettingsSnapshot } from '../../../contracts/ipc/settings';
 import {
+  MAX_COPY_SEGMENTS,
+  MAX_COPY_SPEECH_LENGTH,
+} from '../../../contracts/meeting/sessionCopy';
+import { SUGGESTION_SESSION_CARD_LIMIT } from '../../../contracts/meeting/suggestion';
+import {
   MEETING_PROFILES,
   type MeetingProfileId,
 } from '../../../contracts/meeting/meetingProfile';
@@ -20,7 +25,10 @@ type Props = {
   hasSystemAudio?: boolean;
   language: string;
   onCancel: () => void;
-  onStart: (authorization?: SuggestionAuthorization) => void;
+  onStart: (
+    authorization: SuggestionAuthorization | undefined,
+    prepareCopy: boolean,
+  ) => void;
 };
 
 export function StartSessionDialog({
@@ -31,6 +39,7 @@ export function StartSessionDialog({
   onStart,
 }: Props) {
   const [withSuggestions, setWithSuggestions] = useState(false);
+  const [prepareCopy, setPrepareCopy] = useState(false);
   const [model, setModel] = useState<string>(DEFAULT_SUGGESTION_MODEL);
   const [maxRequests, setMaxRequests] = useState(10);
   const [userContext, setUserContext] = useState('');
@@ -337,6 +346,22 @@ export function StartSessionDialog({
               </div>
             )}
           </div>
+          <label className="suggestion-toggle suggestion-setup">
+            <input
+              type="checkbox"
+              checked={prepareCopy}
+              onChange={(event) => setPrepareCopy(event.target.checked)}
+            />
+            <span>
+              Preparar cópia para salvar ao final
+              <span className="optional-label">
+                Guarde até {MAX_COPY_SEGMENTS.toLocaleString('pt-BR')} falas
+                finais ({MAX_COPY_SPEECH_LENGTH.toLocaleString('pt-BR')}{' '}
+                caracteres ao todo) e {SUGGESTION_SESSION_CARD_LIMIT} cartões na
+                memória deste Mac. Ao parar, escolha o que salvar em Markdown.
+              </span>
+            </span>
+          </label>
         </div>
         <div className="consent-actions">
           {withSuggestions && !ready && (
@@ -355,6 +380,7 @@ export function StartSessionDialog({
             onClick={() =>
               onStart(
                 withSuggestions && authorization ? authorization : undefined,
+                prepareCopy,
               )
             }
           >
@@ -362,7 +388,7 @@ export function StartSessionDialog({
             {withSuggestions ? 'Iniciar com sugestões' : 'Iniciar transcrição'}
           </button>
           {withSuggestions && (
-            <button onClick={() => onStart()}>
+            <button onClick={() => onStart(undefined, prepareCopy)}>
               Iniciar apenas a transcrição
             </button>
           )}

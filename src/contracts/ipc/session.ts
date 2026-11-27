@@ -1,3 +1,9 @@
+import { isProtocolId } from '../native/protocol';
+import { parseCopySelection, parseSessionCopy } from '../meeting/sessionCopy';
+import type {
+  CopySelection,
+  SessionCopySnapshot,
+} from '../meeting/sessionCopy';
 import { parseSuggestionSession } from '../meeting/suggestionSession';
 import type { SuggestionSessionSnapshot } from '../meeting/suggestionSession';
 import { parseLocalTranscript } from '../meeting/localTranscript';
@@ -16,7 +22,7 @@ import { isSuggestionFeedbackValue } from '../meeting/suggestionFeedback';
 import type { SuggestionFeedbackValue } from '../meeting/suggestionFeedback';
 
 export const SESSION_CHANNEL = 'meeting-copilot:session';
-export const SESSION_IPC_VERSION = 12;
+export const SESSION_IPC_VERSION = 13;
 export type SessionRequest =
   | {
       version: typeof SESSION_IPC_VERSION;
@@ -29,7 +35,17 @@ export type SessionRequest =
     }
   | {
       version: typeof SESSION_IPC_VERSION;
-      action: 'dismiss-suggestion' | 'open-citation';
+      action: 'save-copy';
+      id: string;
+      selection: CopySelection;
+    }
+  | {
+      version: typeof SESSION_IPC_VERSION;
+      action:
+        | 'discard-copy'
+        | 'clear-copy-cards'
+        | 'dismiss-suggestion'
+        | 'open-citation';
       id: string;
     }
   | {
@@ -51,6 +67,7 @@ export type SessionResult =
       local: LocalTranscriptSnapshot | null;
       suggestions: SuggestionSessionSnapshot;
       results: MeetingResultsSnapshot;
+      copy?: SessionCopySnapshot;
     }
   | {
       version: typeof SESSION_IPC_VERSION;
@@ -78,9 +95,32 @@ export function parseSessionRequest(value: unknown): SessionRequest | null {
     value.action === 'start'
   ) {
     const options = parseSessionStart(value.options);
-    if (options)
-      return { version: SESSION_IPC_VERSION, action: 'start', options };
+    return options
+      ? { version: SESSION_IPC_VERSION, action: 'start', options }
+      : null;
   }
+  if (
+    hasExactKeys(value, ['version', 'action', 'id', 'selection']) &&
+    value.version === SESSION_IPC_VERSION &&
+    value.action === 'save-copy' &&
+    isProtocolId(value.id)
+  ) {
+    const selection = parseCopySelection(value.selection);
+    if (selection)
+      return {
+        version: SESSION_IPC_VERSION,
+        action: value.action,
+        id: value.id,
+        selection,
+      };
+  }
+  if (
+    hasExactKeys(value, ['version', 'action', 'id']) &&
+    value.version === SESSION_IPC_VERSION &&
+    (value.action === 'clear-copy-cards' || value.action === 'discard-copy') &&
+    isProtocolId(value.id)
+  )
+    return { version: SESSION_IPC_VERSION, action: value.action, id: value.id };
   if (
     hasExactKeys(value, ['version', 'action', 'id']) &&
     value.version === SESSION_IPC_VERSION &&
@@ -121,6 +161,9 @@ export function parseSessionResult(value: unknown): SessionResult {
       'local',
       'suggestions',
       'results',
+      ...(typeof value === 'object' && value !== null && 'copy' in value
+        ? ['copy']
+        : []),
     ]) &&
     value.version === SESSION_IPC_VERSION &&
     value.ok === true
@@ -129,6 +172,7 @@ export function parseSessionResult(value: unknown): SessionResult {
     const demo = parseDemoSnapshot(value.demo);
     const suggestions = parseSuggestionSession(value.suggestions);
     const results = parseMeetingResults(value.results);
+    const copy = parseSessionCopy(value.copy);
     try {
       const local = parseLocalTranscript(value.local);
       if (
@@ -136,6 +180,8 @@ export function parseSessionResult(value: unknown): SessionResult {
         demo &&
         suggestions &&
         results &&
+        (!('copy' in value) ||
+          (copy && isSessionCopyConsistent(copy, session, local))) &&
         (suggestions.status !== 'disabled' || results.items.length === 0) &&
         (session.mode === 'apple-local' ||
           (local === null &&
@@ -151,6 +197,7 @@ export function parseSessionResult(value: unknown): SessionResult {
           local,
           suggestions,
           results,
+          ...(copy ? { copy } : {}),
         };
     } catch {
       return {
@@ -173,4 +220,24 @@ export function parseSessionResult(value: unknown): SessionResult {
         code: 'INVALID_RESPONSE',
       }
     : { ...failure, version: SESSION_IPC_VERSION };
+}
+
+function isSessionCopyConsistent(
+  copy: SessionCopySnapshot,
+  session: SessionSnapshot,
+  local: LocalTranscriptSnapshot | null,
+): boolean {
+  if (session.mode !== 'apple-local') return false;
+  if (copy.phase === 'review')
+    return (
+      session.phase === 'stopped' &&
+      !session.consent.capture &&
+      !session.consent.context &&
+      local === null
+    );
+  return (
+    (session.phase === 'running' || session.phase === 'paused') &&
+    session.consent.capture &&
+    local?.config.sessionId === copy.id
+  );
 }

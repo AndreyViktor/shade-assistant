@@ -142,16 +142,21 @@ function systemEchoWindows(
   return windows;
 }
 
+export function isMicrophoneEcho(
+  mic: EchoCandidate,
+  finals: readonly EchoCandidate[],
+): boolean {
+  return systemEchoWindows(finals, mic).some((window) =>
+    possibleEcho(mic, window),
+  );
+}
+
 /** Keeps system audio when a final from each source is probably the same playback. */
 export function suppressPossibleEchoes<T extends EchoCandidate>(
   finals: readonly T[],
 ): T[] {
   return finals.filter(
-    (segment) =>
-      segment.source !== 'mic' ||
-      !systemEchoWindows(finals, segment).some((window) =>
-        possibleEcho(segment, window),
-      ),
+    (segment) => segment.source !== 'mic' || !isMicrophoneEcho(segment, finals),
   );
 }
 

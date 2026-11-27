@@ -183,7 +183,7 @@ function profileInput(value: unknown): unknown {
 async function sessionJson(page: Page): Promise<string> {
   return JSON.stringify(
     await page.evaluate(() =>
-      window.meetingCopilot.session({ version: 12, action: 'read' }),
+      window.meetingCopilot.session({ version: 13, action: 'read' }),
     ),
   );
 }

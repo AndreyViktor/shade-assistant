@@ -15,7 +15,9 @@ test('overlay views preserve the session and reflow offline', async () => {
     await page
       .getByRole('button', { name: 'Iniciar transcrição local' })
       .click();
-    await page.getByRole('checkbox').check();
+    await page
+      .getByRole('checkbox', { name: /Adicionar sugestões de IA/ })
+      .check();
     await page.getByLabel('Limite de pedidos de sugestão').fill('1');
     await page.getByRole('button', { name: 'Iniciar com sugestões' }).click();
     await expect(
@@ -25,7 +27,7 @@ test('overlay views preserve the session and reflow offline', async () => {
 
     const read = () =>
       page.evaluate(() =>
-        window.meetingCopilot.session({ version: 12, action: 'read' }),
+        window.meetingCopilot.session({ version: 13, action: 'read' }),
       );
     const before = await read();
     const modes = page.getByRole('group', { name: 'Visualização do overlay' });

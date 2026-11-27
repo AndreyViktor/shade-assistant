@@ -136,12 +136,14 @@ test('active meeting keeps preferences reachable and all panes usable at 200% zo
     });
     const read = () =>
       page.evaluate(() =>
-        window.meetingCopilot.session({ version: 12, action: 'read' }),
+        window.meetingCopilot.session({ version: 13, action: 'read' }),
       );
     await page
       .getByRole('button', { name: 'Iniciar transcrição local' })
       .click();
-    await page.getByRole('checkbox').check();
+    await page
+      .getByRole('checkbox', { name: /Adicionar sugestões de IA/ })
+      .check();
     await page.getByLabel('Limite de pedidos de sugestão').fill('1');
     await page.getByRole('button', { name: 'Iniciar com sugestões' }).click();
     const log = page.getByRole('log', { name: 'Falas recentes' });
@@ -395,7 +397,9 @@ test('consent content and actions remain reachable at 200% zoom without capture'
       window.webContents.setZoomFactor(2);
     });
     await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(320);
-    const toggle = page.getByRole('checkbox');
+    const toggle = page.getByRole('checkbox', {
+      name: /Adicionar sugestões de IA/,
+    });
     await page.keyboard.press('Tab');
     await expect(toggle).toBeFocused();
     await page.keyboard.press('Space');

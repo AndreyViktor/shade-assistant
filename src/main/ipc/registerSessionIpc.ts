@@ -16,6 +16,8 @@ import { DemoPlayback } from '../../infrastructure/transcription/mock/DemoPlayba
 import { AppleNativeTranscriptionError } from '../../infrastructure/transcription/apple/AppleNativeTranscriptionProvider';
 import type { TranscriptionProvider } from '../../core/transcription/TranscriptionProvider';
 import { MeetingSession } from '../../core/meeting/MeetingSession';
+import { SessionCopy } from '../../core/meeting/SessionCopy';
+import { formatCopyMarkdown } from '../../contracts/meeting/sessionCopy';
 import { isAuthorizedRenderer } from './isAuthorizedRenderer';
 import { createSuggestionFeedbackExport } from '../../contracts/meeting/suggestionFeedback';
 import type { SuggestionFeedbackExport } from '../../contracts/meeting/suggestionFeedback';
@@ -28,6 +30,7 @@ type SessionIpcDependencies = {
   exportSuggestionFeedback: (
     feedback: SuggestionFeedbackExport,
   ) => Promise<void>;
+  saveSessionCopy: (getMarkdown: () => string | undefined) => Promise<boolean>;
   openCitation?: (url: string) => Promise<void>;
 };
 
@@ -37,12 +40,14 @@ export function registerSessionIpc(
   dependencies: SessionIpcDependencies,
 ): { shortcut: (action: 'pause' | 'stop' | 'help') => Promise<void> } {
   const session = new MeetingSession();
+  const copy = new SessionCopy();
   const suggestions = new MeetingSuggestions(
     session,
     dependencies.createSuggestionProvider ??
       (() => ({
         generate: () => Promise.resolve({ ok: false, code: 'unavailable' }),
       })),
+    (id, content) => copy.addCard(id, content),
   );
   const demo = new DemoPlayback(session);
   const local = new LocalTranscript();
@@ -57,43 +62,54 @@ export function registerSessionIpc(
   let lifecycle = 0;
   let shortcutBusy = false;
   let transitionBusy = false;
+  let savingCopy = false;
 
-  const success = (): SessionResult => ({
-    version: SESSION_IPC_VERSION,
-    ok: true,
-    session: session.snapshot(),
-    demo: demo.snapshot(),
-    local: local.snapshot(),
-    suggestions: suggestions.snapshot(),
-    results: suggestions.resultSnapshot(),
-  });
+  const success = (): SessionResult => {
+    const currentCopy = copy.snapshot();
+    return {
+      version: SESSION_IPC_VERSION,
+      ok: true,
+      session: session.snapshot(),
+      demo: demo.snapshot(),
+      local: local.snapshot(),
+      suggestions: suggestions.snapshot(),
+      results: suggestions.resultSnapshot(),
+      ...(currentCopy && !stopping && { copy: currentCopy }),
+    };
+  };
   const failure = (code: IpcErrorCode): SessionResult => ({
     version: SESSION_IPC_VERSION,
     ok: false,
     code,
   });
 
-  async function stopProvider(): Promise<void> {
+  async function stopProvider(reviewCopy = false): Promise<void> {
     const active = provider;
     provider = undefined;
     if (!active) return stopping;
-    const pending = active.stop();
+    const pending = active.stop().then(() => {
+      if (reviewCopy) copy.finish();
+    });
     stopping = pending;
     try {
       await pending;
+    } catch (error) {
+      copy.clear();
+      throw error;
     } finally {
       if (stopping === pending) stopping = undefined;
     }
   }
 
-  async function stopSession(): Promise<void> {
+  async function stopSession(reviewCopy = false): Promise<void> {
     lifecycle += 1;
-    suggestions.stop();
     activeSessionId = undefined;
-    local.clear();
     session.stop();
+    suggestions.stop();
+    local.clear();
     demo.stop();
-    await stopProvider();
+    if (!reviewCopy) copy.clear();
+    await stopProvider(reviewCopy);
   }
 
   function receiveNativeEvent(
@@ -101,6 +117,7 @@ export function registerSessionIpc(
   ): void {
     if (event.sessionId !== activeSessionId) return;
     if (!local.receive(event, session.permits('capture'))) return;
+    if (event.type === 'final') copy.receive(event);
     suggestions.receive(event);
     const failed =
       event.type === 'error' ||
@@ -114,6 +131,7 @@ export function registerSessionIpc(
     // Preserve the startup failure code returned by provider.start().
     if (startingCapture) return;
     activeSessionId = undefined;
+    copy.clear();
     suggestions.stop();
     if (failed) local.fail();
     else local.discardSpeech();
@@ -138,6 +156,7 @@ export function registerSessionIpc(
   async function controlTransition(
     action: 'pause' | 'resume' | 'stop',
   ): Promise<SessionResult> {
+    const generation = lifecycle;
     if (action === 'pause') {
       const accepted = session.pause();
       if (!accepted) return failure('INVALID_REQUEST');
@@ -147,6 +166,7 @@ export function registerSessionIpc(
           if (!provider) return failure('TRANSCRIPTION_START_FAILED');
           await provider.pause();
         } catch {
+          if (generation !== lifecycle) return failure('INVALID_REQUEST');
           await stopSession().catch(() => undefined);
           return failure('TRANSCRIPTION_START_FAILED');
         }
@@ -157,12 +177,12 @@ export function registerSessionIpc(
     if (action === 'resume') {
       if (session.snapshot().phase !== 'paused')
         return failure('INVALID_REQUEST');
-      const generation = lifecycle;
       if (session.snapshot().mode === 'apple-local') {
         try {
           if (!provider) return failure('TRANSCRIPTION_START_FAILED');
           await provider.resume();
         } catch {
+          if (generation !== lifecycle) return failure('INVALID_REQUEST');
           await stopSession().catch(() => undefined);
           return failure('TRANSCRIPTION_START_FAILED');
         }
@@ -176,7 +196,7 @@ export function registerSessionIpc(
 
     if (action === 'stop') {
       try {
-        await stopSession();
+        await stopSession(true);
       } catch {
         return failure('TRANSCRIPTION_START_FAILED');
       }
@@ -192,6 +212,11 @@ export function registerSessionIpc(
         return failure('FORBIDDEN');
       const request = args.length === 1 ? parseSessionRequest(args[0]) : null;
       if (!request) return failure('INVALID_REQUEST');
+
+      // A poll triggered by a global stop shortcut must see the confirmed review.
+      if (request.action === 'read' && stopping && copy.snapshot()) {
+        await stopping.catch(() => undefined);
+      }
 
       if (request.action === 'start') {
         if (
@@ -231,6 +256,7 @@ export function registerSessionIpc(
           if (generation !== lifecycle)
             return failure('TRANSCRIPTION_START_FAILED');
           if (!session.start(options)) return failure('INVALID_REQUEST');
+          copy.clear();
           suggestions.clearFeedback();
           local.clear();
           activeSessionId = undefined;
@@ -262,6 +288,7 @@ export function registerSessionIpc(
             locale: options.locale,
           };
           activeSessionId = config.sessionId;
+          if (options.prepareCopy) copy.start(config.sessionId);
           local.start(config);
           suggestions.start(config, options.suggestions);
           startingCapture = true;
@@ -272,6 +299,7 @@ export function registerSessionIpc(
                 provider?.start(config, receiveNativeEvent, signal, () => {
                   if (activeSessionId !== config.sessionId) return;
                   activeSessionId = undefined;
+                  copy.clear();
                   suggestions.stop();
                   local.fail();
                   session.stop();
@@ -293,6 +321,7 @@ export function registerSessionIpc(
             if (generation !== lifecycle)
               return failure('TRANSCRIPTION_START_FAILED');
             activeSessionId = undefined;
+            copy.clear();
             local.clear();
             suggestions.stop();
             session.stop();
@@ -322,7 +351,52 @@ export function registerSessionIpc(
       }
       if (request.action === 'dismiss-suggestion') {
         if (session.snapshot().mode === 'demo') demo.dismiss(request.id);
-        else suggestions.dismiss(request.id);
+        else {
+          suggestions.dismiss(request.id);
+          copy.dismiss(request.id);
+        }
+      }
+      if (
+        request.action === 'discard-copy' ||
+        request.action === 'clear-copy-cards'
+      ) {
+        const current = copy.snapshot();
+        if (!current || current.id !== request.id)
+          return failure('INVALID_REQUEST');
+        if (request.action === 'discard-copy') copy.clear();
+        else if (current.phase === 'preparing' && !stopping) copy.clearCards();
+        else return failure('INVALID_REQUEST');
+      }
+      if (request.action === 'save-copy') {
+        const current = copy.snapshot();
+        if (
+          current?.phase !== 'review' ||
+          current.id !== request.id ||
+          savingCopy ||
+          !(
+            (request.selection.transcript && current.transcript) ||
+            (request.selection.suggestions && current.suggestions)
+          )
+        )
+          return failure('INVALID_REQUEST');
+        savingCopy = true;
+        try {
+          const saved = await dependencies.saveSessionCopy(() => {
+            if (!isAuthorizedRenderer(window, rendererUrl, event))
+              return undefined;
+            const review = copy.snapshot();
+            if (review?.phase !== 'review' || review.id !== request.id)
+              return undefined;
+            return formatCopyMarkdown(review, request.selection);
+          });
+          if (copy.snapshot()?.id !== request.id)
+            return failure('INVALID_REQUEST');
+          if (saved) copy.clear();
+        } catch {
+          return failure('UNAVAILABLE');
+        } finally {
+          savingCopy = false;
+        }
       }
       if (request.action === 'open-citation') {
         const url = suggestions.citationUrl(request.id);

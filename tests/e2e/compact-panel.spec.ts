@@ -75,13 +75,15 @@ test('compact idle panel supports keyboard and resize without capture or network
     await start.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('alertdialog')).toBeVisible();
-    await expect(page.getByRole('checkbox')).not.toBeChecked();
+    await expect(
+      page.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+    ).not.toBeChecked();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await expect(start).toBeFocused();
     expect(
       await page.evaluate(() =>
-        window.meetingCopilot.session({ version: 12, action: 'read' }),
+        window.meetingCopilot.session({ version: 13, action: 'read' }),
       ),
     ).toMatchObject({
       session: { phase: 'idle', consent: { capture: false, context: false } },

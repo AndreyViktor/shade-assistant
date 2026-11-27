@@ -12,7 +12,7 @@ test('settings navigation preserves a running and paused session; saved choices 
     const page = await test.step('open panel', () => app.firstWindow());
     const read = () =>
       page.evaluate(() =>
-        window.meetingCopilot.session({ version: 12, action: 'read' }),
+        window.meetingCopilot.session({ version: 13, action: 'read' }),
       );
     const open = () =>
       page.getByRole('button', { name: 'Preferências', exact: true }).click();
@@ -23,7 +23,9 @@ test('settings navigation preserves a running and paused session; saved choices 
     await page
       .getByRole('button', { name: 'Iniciar transcrição local' })
       .click();
-    await page.getByRole('checkbox').check();
+    await page
+      .getByRole('checkbox', { name: /Adicionar sugestões de IA/ })
+      .check();
     await page.getByLabel('Limite de pedidos de sugestão').fill('1');
     await page
       .getByRole('button', { name: 'Iniciar com sugestões', exact: true })
@@ -112,8 +114,12 @@ test('settings navigation preserves a running and paused session; saved choices 
     await expect(dialog.locator('.capture-summary')).not.toContainText(
       'microfone',
     );
-    await expect(page.getByRole('checkbox')).not.toBeChecked();
-    await page.getByRole('checkbox').check();
+    await expect(
+      page.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+    ).not.toBeChecked();
+    await page
+      .getByRole('checkbox', { name: /Adicionar sugestões de IA/ })
+      .check();
     await expect(dialog).toContainText('GPT-5.4 —');
     await expect(page.getByLabel('Limite de pedidos de sugestão')).toHaveValue(
       '10',

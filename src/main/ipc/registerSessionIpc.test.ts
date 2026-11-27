@@ -1,5 +1,6 @@
 import { OpenAISuggestionProvider } from '../../infrastructure/ai/OpenAISuggestionProvider';
 import type { SuggestionProviderFactory } from '../../core/meeting/MeetingSuggestions';
+import type { SuggestionProvider } from '../../core/suggestions/SuggestionProvider';
 import { cleanupSessions } from '../app/sessionCleanup';
 // @vitest-environment node
 import type { BrowserWindow } from 'electron';
@@ -46,8 +47,11 @@ const requestMicrophoneAccess = vi.fn(() => Promise.resolve(true));
 const exportSuggestionFeedback = vi.fn<
   (feedback: SuggestionFeedbackExport) => Promise<void>
 >(() => Promise.resolve());
+const saveSessionCopy = vi.fn<
+  (getMarkdown: () => string | undefined) => Promise<boolean>
+>(() => Promise.resolve(false));
 const demoStart = {
-  version: 12,
+  version: 13,
   action: 'start',
   options: {
     mode: 'demo',
@@ -55,7 +59,7 @@ const demoStart = {
   },
 } satisfies SessionRequest;
 const appleStart = {
-  version: 12,
+  version: 13,
   action: 'start',
   options: {
     mode: 'apple-local',
@@ -88,6 +92,7 @@ function setup(
       createAppleProvider,
       requestMicrophoneAccess,
       exportSuggestionFeedback,
+      saveSessionCopy,
       openCitation,
     },
   );
@@ -104,7 +109,7 @@ function setup(
 }
 
 async function read(call: (request: unknown) => unknown) {
-  return parseSessionResult(await call({ version: 12, action: 'read' }));
+  return parseSessionResult(await call({ version: 13, action: 'read' }));
 }
 
 beforeEach(() => {
@@ -141,7 +146,7 @@ describe('session main boundary and provider selection', () => {
     );
     const { call, controls } = setup();
     await call(appleStart);
-    const pausing = call({ version: 12, action: 'pause' });
+    const pausing = call({ version: 13, action: 'pause' });
     await controls.shortcut('pause');
     expect(resumeMock).not.toHaveBeenCalled();
     await controls.shortcut('stop');
@@ -158,12 +163,12 @@ describe('session main boundary and provider selection', () => {
       ok: true,
       demo: { transcript: { sequence: 2, source: 'system' }, suggestions: [] },
     });
-    await call({ version: 12, action: 'pause' });
+    await call({ version: 13, action: 'pause' });
     const paused = await read(call);
     vi.advanceTimersByTime(10000);
     expect(await read(call)).toEqual(paused);
-    await call({ version: 12, action: 'resume' });
-    await call({ version: 12, action: 'stop' });
+    await call({ version: 13, action: 'resume' });
+    await call({ version: 13, action: 'stop' });
     expect(await read(call)).toMatchObject({
       ok: true,
       session: { phase: 'stopped', mode: 'demo' },
@@ -190,15 +195,15 @@ describe('session main boundary and provider selection', () => {
     expect(startCall?.[0].sessionId).toMatch(/^[a-f0-9]{32}$/);
     expect(startCall?.[1]).toEqual(expect.any(Function));
     expect(startCall?.[2]).toBeInstanceOf(AbortSignal);
-    await call({ version: 12, action: 'pause' });
+    await call({ version: 13, action: 'pause' });
     expect(pauseMock.mock.calls).toHaveLength(1);
     expect(await read(call)).toMatchObject({
       ok: true,
       session: { phase: 'paused', mode: 'apple-local' },
     });
-    await call({ version: 12, action: 'resume' });
+    await call({ version: 13, action: 'resume' });
     expect(resumeMock.mock.calls).toHaveLength(1);
-    await call({ version: 12, action: 'stop' });
+    await call({ version: 13, action: 'stop' });
     expect(stopMock.mock.calls).toHaveLength(1);
     expect(await read(call)).toMatchObject({
       ok: true,
@@ -240,7 +245,7 @@ describe('session main boundary and provider selection', () => {
     });
     expect(
       await call({
-        version: 12,
+        version: 13,
         action: 'start',
         options: {
           mode: 'openai-stt',
@@ -403,11 +408,11 @@ describe('local transcript delivery', () => {
     expect(await read(call)).toMatchObject({
       local: { segments: [speech, { ...speech, source: 'system' }] },
     });
-    await call({ version: 12, action: 'pause' });
+    await call({ version: 13, action: 'pause' });
     emit({ ...speech, seq: 2, segmentId: 'paused' });
     const paused = await read(call);
     expect(paused.ok && paused.local?.segments).toHaveLength(2);
-    await call({ version: 12, action: 'resume' });
+    await call({ version: 13, action: 'resume' });
     emit({
       version: 1,
       sessionId: config.sessionId,
@@ -427,7 +432,7 @@ describe('local transcript delivery', () => {
     });
     emit({ ...speech, seq: 4 });
     expect(await read(call)).toMatchObject({ local: { segments: [] } });
-    await call({ version: 12, action: 'stop' });
+    await call({ version: 13, action: 'stop' });
     expect(await read(call)).toMatchObject({ local: null });
     await call(appleStart);
     emit({ ...speech, seq: 5 });
@@ -460,7 +465,7 @@ it('does not revive a stopped session when provider creation completes late', as
   const { call } = setup();
   const starting = call(appleStart);
   await vi.waitFor(() => expect(createAppleProvider).toHaveBeenCalledOnce());
-  await call({ version: 12, action: 'stop' });
+  await call({ version: 13, action: 'stop' });
   resolveProvider(provider);
   expect(await starting).toMatchObject({
     ok: false,
@@ -546,29 +551,29 @@ it('opens only a citation from an active card and rejects arbitrary IDs or URLs'
   });
   const { call } = setup('darwin', () => ({ generate }), open);
   expect(
-    await call({ version: 12, action: 'open-citation', id: 'suggestion-1' }),
+    await call({ version: 13, action: 'open-citation', id: 'suggestion-1' }),
   ).toMatchObject({ ok: false });
   await call(withSuggestions);
   emitQuestion();
   await vi.advanceTimersByTimeAsync(2_000);
   expect(
     await call({
-      version: 12,
+      version: 13,
       action: 'open-citation',
       id: 'suggestion-1',
       url: 'https://evil.example',
     }),
   ).toMatchObject({ ok: false });
   expect(
-    await call({ version: 12, action: 'open-citation', id: 'suggestion-2' }),
+    await call({ version: 13, action: 'open-citation', id: 'suggestion-2' }),
   ).toMatchObject({ ok: false });
   expect(
-    await call({ version: 12, action: 'open-citation', id: 'suggestion-1' }),
+    await call({ version: 13, action: 'open-citation', id: 'suggestion-1' }),
   ).toMatchObject({ ok: true });
   expect(open).toHaveBeenCalledExactlyOnceWith(url);
-  await call({ version: 12, action: 'revoke-suggestions' });
+  await call({ version: 13, action: 'revoke-suggestions' });
   expect(
-    await call({ version: 12, action: 'open-citation', id: 'suggestion-1' }),
+    await call({ version: 13, action: 'open-citation', id: 'suggestion-1' }),
   ).toMatchObject({ ok: false });
   expect(open).toHaveBeenCalledTimes(1);
 });
@@ -630,7 +635,7 @@ it('connects native events to real Responses serialization with synthetic creden
   emitQuestion();
   await vi.advanceTimersByTimeAsync(1000);
   expect(getApiKey).not.toHaveBeenCalled();
-  await call({ version: 12, action: 'stop' });
+  await call({ version: 13, action: 'stop' });
   await call(withSuggestions);
   emitQuestion();
   await vi.advanceTimersByTimeAsync(2_000);
@@ -675,13 +680,13 @@ it('connects native events to real Responses serialization with synthetic creden
     },
   });
   await call({
-    version: 12,
+    version: 13,
     action: 'rate-suggestion',
     id: 'suggestion-1',
     feedback: 'useful',
   });
   await call({
-    version: 12,
+    version: 13,
     action: 'rate-suggestion',
     id: 'suggestion-1',
     feedback: 'incorrect',
@@ -695,7 +700,7 @@ it('connects native events to real Responses serialization with synthetic creden
       },
     },
   });
-  await call({ version: 12, action: 'export-suggestion-feedback' });
+  await call({ version: 13, action: 'export-suggestion-feedback' });
   expect(exportSuggestionFeedback).toHaveBeenCalledOnce();
   const exported = exportSuggestionFeedback.mock.calls[0]?.[0];
   expect(exported).toMatchObject({
@@ -707,7 +712,7 @@ it('connects native events to real Responses serialization with synthetic creden
   );
   expect(transport).toHaveBeenCalledOnce();
   expect(JSON.stringify(await read(call))).not.toContain('synthetic-key');
-  await call({ version: 12, action: 'revoke-suggestions' });
+  await call({ version: 13, action: 'revoke-suggestions' });
   expect(await read(call)).toMatchObject({
     session: { phase: 'running', consent: { context: false, capture: true } },
     suggestions: { status: 'disabled', items: [] },
@@ -721,7 +726,7 @@ it('connects native events to real Responses serialization with synthetic creden
   expect(await read(call)).toMatchObject({
     suggestions: { feedback: { ratedCards: 1 } },
   });
-  await call({ version: 12, action: 'clear-suggestion-feedback' });
+  await call({ version: 13, action: 'clear-suggestion-feedback' });
   expect(await read(call)).toMatchObject({
     suggestions: { feedback: { ratedCards: 0, ratings: [] } },
   });
@@ -757,7 +762,7 @@ it.each(['pause', 'stop', 'revoke-suggestions', 'reload', 'failure'] as const)(
         ([name]) => name === 'did-start-loading',
       )?.[1]();
     else if (action === 'failure') startMock.mock.calls.at(-1)?.[3]?.();
-    else await call({ version: 12, action });
+    else await call({ version: 13, action });
     resolve('synthetic-key');
     await vi.advanceTimersByTimeAsync(0);
     expect(transport).not.toHaveBeenCalled();
@@ -798,7 +803,7 @@ it('does not start capture if stop arrives during the mocked OS permission promp
   );
   const { call } = setup();
   const starting = call(appleStart);
-  await call({ version: 12, action: 'stop' });
+  await call({ version: 13, action: 'stop' });
   finish(true);
   expect(await starting).toMatchObject({ ok: false });
   expect(createAppleProvider).not.toHaveBeenCalled();
@@ -841,3 +846,352 @@ it('shutdown waits for late provider creation and its stop before completing', a
   expect(completed).toBe(true);
   expect(startMock).not.toHaveBeenCalled();
 });
+
+const copyStart = {
+  ...appleStart,
+  options: { ...appleStart.options, prepareCopy: true as const },
+};
+const retainedCard = {
+  category: 'question',
+  title: 'Revisar prazo',
+  body: 'Confirme a data com a equipe.',
+  groundedIn: 'meeting',
+} as const;
+
+function saveRequest(id: string, transcript = true, suggestions = true) {
+  return {
+    version: appleStart.version,
+    action: 'save-copy',
+    id,
+    selection: { transcript, suggestions },
+  };
+}
+
+async function prepareReview(call: (request: unknown) => unknown) {
+  await call(copyStart);
+  emitQuestion();
+  const review = parseSessionResult(
+    await call({ version: appleStart.version, action: 'stop' }),
+  );
+  if (!review.ok || review.copy?.phase !== 'review')
+    throw new Error('Missing copy review');
+  return review.copy.id;
+}
+
+function deferred<T>() {
+  let resolve: (value: T) => void = () => {};
+  let reject: (reason: Error) => void = () => {};
+  const promise = new Promise<T>((accept, fail) => {
+    resolve = accept;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
+
+it('collects accepted finals beyond the display and context windows, groups a late echo, and stops before review', async () => {
+  const createSuggestions = vi.fn<SuggestionProviderFactory>();
+  const { call, controls } = setup('darwin', createSuggestions);
+  await call(copyStart);
+  const start = startMock.mock.calls.at(-1);
+  if (!start) throw new Error('Missing synthetic provider');
+  const [config, emit] = start;
+  const first: SpeechSegment = {
+    version: 1,
+    sessionId: config.sessionId,
+    locale: config.locale,
+    source: 'mic',
+    seq: 1,
+    timestampMs: 1000,
+    startMs: 0,
+    endMs: 1000,
+    type: 'final',
+    segmentId: 'mic-1',
+    text: 'A primeira fala do sistema será identificada depois.',
+  };
+  emit(first);
+  for (let seq = 2; seq <= 30; seq++) {
+    const startMs = seq * 10_000;
+    emit({
+      ...first,
+      seq,
+      startMs,
+      endMs: startMs + 1000,
+      timestampMs: startMs + 1000,
+      segmentId: `mic-${seq}`,
+      text: `Trecho de reunião número ${seq}.`,
+    });
+  }
+  emit({ ...first, source: 'system', segmentId: 'late', timestampMs: 302_000 });
+  await call({ version: appleStart.version, action: 'pause' });
+  emit({
+    ...first,
+    segmentId: 'paused',
+    seq: 31,
+    startMs: 303_000,
+    endMs: 304_000,
+    timestampMs: 304_000,
+    text: 'Voz durante a pausa.',
+  });
+  await call({ version: appleStart.version, action: 'resume' });
+  emit({
+    ...first,
+    segmentId: 'draft',
+    seq: 32,
+    type: 'partial',
+    startMs: 306_000,
+    endMs: 307_000,
+    timestampMs: 307_000,
+    text: 'Hipótese parcial.',
+  });
+  emit({
+    ...first,
+    segmentId: 'resumed',
+    seq: 33,
+    startMs: 306_000,
+    endMs: 307_000,
+    timestampMs: 307_000,
+    text: 'Fala após retomar.',
+  });
+  const running = await read(call);
+  expect(running.ok && running.local?.segments).toHaveLength(12);
+  expect(running.ok && running.copy?.phase).toBe('preparing');
+  expect(JSON.stringify(running.ok && running.copy)).not.toContain('Trecho');
+
+  const nativeStop = deferred<void>();
+  stopMock.mockReturnValueOnce(nativeStop.promise);
+  const stopping = controls.shortcut('stop');
+  expect(stopMock).toHaveBeenCalledOnce();
+  expect(start[2].aborted).toBe(true);
+  emit({
+    ...first,
+    seq: 34,
+    segmentId: 'stale',
+    text: 'Fala depois de encerrar.',
+  });
+  const poll = read(call);
+  expect(await call(saveRequest(config.sessionId))).toMatchObject({
+    ok: false,
+  });
+  nativeStop.resolve();
+  const stopped = await poll;
+  expect(stopped.ok && stopped.session.phase).toBe('stopped');
+  expect(stopped.ok && stopped.local).toBeNull();
+  if (!stopped.ok || stopped.copy?.phase !== 'review')
+    throw new Error('Missing review');
+  const id = stopped.copy.id;
+  await stopping;
+  let document: string | undefined;
+  saveSessionCopy.mockImplementationOnce((getMarkdown) => {
+    document = getMarkdown();
+    return Promise.resolve(true);
+  });
+  expect(await call(saveRequest(id, true, false))).toMatchObject({ ok: true });
+  expect(document?.match(/A primeira fala do sistema/g)).toHaveLength(1);
+  expect(document).toContain(
+    'Áudio do sistema\n    A primeira fala do sistema',
+  );
+  for (let index = 2; index <= 30; index++)
+    expect(document).toContain(`Trecho de reunião número ${index}`);
+  expect(document).toContain('Fala após retomar');
+  expect(document).not.toMatch(
+    /Hipótese parcial|Voz durante a pausa|Fala depois de encerrar/,
+  );
+  expect(createSuggestions).not.toHaveBeenCalled();
+  expect(await read(call)).not.toHaveProperty('copy');
+});
+
+it('does not publish a review when native shutdown fails', async () => {
+  const { call } = setup();
+  const running = parseSessionResult(await call(copyStart));
+  if (!running.ok || !running.copy) throw new Error('Missing active copy');
+  emitQuestion();
+  const nativeStop = deferred<void>();
+  stopMock.mockReturnValueOnce(nativeStop.promise);
+  const stopping = call({ version: appleStart.version, action: 'stop' });
+  const poll = read(call);
+  nativeStop.reject(new Error('Native stop failure'));
+  expect(await stopping).toMatchObject({
+    ok: false,
+    code: 'TRANSCRIPTION_START_FAILED',
+  });
+  expect(await poll).toMatchObject({ ok: true, session: { phase: 'stopped' } });
+  expect(await read(call)).not.toHaveProperty('copy');
+  expect(await call(saveRequest(running.copy.id))).toMatchObject({ ok: false });
+  expect(saveSessionCopy).not.toHaveBeenCalled();
+});
+
+it('keeps the confirmed review when an interrupted pause rejects late', async () => {
+  const { call } = setup();
+  await call(copyStart);
+  emitQuestion();
+  const nativePause = deferred<void>();
+  pauseMock.mockReturnValueOnce(nativePause.promise);
+  const pausing = call({ version: appleStart.version, action: 'pause' });
+  await call({ version: appleStart.version, action: 'stop' });
+  nativePause.reject(new Error('Native pause interrupted by stop'));
+  expect(await pausing).toMatchObject({ ok: false });
+  const stopped = await read(call);
+  if (!stopped.ok || stopped.copy?.phase !== 'review')
+    throw new Error('Missing review');
+  expect(stopped.copy.transcript).toContain('Aurora');
+});
+
+it.each([false, true])(
+  'preserves only published and undismissed cards across pause and revocation (clear %s)',
+  async (clearCards) => {
+    const generate = vi.fn<SuggestionProvider['generate']>().mockResolvedValue({
+      ok: true,
+      suggestions: [
+        retainedCard,
+        { ...retainedCard, title: 'Duplicado' },
+        { ...retainedCard, title: 'Descartado', body: 'Apague este cartão.' },
+      ],
+    });
+    const { call } = setup('darwin', () => ({ generate }));
+    await call({
+      ...withSuggestions,
+      options: { ...withSuggestions.options, prepareCopy: true },
+    });
+    emitQuestion();
+    await vi.advanceTimersByTimeAsync(2000);
+    const running = await read(call);
+    if (!running.ok || !running.copy) throw new Error('Missing active copy');
+    const discarded = running.suggestions.items.find(
+      (card) => card.title === 'Descartado',
+    );
+    expect(discarded).toBeDefined();
+    await call({
+      version: appleStart.version,
+      action: 'dismiss-suggestion',
+      id: discarded?.id,
+    });
+    await call({ version: appleStart.version, action: 'pause' });
+    await call({ version: appleStart.version, action: 'revoke-suggestions' });
+    if (clearCards)
+      expect(
+        await call({
+          version: appleStart.version,
+          action: 'clear-copy-cards',
+          id: running.copy.id,
+        }),
+      ).toMatchObject({ ok: true });
+    await call({ version: appleStart.version, action: 'stop' });
+    let document: string | undefined;
+    saveSessionCopy.mockImplementationOnce((getMarkdown) => {
+      document = getMarkdown();
+      return Promise.resolve(true);
+    });
+    if (clearCards) {
+      expect(
+        await call(saveRequest(running.copy.id, false, true)),
+      ).toMatchObject({ ok: false, code: 'INVALID_REQUEST' });
+      expect(saveSessionCopy).not.toHaveBeenCalled();
+      expect(
+        await call(saveRequest(running.copy.id, true, false)),
+      ).toMatchObject({ ok: true });
+      expect(document).toContain('Aurora');
+    } else {
+      expect(
+        await call(saveRequest(running.copy.id, false, true)),
+      ).toMatchObject({ ok: true });
+      expect(document).not.toContain('Aurora');
+    }
+    expect(document).toBeDefined();
+    expect(document?.includes(retainedCard.body)).toBe(!clearCards);
+    expect(document).not.toMatch(/Descartado|Apague este cartão|Duplicado/);
+    expect(generate).toHaveBeenCalledOnce();
+  },
+);
+
+it('defaults to no copy and allows discarding a copy in progress without stopping capture', async () => {
+  const { call } = setup();
+  await call(appleStart);
+  emitQuestion();
+  expect(
+    await call({ version: appleStart.version, action: 'stop' }),
+  ).not.toHaveProperty('copy');
+  const enabled = parseSessionResult(await call(copyStart));
+  if (!enabled.ok || !enabled.copy) throw new Error('Missing active copy');
+  const id = enabled.copy.id;
+  expect(await call(saveRequest(id))).toMatchObject({
+    ok: false,
+    code: 'INVALID_REQUEST',
+  });
+  expect(
+    await call({
+      version: appleStart.version,
+      action: 'discard-copy',
+      id: 'unrelated',
+    }),
+  ).toMatchObject({ ok: false });
+  emitQuestion();
+  expect(
+    await call({ version: appleStart.version, action: 'discard-copy', id }),
+  ).toMatchObject({ ok: true, session: { phase: 'running' } });
+  expect(
+    await call({ version: appleStart.version, action: 'stop' }),
+  ).not.toHaveProperty('copy');
+  expect(saveSessionCopy).not.toHaveBeenCalled();
+});
+
+it('retains the review after cancellation or write failure and clears it only on successful retry', async () => {
+  const { call } = setup();
+  const id = await prepareReview(call);
+  expect(await call(saveRequest('unrelated'))).toMatchObject({
+    ok: false,
+    code: 'INVALID_REQUEST',
+  });
+  expect(saveSessionCopy).not.toHaveBeenCalled();
+  expect(await call(saveRequest(id))).toMatchObject({
+    ok: true,
+    copy: { id, phase: 'review' },
+  });
+  saveSessionCopy.mockRejectedValueOnce(new Error('private filename'));
+  expect(await call(saveRequest(id))).toEqual({
+    version: appleStart.version,
+    ok: false,
+    code: 'UNAVAILABLE',
+  });
+  expect(await read(call)).toMatchObject({ copy: { id, phase: 'review' } });
+  saveSessionCopy.mockResolvedValueOnce(true);
+  expect(await call(saveRequest(id))).not.toHaveProperty('copy');
+  expect(await call(saveRequest(id))).toMatchObject({ ok: false });
+  expect(saveSessionCopy).toHaveBeenCalledTimes(3);
+});
+
+it.each(['discard', 'reload', 'crash', 'close', 'new session'] as const)(
+  'invalidates a delayed save dialog on %s and rejects a concurrent save',
+  async (operation) => {
+    const { call, window } = setup();
+    const id = await prepareReview(call);
+    const picker = deferred<boolean>();
+    saveSessionCopy.mockReturnValueOnce(picker.promise);
+    const saving = call(saveRequest(id));
+    expect(await call(saveRequest(id))).toMatchObject({
+      ok: false,
+      code: 'INVALID_REQUEST',
+    });
+    expect(saveSessionCopy).toHaveBeenCalledOnce();
+    if (operation === 'new session') await call(copyStart);
+    else if (operation === 'discard')
+      await call({ version: appleStart.version, action: 'discard-copy', id });
+    else if (operation === 'close')
+      window.once.mock.calls.find(([name]) => name === 'closed')?.[1]();
+    else {
+      const eventName =
+        operation === 'reload' ? 'did-start-loading' : 'render-process-gone';
+      window.webContents.on.mock.calls.find(
+        ([name]) => name === eventName,
+      )?.[1]();
+    }
+    const getMarkdown = saveSessionCopy.mock.calls[0]?.[0];
+    if (!getMarkdown) throw new Error('Missing save dialog');
+    expect(getMarkdown()).toBeUndefined();
+    picker.resolve(false);
+    expect(await saving).toMatchObject({ ok: false });
+    const current = await read(call);
+    expect(current.ok && current.copy?.id).not.toBe(id);
+    if (operation === 'new session')
+      expect(current).toMatchObject({ copy: { phase: 'preparing' } });
+  },
+);

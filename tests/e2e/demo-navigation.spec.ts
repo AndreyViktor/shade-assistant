@@ -11,7 +11,7 @@ test('DEMO stays in diagnostics across preferences, keyboard navigation and sess
     page.on('pageerror', (error) => errors.push(error.name));
     const read = () =>
       page.evaluate(() =>
-        window.meetingCopilot.session({ version: 12, action: 'read' }),
+        window.meetingCopilot.session({ version: 13, action: 'read' }),
       );
     const preferences = page.getByRole('button', {
       name: 'Preferências',
@@ -141,7 +141,9 @@ test('DEMO stays in diagnostics across preferences, keyboard navigation and sess
       .getByRole('button', { name: 'Iniciar transcrição local' })
       .click();
     await expect(page.getByRole('alertdialog')).toContainText('Inglês (EUA)');
-    await expect(page.getByRole('checkbox')).not.toBeChecked();
+    await expect(
+      page.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+    ).not.toBeChecked();
     await page.getByRole('button', { name: 'Cancelar' }).click();
     await preferences.click();
     await page.getByRole('button', { name: /Diagnóstico/ }).click();

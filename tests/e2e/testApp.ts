@@ -3,6 +3,7 @@ import {
   suggestionHelperFixture,
   reconciliationHelperFixture,
   layoutHelperFixture,
+  copyHelperFixture,
 } from './nativeHelperFixture';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -17,6 +18,7 @@ export async function createTestApp(
       | boolean
       | 'reconciliation'
       | 'suggestions'
+      | 'copy'
       | 'layout'
       | 'silent'
       | 'failure';
@@ -37,15 +39,17 @@ export async function createTestApp(
     const fixture =
       options.syntheticNative === 'failure'
         ? `const replay = [{ source: 'mic', type: 'error', code: 'capture-failed' }];\n${nativeHelperFixture}`
-        : options.syntheticNative === 'silent'
-          ? `const replay = [];\n${nativeHelperFixture}`
-          : options.syntheticNative === 'layout'
-            ? layoutHelperFixture
-            : options.syntheticNative === 'suggestions'
-              ? suggestionHelperFixture
-              : options.syntheticNative === 'reconciliation'
-                ? reconciliationHelperFixture
-                : nativeHelperFixture;
+        : options.syntheticNative === 'copy'
+          ? copyHelperFixture
+          : options.syntheticNative === 'silent'
+            ? `const replay = [];\n${nativeHelperFixture}`
+            : options.syntheticNative === 'layout'
+              ? layoutHelperFixture
+              : options.syntheticNative === 'suggestions'
+                ? suggestionHelperFixture
+                : options.syntheticNative === 'reconciliation'
+                  ? reconciliationHelperFixture
+                  : nativeHelperFixture;
     await writeFile(helper, `#!${process.execPath}\n${fixture}`, {
       mode: 0o700,
     });
@@ -83,7 +87,7 @@ app.on('session-created', (session) => {
 `
       : '';
   const successCards =
-    options.syntheticNative === 'layout'
+    options.syntheticNative === 'layout' || options.syntheticNative === 'copy'
       ? Array.from({ length: 8 }, (_, index) => ({
           category: index % 2 === 0 ? 'question' : 'action',
           title: `Sugestão sintética ${String(index + 1).padStart(2, '0')}`,

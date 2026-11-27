@@ -15,6 +15,7 @@ import {
 import { getDevelopmentUrl } from './getDevelopmentUrl';
 import { registerAppIpc } from '../ipc/registerAppIpc';
 import { createAppleNativeTranscriptionProvider } from '../transcription/createAppleNativeTranscriptionProvider';
+import { saveSessionCopy } from './saveSessionCopy';
 import { exportSuggestionFeedback } from './exportSuggestionFeedback';
 import { createReadinessService } from '../readiness/createReadinessService';
 import { registerReadinessIpc } from '../ipc/registerReadinessIpc';
@@ -85,6 +86,7 @@ export async function createMainWindow(): Promise<BrowserWindow> {
       requestMicrophoneAccess: () =>
         systemPreferences.askForMediaAccess('microphone'),
       createAppleProvider: createAppleNativeTranscriptionProvider,
+      saveSessionCopy: (getMarkdown) => saveSessionCopy(window, getMarkdown),
       exportSuggestionFeedback: (feedback) =>
         exportSuggestionFeedback(window, feedback),
       openCitation: (url) => shell.openExternal(url),

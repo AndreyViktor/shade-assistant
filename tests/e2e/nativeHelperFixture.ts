@@ -54,6 +54,35 @@ export const reconciliationHelperFixture = `const replay = ${JSON.stringify(tran
 
 export const suggestionHelperFixture = `const replay = [{ source: 'mic', type: 'final', segmentId: 'synthetic-question', startMs: 0, endMs: 1000, timestampMs: 1000, text: 'Qual é o prazo do projeto fictício Aurora?' }];\n${nativeHelperFixture}`;
 
+// The system's first final arrives after the live display and context have moved on.
+const copySpeech = Array.from({ length: 15 }, (_, index) => ({
+  source: 'mic',
+  type: 'final',
+  segmentId: index === 14 ? 'synthetic-question' : `copy-${index}`,
+  startMs: index * 20_000,
+  endMs: index * 20_000 + 1_000,
+  timestampMs: index * 20_000 + 1_000,
+  text:
+    index === 0
+      ? 'Precisamos revisar o primeiro ponto fictício.'
+      : index === 1
+        ? 'Texto literal: <img src="https://example.invalid/sintetico">\n![Figura](https://example.invalid/figura)'
+        : index === 14
+          ? 'Qual é o prazo do projeto fictício Aurora?'
+          : `Registro sintético ${index}.`,
+}));
+
+export const copyHelperFixture = `const replay = ${JSON.stringify([
+  ...copySpeech,
+  {
+    ...copySpeech[0],
+    source: 'system',
+    segmentId: 'copy-original',
+    timestampMs: 282_000,
+    text: 'Precisamos revisar o primeiro ponto fictício hoje.',
+  },
+])};\n${nativeHelperFixture}`;
+
 // Long, entirely fictitious speech exercises wrapping and independent scrolling.
 export const layoutHelperFixture = `const replay = ${JSON.stringify(
   Array.from({ length: 8 }, (_, index) => ({

@@ -18,6 +18,7 @@ export type SessionStart =
       locale: TranscriptionLocale;
       sources: AudioSource[];
       suggestions?: SuggestionAuthorization;
+      prepareCopy?: true;
     }
   | { mode: 'openai-stt'; consent: SessionConsent };
 export type SessionSnapshot = {
@@ -27,37 +28,36 @@ export type SessionSnapshot = {
 };
 
 export function parseSessionStart(value: unknown): SessionStart | null {
-  const consent = parseSessionConsent(value);
+  if (typeof value !== 'object' || value === null) return null;
+  if (hasExactKeys(value, ['mode', 'consent'])) {
+    const consent = parseSessionConsent(value.consent);
+    if (!consent) return null;
+    return value.mode === 'demo' || value.mode === 'openai-stt'
+      ? { mode: value.mode, consent }
+      : null;
+  }
+  const localKeys = ['mode', 'consent', 'locale', 'sources'];
+  if (Object.hasOwn(value, 'suggestions')) localKeys.push('suggestions');
+  if (Object.hasOwn(value, 'prepareCopy')) localKeys.push('prepareCopy');
+  if (!hasExactKeys(value, localKeys)) return null;
+  const consent = parseSessionConsent(value.consent);
   if (!consent) return null;
+  const suggestions =
+    'suggestions' in value
+      ? parseSuggestionAuthorization(value.suggestions)
+      : null;
   if (
-    hasExactKeys(value, ['mode', 'consent']) &&
-    (value.mode === 'demo' || value.mode === 'openai-stt')
-  )
-    return { mode: value.mode, consent };
-  if (
-    (hasExactKeys(value, ['mode', 'consent', 'locale', 'sources']) ||
-      hasExactKeys(value, [
-        'mode',
-        'consent',
-        'locale',
-        'sources',
-        'suggestions',
-      ])) &&
+    (!('prepareCopy' in value) || value.prepareCopy === true) &&
     value.mode === 'apple-local' &&
     !consent.remoteAudio &&
-    (consent.context
-      ? 'suggestions' in value &&
-        parseSuggestionAuthorization(value.suggestions) !== null
-      : !('suggestions' in value)) &&
+    (consent.context ? suggestions !== null : !('suggestions' in value)) &&
     (value.locale === 'pt-BR' || value.locale === 'en-US') &&
     Array.isArray(value.sources) &&
     value.sources.length >= 1 &&
     value.sources.length <= 2 &&
     value.sources.every(isAudioSource) &&
     new Set(value.sources).size === value.sources.length &&
-    (!('suggestions' in value) ||
-      parseSuggestionAuthorization(value.suggestions)?.meetingProfile !==
-        'video-fact-check' ||
+    (suggestions?.meetingProfile !== 'video-fact-check' ||
       value.sources.includes('system'))
   )
     return {
@@ -65,12 +65,8 @@ export function parseSessionStart(value: unknown): SessionStart | null {
       consent,
       locale: value.locale,
       sources: [...value.sources],
-      ...(consent.context && 'suggestions' in value
-        ? {
-            suggestions:
-              parseSuggestionAuthorization(value.suggestions) ?? undefined,
-          }
-        : {}),
+      ...(value.prepareCopy === true ? { prepareCopy: true as const } : {}),
+      ...(suggestions ? { suggestions } : {}),
     };
   return null;
 }
@@ -84,7 +80,7 @@ export function parseSessionSnapshot(value: unknown): SessionSnapshot | null {
       value.phase !== 'stopped')
   )
     return null;
-  const consent = parseSessionConsent(value);
+  const consent = parseSessionConsent(value.consent);
   if (
     !consent ||
     (value.mode !== 'demo' &&
@@ -100,32 +96,16 @@ export function parseSessionSnapshot(value: unknown): SessionSnapshot | null {
 
 function parseSessionConsent(value: unknown): SessionConsent | null {
   if (
-    !hasExactKeys(value, ['mode', 'consent']) &&
-    !hasExactKeys(value, ['phase', 'mode', 'consent']) &&
-    !hasExactKeys(value, ['mode', 'consent', 'locale', 'sources']) &&
-    !hasExactKeys(value, [
-      'mode',
-      'consent',
-      'locale',
-      'sources',
-      'suggestions',
-    ])
-  )
-    return null;
-  if (
-    typeof value !== 'object' ||
-    value === null ||
-    !('consent' in value) ||
-    !hasExactKeys(value.consent, ['capture', 'context', 'remoteAudio']) ||
-    typeof value.consent.capture !== 'boolean' ||
-    typeof value.consent.context !== 'boolean' ||
-    typeof value.consent.remoteAudio !== 'boolean'
+    !hasExactKeys(value, ['capture', 'context', 'remoteAudio']) ||
+    typeof value.capture !== 'boolean' ||
+    typeof value.context !== 'boolean' ||
+    typeof value.remoteAudio !== 'boolean'
   )
     return null;
   return {
-    capture: value.consent.capture,
-    context: value.consent.context,
-    remoteAudio: value.consent.remoteAudio,
+    capture: value.capture,
+    context: value.context,
+    remoteAudio: value.remoteAudio,
   };
 }
 
