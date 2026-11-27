@@ -86,7 +86,8 @@ export async function createMainWindow(): Promise<BrowserWindow> {
       requestMicrophoneAccess: () =>
         systemPreferences.askForMediaAccess('microphone'),
       createAppleProvider: createAppleNativeTranscriptionProvider,
-      saveSessionCopy: (getMarkdown) => saveSessionCopy(window, getMarkdown),
+      saveSessionCopy: (format, getContent) =>
+        saveSessionCopy(window, format, getContent),
       exportSuggestionFeedback: (feedback) =>
         exportSuggestionFeedback(window, feedback),
       openCitation: (url) => shell.openExternal(url),

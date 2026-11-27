@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  formatCopyMarkdown,
+  availableCopySections,
+  COPY_FORMAT_LABELS,
+  COPY_SECTION_KEYS,
+  COPY_SECTION_LABELS,
+  copyTranscriptRange,
+  formatSessionCopy,
+  type CopyFormat,
   type SessionCopySnapshot,
 } from '../../../contracts/meeting/sessionCopy';
 import {
@@ -15,17 +21,19 @@ type Props = {
   command: (request: SessionRequest) => Promise<void>;
 };
 
+const formats = Object.keys(COPY_FORMAT_LABELS) as CopyFormat[];
+
 export function SessionCopyReview({ copy, busy, error, command }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [selection, setSelection] = useState({
-    transcript: Boolean(copy.transcript),
-    suggestions: Boolean(copy.suggestions),
-  });
-  const selected = selection.transcript || selection.suggestions;
-  const markdown = useMemo(
-    () => (selected ? formatCopyMarkdown(copy, selection) : ''),
-    [copy, selected, selection],
+  const available = useMemo(() => availableCopySections(copy), [copy]);
+  const [selection, setSelection] = useState(available);
+  const [format, setFormat] = useState<CopyFormat>('markdown');
+  const selected = Object.values(selection).some(Boolean);
+  const preview = useMemo(
+    () => (selected ? formatSessionCopy(copy, selection, format) : ''),
+    [copy, selected, selection, format],
   );
+  const range = copy.incomplete && copyTranscriptRange(copy.transcript);
   useEffect(() => {
     heading.current?.focus();
   }, []);
@@ -42,48 +50,65 @@ export function SessionCopyReview({ copy, busy, error, command }: Props) {
       {copy.incomplete && (
         <p role="status" className="copy-limit">
           Cópia incompleta. O limite de memória foi atingido.
-          {copy.range && ` Intervalo das falas incluídas: ${copy.range}.`}
+          {range && ` Intervalo das falas incluídas: ${range}.`}
         </p>
       )}
       <fieldset disabled={busy}>
         <legend>Conteúdo do arquivo</legend>
-        <label>
-          <input
-            type="checkbox"
-            checked={selection.transcript}
-            disabled={!copy.transcript}
-            onChange={(event) =>
-              setSelection({ ...selection, transcript: event.target.checked })
-            }
-          />
-          Conversa
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={selection.suggestions}
-            disabled={!copy.suggestions}
-            onChange={(event) =>
-              setSelection({ ...selection, suggestions: event.target.checked })
-            }
-          />
-          Sugestões
-        </label>
+        {COPY_SECTION_KEYS.map((section) => (
+          <label key={section}>
+            <input
+              type="checkbox"
+              checked={selection[section]}
+              disabled={!available[section]}
+              aria-describedby={
+                section === 'evidence' && available.evidence
+                  ? 'copy-evidence-help'
+                  : undefined
+              }
+              onChange={(event) =>
+                setSelection({ ...selection, [section]: event.target.checked })
+              }
+            />
+            {COPY_SECTION_LABELS[section]}
+          </label>
+        ))}
+        {available.evidence && (
+          <p id="copy-evidence-help" className="field-help">
+            A opção Evidências inclui as fontes dos cartões e resultados
+            selecionados. Com esses grupos desmarcados, inclui todas as fontes
+            disponíveis.
+          </p>
+        )}
+      </fieldset>
+      <fieldset disabled={busy}>
+        <legend>Formato do arquivo</legend>
+        {formats.map((option) => (
+          <label key={option}>
+            <input
+              type="radio"
+              name="copy-format"
+              checked={format === option}
+              onChange={() => setFormat(option)}
+            />
+            {COPY_FORMAT_LABELS[option]}
+          </label>
+        ))}
       </fieldset>
       {selected ? (
         <pre
           className="copy-preview"
           role="region"
-          aria-label="Prévia do Markdown"
+          aria-label={`Prévia do ${COPY_FORMAT_LABELS[format]}`}
           tabIndex={0}
         >
-          {markdown}
+          {preview}
         </pre>
       ) : (
         <p>
-          {copy.transcript || copy.suggestions
+          {Object.values(available).some(Boolean)
             ? 'Selecione o conteúdo para ver a prévia.'
-            : 'A sessão terminou sem falas finais ou cartões para salvar.'}
+            : 'A sessão terminou sem conteúdo para salvar.'}
         </p>
       )}
       {error && (
@@ -100,11 +125,12 @@ export function SessionCopyReview({ copy, busy, error, command }: Props) {
               version: SESSION_IPC_VERSION,
               action: 'save-copy',
               id: copy.id,
+              format,
               selection,
             });
           }}
         >
-          Salvar Markdown
+          Salvar {COPY_FORMAT_LABELS[format]}
         </button>
         <button
           disabled={busy}

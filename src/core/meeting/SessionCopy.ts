@@ -6,6 +6,7 @@ import type {
   SessionCopyReview,
   SessionCopySnapshot,
 } from '../../contracts/meeting/sessionCopy';
+import type { MeetingResultsSnapshot } from '../../contracts/meeting/meetingResult';
 import { SUGGESTION_SESSION_CARD_LIMIT } from '../../contracts/meeting/suggestion';
 import type { SuggestionContent } from '../../contracts/meeting/suggestion';
 import type { SpeechSegment } from '../../contracts/meeting/localTranscript';
@@ -14,43 +15,12 @@ import {
   reconcileSpeech,
 } from '../transcription/TranscriptReconciler';
 
-function time(ms: number): string {
-  const seconds = Math.floor(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
-// CommonMark indented blocks keep dictated HTML, fences, links and images inert.
-function literal(text: string): string {
-  return '    ' + text.replace(/\r\n|[\r\n]/gu, '\n    ');
-}
-
-function formatCard(card: SuggestionContent): string {
-  const categories = {
-    answer: 'Resposta',
-    question: 'Pergunta',
-    warning: 'Alerta',
-    action: 'Ação',
-  };
-  const lines = [
-    `${categories[card.category]} · ${card.title}`,
-    card.body,
-    card.groundedIn === 'meeting'
-      ? 'Base: fala da reunião'
-      : 'Hipótese / sugestão a confirmar',
-  ];
-  if (card.citation) {
-    const { startMs, excerpt, title, url } = card.citation;
-    lines.push(`Fala (${time(startMs)}): ${excerpt}`, `Fonte: ${title}`, url);
-  }
-  return literal(lines.join('\n'));
-}
-
 /** Owned by one main-process window. Only the explicit stop freezes a copy for review. */
 export class SessionCopy {
   private state: SessionCopySnapshot | undefined;
   private finals: SpeechSegment[] = [];
   private readonly microphoneEchoIds = new Set<string>();
-  private readonly cards = new Map<string, string>();
+  private readonly cards = new Map<string, SuggestionContent>();
   private speechLength = 0;
   private speechFull = false;
 
@@ -107,7 +77,7 @@ export class SessionCopy {
       this.state.incomplete = true;
       return;
     }
-    this.cards.set(id, formatCard(content));
+    this.cards.set(id, structuredClone(content));
     this.state.hasCards = true;
   }
 
@@ -122,29 +92,32 @@ export class SessionCopy {
     if (this.state?.phase === 'preparing') this.state.hasCards = false;
   }
 
-  finish(): void {
+  finish(results: MeetingResultsSnapshot): void {
     if (this.state?.phase !== 'preparing') return;
-    const finals = this.finals.filter(
-      (part) =>
-        part.source !== 'mic' || !this.microphoneEchoIds.has(part.segmentId),
-    );
-    const transcript = finals
-      .map((part) =>
-        literal(
-          `[${time(part.startMs)}–${time(part.endMs)}] ${part.source === 'mic' ? 'Microfone' : 'Áudio do sistema'}\n${part.text}`,
-        ),
-      )
-      .join('\n\n');
-    const first = finals[0];
+    // A late system final can reveal an echo after the live context has moved on.
+    const retainedSpeech = (
+      part: Pick<SpeechSegment, 'source' | 'segmentId'>,
+    ) => part.source !== 'mic' || !this.microphoneEchoIds.has(part.segmentId);
     const review: SessionCopyReview = {
       phase: 'review',
       id: this.state.id,
       incomplete: this.state.incomplete,
-      transcript,
-      range: first
-        ? `${time(first.startMs)}–${time(Math.max(...finals.map((part) => part.endMs)))}`
-        : '',
-      suggestions: [...this.cards.values()].join('\n\n'),
+      transcript: this.finals
+        .filter(retainedSpeech)
+        .map(({ source, segmentId, startMs, endMs, text }) => ({
+          source,
+          segmentId,
+          startMs,
+          endMs,
+          text,
+        })),
+      suggestions: [...this.cards.values()],
+      results: {
+        items: results.items.filter(
+          (item) =>
+            item.kind !== 'topic' && item.evidence.every(retainedSpeech),
+        ),
+      },
     };
     this.clear();
     this.state = review;

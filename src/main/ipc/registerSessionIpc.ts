@@ -17,7 +17,12 @@ import { AppleNativeTranscriptionError } from '../../infrastructure/transcriptio
 import type { TranscriptionProvider } from '../../core/transcription/TranscriptionProvider';
 import { MeetingSession } from '../../core/meeting/MeetingSession';
 import { SessionCopy } from '../../core/meeting/SessionCopy';
-import { formatCopyMarkdown } from '../../contracts/meeting/sessionCopy';
+import {
+  COPY_SECTION_KEYS,
+  availableCopySections,
+  formatSessionCopy,
+  type CopyFormat,
+} from '../../contracts/meeting/sessionCopy';
 import { isAuthorizedRenderer } from './isAuthorizedRenderer';
 import { createSuggestionFeedbackExport } from '../../contracts/meeting/suggestionFeedback';
 import type { SuggestionFeedbackExport } from '../../contracts/meeting/suggestionFeedback';
@@ -30,7 +35,10 @@ type SessionIpcDependencies = {
   exportSuggestionFeedback: (
     feedback: SuggestionFeedbackExport,
   ) => Promise<void>;
-  saveSessionCopy: (getMarkdown: () => string | undefined) => Promise<boolean>;
+  saveSessionCopy: (
+    format: CopyFormat,
+    getContent: () => string | undefined,
+  ) => Promise<boolean>;
   openCitation?: (url: string) => Promise<void>;
 };
 
@@ -83,33 +91,34 @@ export function registerSessionIpc(
     code,
   });
 
-  async function stopProvider(reviewCopy = false): Promise<void> {
+  async function stopProvider(): Promise<void> {
     const active = provider;
     provider = undefined;
     if (!active) return stopping;
-    const pending = active.stop().then(() => {
-      if (reviewCopy) copy.finish();
-    });
-    stopping = pending;
     try {
-      await pending;
+      stopping = active.stop();
+      await stopping;
     } catch (error) {
       copy.clear();
       throw error;
     } finally {
-      if (stopping === pending) stopping = undefined;
+      stopping = undefined;
     }
   }
 
   async function stopSession(reviewCopy = false): Promise<void> {
     lifecycle += 1;
     activeSessionId = undefined;
+    // Freeze the last reviewed revision before clearing live results. Both reads
+    // and saves wait for a successful native shutdown before releasing content.
+    if (reviewCopy && copy.snapshot()?.phase === 'preparing')
+      copy.finish(suggestions.resultSnapshot());
+    else if (!reviewCopy) copy.clear();
     session.stop();
     suggestions.stop();
     local.clear();
     demo.stop();
-    if (!reviewCopy) copy.clear();
-    await stopProvider(reviewCopy);
+    await stopProvider();
   }
 
   function receiveNativeEvent(
@@ -372,23 +381,34 @@ export function registerSessionIpc(
         if (
           current?.phase !== 'review' ||
           current.id !== request.id ||
-          savingCopy ||
-          !(
-            (request.selection.transcript && current.transcript) ||
-            (request.selection.suggestions && current.suggestions)
+          stopping ||
+          savingCopy
+        )
+          return failure('INVALID_REQUEST');
+        const available = availableCopySections(current);
+        if (
+          COPY_SECTION_KEYS.some(
+            (key) => request.selection[key] && !available[key],
           )
         )
           return failure('INVALID_REQUEST');
         savingCopy = true;
         try {
-          const saved = await dependencies.saveSessionCopy(() => {
-            if (!isAuthorizedRenderer(window, rendererUrl, event))
-              return undefined;
-            const review = copy.snapshot();
-            if (review?.phase !== 'review' || review.id !== request.id)
-              return undefined;
-            return formatCopyMarkdown(review, request.selection);
-          });
+          const saved = await dependencies.saveSessionCopy(
+            request.format,
+            () => {
+              if (!isAuthorizedRenderer(window, rendererUrl, event))
+                return undefined;
+              const review = copy.snapshot();
+              if (review?.phase !== 'review' || review.id !== request.id)
+                return undefined;
+              return formatSessionCopy(
+                review,
+                request.selection,
+                request.format,
+              );
+            },
+          );
           if (copy.snapshot()?.id !== request.id)
             return failure('INVALID_REQUEST');
           if (saved) copy.clear();

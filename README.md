@@ -32,7 +32,7 @@ Em **Preferências → Áudio e transcrição**, escolha a fonte, o idioma e o f
 
 Para iniciar, confirme a captura. Se habilitar **Adicionar sugestões de IA**, você pode escolher o **Foco do assistente**, que começa em **Sem perfil** a cada sessão. Revise o limite de pedidos e confirme o envio de texto e o custo da API para aquela reunião.
 
-Para levar uma cópia da reunião, marque **Preparar cópia para salvar ao final** ao iniciar a transcrição local. A opção começa desligada em cada sessão e funciona também com a IA desativada. Ao parar, escolha a conversa, os cartões ou ambos, confira a prévia e selecione um destino para o Markdown. Cancelar a escolha do destino mantém a prévia disponível. Descartar a cópia, iniciar outra sessão ou fechar a janela apaga o conteúdo em memória.
+Para levar uma cópia da reunião, marque **Preparar cópia para salvar ao final** ao iniciar a transcrição local. A opção começa desligada em cada sessão e funciona também com a IA desativada. Ao parar, escolha Markdown, texto ou JSON e marque o conteúdo que deseja salvar. A prévia pode incluir conversa, sugestões, decisões, ações, perguntas, riscos e evidências. Resultados corrigidos identificam a correção e a proposta original. Confira a prévia e escolha o destino no diálogo do Mac. Cancelar mantém a prévia disponível. Descartar a cópia, iniciar outra sessão ou fechar a janela apaga o conteúdo em memória.
 
 Preferências antigas válidas são migradas automaticamente. A opção bilíngue legada passa a pt-BR, e o perfil padrão legado é removido. Arquivos inválidos são preservados.
 

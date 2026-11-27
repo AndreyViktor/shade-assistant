@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { SessionRequest } from '../../../contracts/ipc/session';
 import { SESSION_IPC_VERSION } from '../../../contracts/ipc/session';
 import type { SessionSnapshot } from '../../../contracts/meeting/session';
-import type { SessionCopySnapshot } from '../../../contracts/meeting/sessionCopy';
+import {
+  COPY_FORMAT_LABELS,
+  type SessionCopySnapshot,
+} from '../../../contracts/meeting/sessionCopy';
 import { emptyDemo } from '../../../contracts/meeting/demo';
 import type { Preferences } from '../../../contracts/settings/preferences';
 import type { IpcErrorCode } from '../../../contracts/ipc/appStatus';
@@ -84,7 +87,7 @@ export function useMeetingSession() {
           setCopyNotice(
             result.copy
               ? 'Salvamento cancelado. A prévia continua disponível.'
-              : 'Arquivo Markdown salvo.',
+              : `Arquivo salvo em ${COPY_FORMAT_LABELS[request.format]}.`,
           );
         }
         if (request.action === 'discard-copy')

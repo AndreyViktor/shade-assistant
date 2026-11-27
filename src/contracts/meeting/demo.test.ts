@@ -67,7 +67,7 @@ describe('strict bounded demo snapshot', () => {
     expect(parseDemoSnapshot(value)).toBeNull();
     expect(
       parseSessionResult({
-        version: 14,
+        version: 15,
         ok: true,
         session: {
           phase: 'running',
@@ -83,6 +83,6 @@ describe('strict bounded demo snapshot', () => {
           diagnostics: null,
         },
       }),
-    ).toEqual({ version: 14, ok: false, code: 'INVALID_RESPONSE' });
+    ).toEqual({ version: 15, ok: false, code: 'INVALID_RESPONSE' });
   });
 });

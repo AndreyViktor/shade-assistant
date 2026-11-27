@@ -358,7 +358,9 @@ export function StartSessionDialog({
                 Guarde até {MAX_COPY_SEGMENTS.toLocaleString('pt-BR')} falas
                 finais ({MAX_COPY_SPEECH_LENGTH.toLocaleString('pt-BR')}{' '}
                 caracteres ao todo) e {SUGGESTION_SESSION_CARD_LIMIT} cartões na
-                memória deste Mac. Ao parar, escolha o que salvar em Markdown.
+                memória deste Mac. Ao parar, selecione as seções da cópia,
+                incluindo resultados e evidências, e salve em Markdown, texto ou
+                JSON.
               </span>
             </span>
           </label>

@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
+import type { MeetingResultsSnapshot } from '../../contracts/meeting/meetingResult';
 import type { SpeechSegment } from '../../contracts/meeting/localTranscript';
 import {
   MAX_COPY_SEGMENTS,
   MAX_COPY_SPEECH_LENGTH,
-  formatCopyMarkdown,
+  availableCopySections,
+  formatSessionCopy,
   parseSessionCopy,
 } from '../../contracts/meeting/sessionCopy';
 import {
@@ -38,8 +40,11 @@ const card: SuggestionContent = {
   body: 'Qual é a data?',
 };
 
-function finish(copy: SessionCopy) {
-  copy.finish();
+function finish(
+  copy: SessionCopy,
+  results: MeetingResultsSnapshot = { items: [] },
+) {
+  copy.finish(results);
   const review = copy.snapshot();
   if (review?.phase !== 'review') throw new Error('Missing review');
   return review;
@@ -61,15 +66,14 @@ it('keeps exactly the first 1,000 finals, tolerates a replay at the cap, and rep
   copy.addCard('last', card);
   const review = finish(copy);
   expect(review.incomplete).toBe(true);
-  expect(review.range).toBe('0:00–16:40');
-  expect(review.transcript.match(/Microfone/g)).toHaveLength(MAX_COPY_SEGMENTS);
-  expect(review.transcript).toContain('Fala 1000.');
-  expect(review.transcript).not.toContain('fora do limite');
-  expect(review.suggestions).toContain(card.body);
-  const markdown = formatCopyMarkdown(review, {
-    transcript: true,
-    suggestions: false,
-  });
+  expect(review.transcript).toHaveLength(MAX_COPY_SEGMENTS);
+  expect(review.transcript.at(-1)?.text).toBe('Fala 1000.');
+  expect(review.suggestions).toEqual([card]);
+  const markdown = formatSessionCopy(
+    review,
+    availableCopySections(review),
+    'markdown',
+  );
   expect(markdown).toContain('Cópia incompleta.');
   expect(markdown).toContain('Intervalo das falas incluídas: 0:00–16:40.');
 });
@@ -85,8 +89,8 @@ it('enforces the UTF-16 ceiling independently of the number of finals, without c
   copy.receive(speech(count + 1, 'Extra'));
   const review = finish(copy);
   expect(review.incomplete).toBe(true);
-  expect(review.transcript.match(/Microfone/g)).toHaveLength(count);
-  expect(review.transcript).not.toContain('Extra');
+  expect(review.transcript).toHaveLength(count);
+  expect(review.transcript.at(-1)?.text).toBe(text);
   expect(parseSessionCopy(review)?.phase).toBe('review');
 });
 
@@ -112,10 +116,8 @@ it('keeps the full card budget readable over IPC even for multiline citations an
   copy.addCard('overflow', card);
   const review = finish(copy);
   expect(review.incomplete).toBe(true);
-  expect(review.suggestions.match(/Pergunta ·/g)).toHaveLength(
-    SUGGESTION_SESSION_CARD_LIMIT,
-  );
-  expect(review.suggestions).not.toContain(card.body);
+  expect(review.suggestions).toHaveLength(SUGGESTION_SESSION_CARD_LIMIT);
+  expect(review.suggestions).not.toContainEqual(card);
   expect(parseSessionCopy(review)?.phase).toBe('review');
 });
 
@@ -139,17 +141,24 @@ it('keeps Markdown, HTML and citation links inside literal blocks across every i
     },
   });
   const review = finish(copy);
-  expect(review.transcript).toBe(
+  const markdown = formatSessionCopy(
+    review,
+    availableCopySections(review),
+    'markdown',
+  );
+  expect(markdown).toContain(
     `    [0:00–0:01] Microfone\n    ${fence}\n    \n    ${image}\n    ${html}`,
   );
-  expect(review.suggestions).toBe(
-    `    Pergunta · Prazo\n    ${image}\n    ${html}\n    Hipótese / sugestão a confirmar\n    Fala (0:00): Trecho\n    ${image}\n    Fonte: Fonte\n    ${fence}\n    ${url}`,
-  );
+  for (const line of markdown.split('\n')) {
+    if ([image, html, fence, url].some((input) => line.includes(input)))
+      expect(line.startsWith('    ')).toBe(true);
+  }
+  const selection = availableCopySections(review);
   expect(
-    formatCopyMarkdown(review, { transcript: false, suggestions: true }),
+    formatSessionCopy(review, { ...selection, transcript: false }, 'markdown'),
   ).not.toContain('Microfone');
   expect(
-    formatCopyMarkdown(review, { transcript: true, suggestions: false }),
+    formatSessionCopy(review, { ...selection, evidence: false }, 'markdown'),
   ).not.toContain(url);
 });
 
@@ -161,9 +170,52 @@ it('preserves the system final for either arrival order and forgets microphone e
     copy.start('local');
     events.forEach((event) => copy.receive(event));
     const { transcript } = finish(copy);
-    expect(transcript.match(/A revisão/g)).toHaveLength(1);
-    expect(transcript).toContain(
-      events.length === 2 ? 'Áudio do sistema' : 'Microfone',
-    );
+    expect(transcript).toHaveLength(1);
+    expect(transcript[0]).toMatchObject({
+      text: mic.text,
+      source: events.length === 2 ? 'system' : 'mic',
+    });
   }
+});
+
+it('drops a result supported by a late microphone echo and keeps the same segment ID on the system channel', () => {
+  const copy = new SessionCopy();
+  copy.start('local');
+  const mic = speech(1, 'O prazo final será confirmado amanhã.');
+  copy.receive(mic);
+  for (let seq = 2; seq <= 300; seq++) copy.receive(speech(seq, 'Outra fala.'));
+  copy.receive({ ...mic, source: 'system', timestampMs: 301_000 });
+  const evidence = {
+    source: mic.source,
+    segmentId: mic.segmentId,
+    startMs: mic.startMs,
+    endMs: mic.endMs,
+    text: mic.text,
+    truncated: false,
+  };
+  const item = {
+    key: 'prazo',
+    kind: 'action',
+    revision: 2,
+    reviewStatus: 'confirmed',
+    text: 'Revisar o prazo.',
+    groundedIn: 'meeting',
+    evidence: [evidence],
+  } as const;
+  const items: MeetingResultsSnapshot['items'] = [
+    { ...item, evidence: [evidence] },
+    {
+      ...item,
+      key: 'prazo-do-sistema',
+      evidence: [{ ...evidence, source: 'system' }],
+    },
+    {
+      ...item,
+      key: 'topico',
+      kind: 'topic',
+      reviewStatus: 'pending',
+      evidence: [{ ...evidence, source: 'system' }],
+    },
+  ];
+  expect(finish(copy, { items }).results.items).toEqual([items[1]]);
 });

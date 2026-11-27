@@ -1,6 +1,6 @@
-# ADR 0033 — Cópia Markdown opcional da sessão local
+# ADR 0033 — Cópia opcional da sessão local
 
-26 de novembro de 2026 · T088
+26 de novembro de 2026 · T088, ampliada em 27 de novembro pela T069
 
 ## Contexto
 
@@ -18,4 +18,12 @@ Salvar abre um diálogo nativo. O destino escolhido recebe um arquivo temporári
 
 ## Alternativas e consequências
 
-Usar o histórico visível do painel ou o contexto da IA perderia as primeiras falas de reuniões longas. Gravar durante a captura criaria um arquivo antes da escolha de conteúdo e destino. A separação em memória permite revisar a seleção e limita a quantidade de conteúdo que pode sobreviver até o encerramento. Um arquivo salvo permanece sob controle de quem escolheu o destino. A T069 poderá ampliar os formatos e os resultados selecionáveis.
+Usar o histórico visível do painel ou o contexto da IA perderia as primeiras falas de reuniões longas. Gravar durante a captura criaria um arquivo antes da escolha de conteúdo e destino. A separação em memória permite revisar a seleção e limita a quantidade de conteúdo que pode sobreviver até o encerramento. Um arquivo salvo permanece sob controle de quem escolheu o destino.
+
+## Evolução T069 — formatos e resultados revisados
+
+Com a cópia habilitada, a parada explícita recolhe os resultados vigentes antes de limpar o painel. A prévia fica disponível quando o provedor confirma o encerramento. Decisões, ações, perguntas e riscos preservam o estado de revisão, a versão e a origem. Uma correção identifica o texto vigente e a proposta original. Descartar o resultado ou revogar as sugestões antes de parar também o remove da futura exportação. [Revisão e evidências da T066](0027-live-structured-results.md)
+
+O IPC de sessão v15 transporta uma cópia estruturada com os limites da coleta. A pessoa escolhe o formato e as seções. Pode exportar apenas as evidências ou incluí-las com os tipos de resultado e cartões escolhidos. O documento JSON usa coleções, com os tempos de fala em milissegundos. A prévia e o main aplicam o mesmo serializador em Markdown, texto e JSON. Cada formato oferece sua extensão no diálogo de destino.
+
+O pedido de salvamento contém identificador, formato e seleção. Após a escolha do destino, o main verifica a validade da cópia e gera o conteúdo para a escrita privada. A exportação funciona localmente e independe de qualquer serviço de rede.

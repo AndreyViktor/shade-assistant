@@ -37,4 +37,4 @@ Uma correção fica no processo principal e aparece separada do texto proposto. 
 
 Uma fala explicitamente reclassificada como eco invalida resultados que a citam, inclusive quando a resposta do modelo chega depois da mudança. Evidência que apenas saiu da janela continua anexada ao resultado, inclusive quando preservada no resumo local. A pausa mantém os resultados; revogação da assistência, erro/encerramento da transcrição e parada os limpam.
 
-O IPC de sessão vigente é v14. Revisão por evidência impede ações concorrentes sobre versões obsoletas, mas não prova que a semântica original esteja correta. A pessoa ainda deve conferir o trecho citado; a correção não altera a transcrição.
+A T066 introduziu o IPC de sessão v14. A versão identifica a proposta revisada. A pessoa ainda precisa conferir cada interpretação no trecho citado. A T069 acrescentou a exportação local opcional dos resultados ao encerrar a sessão. [ADR 0033](0033-optional-session-copy.md)

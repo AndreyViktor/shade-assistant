@@ -64,7 +64,7 @@ test('reviews a long reconciled conversation, then writes exactly the selected M
     await expect(review.getByRole('heading')).toBeFocused();
     const read = () =>
       page.evaluate(() =>
-        window.meetingCopilot.session({ version: 14, action: 'read' }),
+        window.meetingCopilot.session({ version: 15, action: 'read' }),
       );
     expect(await read()).toMatchObject({
       session: {
@@ -112,7 +112,7 @@ test('reviews a long reconciled conversation, then writes exactly the selected M
     expect(await readFile(existing, 'utf8')).toBe('Arquivo anterior.');
     expect(await preview.textContent()).toBe(expected);
     await save.click();
-    await expect(page.getByText('Arquivo Markdown salvo.')).toBeVisible();
+    await expect(page.getByText('Arquivo salvo em Markdown.')).toBeVisible();
     expect(await readFile(destination, 'utf8')).toBe(expected);
     expect((await stat(destination)).mode & 0o777).toBe(0o600);
     await expect(review).toHaveCount(0);
@@ -130,6 +130,123 @@ test('reviews a long reconciled conversation, then writes exactly the selected M
     await fixture.cleanup();
   }
 });
+
+for (const [format, extension] of [
+  ['Markdown', 'md'],
+  ['Texto', 'txt'],
+  ['JSON', 'json'],
+] as const) {
+  test(`saves the reviewed question and selected evidence as ${format} after cancellation, offline`, async () => {
+    test.skip(process.platform !== 'darwin', 'Apple Local requires macOS');
+    const fixture = await createTestApp({
+      syntheticNative: 'suggestions',
+      syntheticSuggestions: true,
+    });
+    const destination = join(fixture.directory, `perguntas.${extension}`);
+    const app = await fixture.launch();
+    try {
+      await app.evaluate(({ dialog }, filePath) => {
+        let cancel = true;
+        dialog.showSaveDialog = () => {
+          if (!cancel) return Promise.resolve({ canceled: false, filePath });
+          cancel = false;
+          return Promise.resolve({ canceled: true, filePath: '' });
+        };
+      }, destination);
+      const page = await app.firstWindow();
+      await page
+        .getByRole('button', { name: 'Iniciar transcrição local' })
+        .click();
+      await page.getByRole('checkbox', { name: /Preparar cópia/ }).check();
+      await page
+        .getByRole('checkbox', { name: /Adicionar sugestões de IA/ })
+        .check();
+      await page.getByLabel('Limite de pedidos de sugestão').fill('1');
+      await page.getByRole('button', { name: 'Iniciar com sugestões' }).click();
+
+      const original = 'Qual é o prazo do projeto Aurora?';
+      const speech = 'Qual é o prazo do projeto fictício Aurora?';
+      const correction = 'Qual data vamos confirmar com a equipe de Aurora?';
+      const result = page.getByRole('article', { name: original });
+      await result.getByRole('button', { name: 'Corrigir' }).click();
+      await result.getByLabel('Correção do resultado').fill(correction);
+      await result.getByRole('button', { name: 'Aplicar correção' }).click();
+      await expect(
+        page.getByRole('article', { name: correction }),
+      ).toContainText('Corrigido por você');
+      const requests = () =>
+        app.evaluate(
+          () =>
+            (
+              globalThis as typeof globalThis & {
+                syntheticSuggestionRequests: unknown[];
+              }
+            ).syntheticSuggestionRequests,
+        );
+      const sentBeforeExport = await requests();
+      expect(sentBeforeExport).toHaveLength(1);
+      await page.getByRole('button', { name: 'Parar' }).click();
+
+      const review = page.getByRole('region', { name: 'Revisar cópia' });
+      await review.getByRole('radio', { name: format, exact: true }).check();
+      const preview = review.getByRole('region', {
+        name: `Prévia do ${format}`,
+      });
+      await review.getByRole('checkbox', { name: 'Conversa' }).uncheck();
+      await review.getByRole('checkbox', { name: 'Sugestões' }).uncheck();
+      const evidence = review.getByRole('checkbox', { name: 'Evidências' });
+      await evidence.uncheck();
+      await expect(preview).toContainText(correction);
+      await expect(preview).not.toContainText(speech);
+      await expect(preview).not.toContainText('Prazo sintético Aurora');
+      await evidence.check();
+      await expect(preview).toContainText(speech);
+      const expected = await preview.textContent();
+      expect(expected).toContain(original);
+      if (format === 'JSON') {
+        const parsed: unknown = JSON.parse(expected ?? '');
+        expect(parsed).toMatchObject({
+          questions: [
+            {
+              text: correction,
+              originalText: original,
+              reviewStatus: 'corrected',
+            },
+          ],
+          evidence: [
+            {
+              section: 'questions',
+              speech: [
+                { source: 'mic', startMs: 0, endMs: 1000, text: speech },
+              ],
+            },
+          ],
+        });
+        expect(parsed).not.toHaveProperty('transcript');
+        expect(parsed).not.toHaveProperty('suggestions');
+      }
+      const save = review.getByRole('button', { name: `Salvar ${format}` });
+      await save.click();
+      await expect(page.getByText(/Salvamento cancelado/)).toBeVisible();
+      await expect(stat(destination)).rejects.toMatchObject({ code: 'ENOENT' });
+      expect(await preview.textContent()).toBe(expected);
+      await save.click();
+      await expect(page.getByText(`Arquivo salvo em ${format}.`)).toBeVisible();
+      expect(await readFile(destination, 'utf8')).toBe(expected);
+      expect((await stat(destination)).mode & 0o777).toBe(0o600);
+      await expect(review).toHaveCount(0);
+      expect(await requests()).toEqual(sentBeforeExport);
+      expect(
+        await app.evaluate(
+          () => Reflect.get(globalThis, 'demoNetworkAttempts') as unknown,
+        ),
+      ).toBe(0);
+    } finally {
+      await app.close();
+      await fixture.cleanup();
+    }
+  });
+}
 
 test('default, disabled and discarded copies leave no file or pending review', async () => {
   test.skip(process.platform !== 'darwin', 'Apple Local requires macOS');

@@ -1,6 +1,11 @@
 import { isProtocolId } from '../native/protocol';
-import { parseCopySelection, parseSessionCopy } from '../meeting/sessionCopy';
+import {
+  isCopyFormat,
+  parseCopySelection,
+  parseSessionCopy,
+} from '../meeting/sessionCopy';
 import type {
+  CopyFormat,
   CopySelection,
   SessionCopySnapshot,
 } from '../meeting/sessionCopy';
@@ -28,7 +33,7 @@ import { isSuggestionFeedbackValue } from '../meeting/suggestionFeedback';
 import type { SuggestionFeedbackValue } from '../meeting/suggestionFeedback';
 
 export const SESSION_CHANNEL = 'meeting-copilot:session';
-export const SESSION_IPC_VERSION = 14;
+export const SESSION_IPC_VERSION = 15;
 export type SessionRequest =
   | {
       version: typeof SESSION_IPC_VERSION;
@@ -43,6 +48,7 @@ export type SessionRequest =
       version: typeof SESSION_IPC_VERSION;
       action: 'save-copy';
       id: string;
+      format: CopyFormat;
       selection: CopySelection;
     }
   | {
@@ -128,9 +134,10 @@ export function parseSessionRequest(value: unknown): SessionRequest | null {
       : null;
   }
   if (
-    hasExactKeys(value, ['version', 'action', 'id', 'selection']) &&
+    hasExactKeys(value, ['version', 'action', 'id', 'format', 'selection']) &&
     value.version === SESSION_IPC_VERSION &&
     value.action === 'save-copy' &&
+    isCopyFormat(value.format) &&
     isProtocolId(value.id)
   ) {
     const selection = parseCopySelection(value.selection);
@@ -139,6 +146,7 @@ export function parseSessionRequest(value: unknown): SessionRequest | null {
         version: SESSION_IPC_VERSION,
         action: value.action,
         id: value.id,
+        format: value.format,
         selection,
       };
   }

@@ -1,37 +1,116 @@
-import { isProtocolId } from '../native/protocol';
+import {
+  MAX_TRANSCRIPT_LENGTH,
+  isProtocolId,
+  isProtocolTime,
+} from '../native/protocol';
+import type { AudioSource } from '../native/protocol';
 import { hasExactKeys } from '../validation';
-import { SUGGESTION_SESSION_CARD_LIMIT } from './suggestion';
+import {
+  parseMeetingResults,
+  type MeetingResultsSnapshot,
+} from './meetingResult';
+import {
+  parseSuggestionContent,
+  SUGGESTION_SESSION_CARD_LIMIT,
+  type SuggestionContent,
+} from './suggestion';
+import { COPY_SECTION_LABELS } from './formatSessionCopy';
+
+export {
+  availableCopySections,
+  COPY_SECTION_LABELS,
+  copyTranscriptRange,
+  formatSessionCopy,
+} from './formatSessionCopy';
 
 export const MAX_COPY_SEGMENTS = 1_000;
 export const MAX_COPY_SPEECH_LENGTH = 1_000_000;
-// Indenting every line can add four characters per input character.
-const MAX_TRANSCRIPT_MARKDOWN =
-  5 * MAX_COPY_SPEECH_LENGTH + 128 * MAX_COPY_SEGMENTS;
-// Includes indented multiline titles, bodies, citation titles, excerpts and URLs.
-const MAX_CARD_MARKDOWN = 16_384 * SUGGESTION_SESSION_CARD_LIMIT;
+
+export const COPY_FORMAT_LABELS = {
+  markdown: 'Markdown',
+  text: 'Texto',
+  json: 'JSON',
+} as const;
+export type CopyFormat = keyof typeof COPY_FORMAT_LABELS;
+export type CopySelection = Record<keyof typeof COPY_SECTION_LABELS, boolean>;
+
+export type CopySpeech = {
+  source: AudioSource;
+  segmentId: string;
+  startMs: number;
+  endMs: number;
+  text: string;
+};
 
 type CopyIdentity = { id: string; incomplete: boolean };
 export type SessionCopyReview = CopyIdentity & {
   phase: 'review';
-  transcript: string;
-  suggestions: string;
-  range: string;
+  transcript: CopySpeech[];
+  suggestions: SuggestionContent[];
+  results: MeetingResultsSnapshot;
 };
 export type SessionCopySnapshot =
   | (CopyIdentity & { phase: 'preparing'; hasCards: boolean })
   | SessionCopyReview;
 
-export type CopySelection = { transcript: boolean; suggestions: boolean };
+export function isCopyFormat(value: unknown): value is CopyFormat {
+  return typeof value === 'string' && Object.hasOwn(COPY_FORMAT_LABELS, value);
+}
+
+export const COPY_SECTION_KEYS = Object.keys(
+  COPY_SECTION_LABELS,
+) as (keyof CopySelection)[];
+function isSelection(value: unknown): value is CopySelection {
+  return (
+    hasExactKeys(value, COPY_SECTION_KEYS) &&
+    COPY_SECTION_KEYS.every((key) => typeof value[key] === 'boolean')
+  );
+}
 
 export function parseCopySelection(value: unknown): CopySelection | null {
-  if (
-    !hasExactKeys(value, ['transcript', 'suggestions']) ||
-    typeof value.transcript !== 'boolean' ||
-    typeof value.suggestions !== 'boolean' ||
-    !(value.transcript || value.suggestions)
-  )
-    return null;
-  return { transcript: value.transcript, suggestions: value.suggestions };
+  return isSelection(value) && Object.values(value).some(Boolean)
+    ? { ...value }
+    : null;
+}
+
+function parseTranscript(value: unknown): CopySpeech[] | null {
+  if (!Array.isArray(value) || value.length > MAX_COPY_SEGMENTS) return null;
+  const transcript: CopySpeech[] = [];
+  const ids = new Set<string>();
+  let length = 0;
+  for (const part of value) {
+    if (
+      !hasExactKeys(part, [
+        'source',
+        'segmentId',
+        'startMs',
+        'endMs',
+        'text',
+      ]) ||
+      (part.source !== 'mic' && part.source !== 'system') ||
+      !isProtocolId(part.segmentId) ||
+      !isProtocolTime(part.startMs) ||
+      !isProtocolTime(part.endMs) ||
+      part.startMs > part.endMs ||
+      typeof part.text !== 'string' ||
+      part.text.length > MAX_TRANSCRIPT_LENGTH ||
+      !part.text.trim() ||
+      /\p{Surrogate}/u.test(part.text)
+    )
+      return null;
+    length += part.text.length;
+    const id = `${part.source}:${part.segmentId}`;
+    if (ids.has(id) || length > MAX_COPY_SPEECH_LENGTH) return null;
+    ids.add(id);
+    transcript.push({
+      source: part.source,
+      segmentId: part.segmentId,
+      startMs: part.startMs,
+      endMs: part.endMs,
+      text: part.text,
+    });
+  }
+  return transcript;
 }
 
 export function parseSessionCopy(value: unknown): SessionCopySnapshot | null {
@@ -50,55 +129,41 @@ export function parseSessionCopy(value: unknown): SessionCopySnapshot | null {
     };
   }
   if (
-    hasExactKeys(value, [
+    !hasExactKeys(value, [
       'phase',
       'id',
       'incomplete',
       'transcript',
       'suggestions',
-      'range',
-    ]) &&
-    value.phase === 'review' &&
-    isProtocolId(value.id) &&
-    typeof value.incomplete === 'boolean' &&
-    typeof value.transcript === 'string' &&
-    value.transcript.length <= MAX_TRANSCRIPT_MARKDOWN &&
-    typeof value.suggestions === 'string' &&
-    value.suggestions.length <= MAX_CARD_MARKDOWN &&
-    typeof value.range === 'string' &&
-    (value.transcript === ''
-      ? value.range === ''
-      : /^\d{1,12}:[0-5]\d–\d{1,12}:[0-5]\d$/.test(value.range))
-  ) {
-    return {
-      phase: 'review',
-      id: value.id,
-      incomplete: value.incomplete,
-      transcript: value.transcript,
-      suggestions: value.suggestions,
-      range: value.range,
-    };
+      'results',
+    ]) ||
+    value.phase !== 'review' ||
+    !isProtocolId(value.id) ||
+    typeof value.incomplete !== 'boolean' ||
+    !Array.isArray(value.suggestions) ||
+    value.suggestions.length > SUGGESTION_SESSION_CARD_LIMIT
+  )
+    return null;
+  const transcript = parseTranscript(value.transcript);
+  const results = parseMeetingResults(value.results);
+  if (
+    !transcript ||
+    !results ||
+    results.items.some(({ kind }) => kind === 'topic')
+  )
+    return null;
+  const suggestions: SuggestionContent[] = [];
+  for (const item of value.suggestions) {
+    const card = parseSuggestionContent(item);
+    if (!card) return null;
+    suggestions.push(card);
   }
-  return null;
-}
-
-/** Preview and file share exactly the same selection and Markdown. */
-export function formatCopyMarkdown(
-  review: SessionCopyReview,
-  selection: CopySelection,
-): string {
-  const parts = ['# Cópia da reunião'];
-  if (review.incomplete)
-    parts.push(
-      'Cópia incompleta. O limite de memória foi atingido durante a reunião.',
-    );
-  if (selection.transcript) {
-    parts.push('## Conversa');
-    if (review.range)
-      parts.push(`Intervalo das falas incluídas: ${review.range}.`);
-    parts.push(review.transcript || 'Nenhuma fala final.');
-  }
-  if (selection.suggestions)
-    parts.push('## Sugestões', review.suggestions || 'Nenhum cartão.');
-  return parts.join('\n\n') + '\n';
+  return {
+    phase: 'review',
+    id: value.id,
+    incomplete: value.incomplete,
+    transcript,
+    suggestions,
+    results,
+  };
 }
