@@ -257,7 +257,7 @@ describe('settings preload boundary', () => {
 describe('session preload boundary', () => {
   it('uses only the fixed channel, validates requests and redacts replies', async () => {
     const reply = {
-      version: 13,
+      version: 14,
       ok: true,
       demo: emptyDemo(),
       local: null,
@@ -277,49 +277,81 @@ describe('session preload boundary', () => {
     };
     const invoke = vi.fn().mockResolvedValue(reply);
     const api = createMeetingCopilotApi(invoke);
-    expect(await api.session({ version: 13, action: 'read' })).toEqual(reply);
+    expect(await api.session({ version: 14, action: 'read' })).toEqual(reply);
     expect(invoke).toHaveBeenCalledExactlyOnceWith('meeting-copilot:session', {
-      version: 13,
+      version: 14,
       action: 'read',
     });
     invoke.mockClear();
     for (const args of [
       [],
       [{ version: 7, action: 'read' }],
-      [{ version: 13, action: 'send' }],
-      [{ version: 13, action: 'stop' }, 'extra'],
+      [{ version: 14, action: 'send' }],
+      [{ version: 14, action: 'stop' }, 'extra'],
     ])
       expect(await Reflect.apply(api.session, null, args)).toEqual({
         ...ipcFailure('INVALID_REQUEST'),
-        version: 13,
+        version: 14,
       });
     expect(invoke).not.toHaveBeenCalled();
     invoke.mockResolvedValue({ ...reply, secret: 'synthetic' });
-    expect(await api.session({ version: 13, action: 'read' })).toEqual({
+    expect(await api.session({ version: 14, action: 'read' })).toEqual({
       ...ipcFailure('INVALID_RESPONSE'),
-      version: 13,
+      version: 14,
     });
     invoke.mockRejectedValue(new Error('private'));
-    expect(await api.session({ version: 13, action: 'stop' })).toEqual({
+    expect(await api.session({ version: 14, action: 'stop' })).toEqual({
       ...ipcFailure('UNAVAILABLE'),
-      version: 13,
+      version: 14,
     });
   });
   it('times out session commands with an explicit unconfirmed result', async () => {
     vi.useFakeTimers();
     const api = createMeetingCopilotApi(() => new Promise(() => {}));
-    const result = api.session({ version: 13, action: 'stop' });
+    const result = api.session({ version: 14, action: 'stop' });
     await vi.advanceTimersByTimeAsync(15000);
-    expect(await result).toEqual({ ...ipcFailure('TIMEOUT'), version: 13 });
+    expect(await result).toEqual({ ...ipcFailure('TIMEOUT'), version: 14 });
     expect(vi.getTimerCount()).toBe(0);
+  });
+  it('forwards a review without allowing the renderer to replace its evidence', async () => {
+    const invoke = vi
+      .fn()
+      .mockResolvedValue({ version: 14, ok: false, code: 'INVALID_REQUEST' });
+    const api = createMeetingCopilotApi(invoke);
+    const request = {
+      version: 14,
+      action: 'review-result',
+      sessionId: 'live-session',
+      review: {
+        key: 'risco',
+        revision: 1,
+        operation: 'correct',
+        text: 'Solicitar confirmação.',
+      },
+    } as const;
+    await api.session(request);
+    expect(invoke).toHaveBeenCalledExactlyOnceWith(
+      'meeting-copilot:session',
+      request,
+    );
+    const invalid = {
+      ...request,
+      review: { ...request.review, evidence: [] },
+    };
+    expect(await api.session(invalid as never)).toEqual({
+      version: 14,
+      ok: false,
+      code: 'INVALID_REQUEST',
+    });
+    expect(invoke).toHaveBeenCalledTimes(1);
   });
   it('lets the main process choose the destination and produce the file', async () => {
     const invoke = vi
       .fn()
-      .mockResolvedValue({ version: 13, ok: false, code: 'UNAVAILABLE' });
+      .mockResolvedValue({ version: 14, ok: false, code: 'UNAVAILABLE' });
     const api = createMeetingCopilotApi(invoke);
     const save = {
-      version: 13,
+      version: 14,
       action: 'save-copy',
       id: 'copy-id',
       selection: { transcript: true, suggestions: false },
@@ -335,7 +367,7 @@ describe('session preload boundary', () => {
       { filePath: '/private/example.md' },
     ]) {
       expect(await api.session({ ...save, ...added })).toEqual({
-        version: 13,
+        version: 14,
         ok: false,
         code: 'INVALID_REQUEST',
       });

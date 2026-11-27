@@ -25,7 +25,11 @@ import type {
   SuggestionSessionSnapshot,
 } from '../../contracts/meeting/suggestionSession';
 import { MeetingResultStore } from './MeetingResultStore';
-import type { MeetingResultsSnapshot } from '../../contracts/meeting/meetingResult';
+import { supportedMeetingResultUpdates } from '../../contracts/meeting/meetingResult';
+import type {
+  MeetingResultReview,
+  MeetingResultsSnapshot,
+} from '../../contracts/meeting/meetingResult';
 import type { FocusedMeetingProfileId } from '../../contracts/meeting/meetingProfile';
 import { SuggestionFeedbackStore } from '../suggestions/SuggestionFeedbackStore';
 import type { SuggestionFeedbackValue } from '../../contracts/meeting/suggestionFeedback';
@@ -181,8 +185,28 @@ export class MeetingSuggestions {
       'pt-BR',
       { ttlMs: null },
       true,
-      (updates, context) => this.results.apply(updates, context),
-      () => this.results.snapshot().items,
+      (updates, dispatched) => {
+        const current = this.context.snapshot();
+        if (!current || !updates.length) return;
+        const available = [
+          ...current.summary,
+          ...current.recent.filter((segment) => segment.type === 'final'),
+        ];
+        this.results.apply(
+          supportedMeetingResultUpdates(updates, available),
+          dispatched,
+        );
+      },
+      () =>
+        this.results
+          .snapshot()
+          .items.map(({ key, kind, text, groundedIn, evidence }) => ({
+            key,
+            kind,
+            text,
+            groundedIn,
+            evidence,
+          })),
       onCardAccepted,
     );
   }
@@ -228,6 +252,7 @@ export class MeetingSuggestions {
     if (!this.context.receive(event)) return;
     if (event.type === 'stopped' || event.type === 'error') {
       this.scheduler.invalidate();
+      this.results.clear();
       return;
     }
     this.elapsed = Math.max(this.elapsed, event.timestampMs);
@@ -262,6 +287,8 @@ export class MeetingSuggestions {
   private publishContext(event?: TranscriptionEvent): void {
     const context = this.context.snapshot();
     if (!context) return;
+    if (context.suppressedEvidence.length)
+      this.results.removeEvidence(context.suppressedEvidence);
     // Partial hypotheses never trigger requests or enter the provider context.
     const finalContext: MeetingContext = {
       recent: context.recent.filter(
@@ -447,5 +474,16 @@ export class MeetingSuggestions {
 
   resultSnapshot(): MeetingResultsSnapshot {
     return this.results.snapshot();
+  }
+
+  reviewResult(review: MeetingResultReview): boolean {
+    const { phase, consent, mode } = this.session.snapshot();
+    return (
+      this.enabled &&
+      mode === 'apple-local' &&
+      consent.context &&
+      (phase === 'running' || phase === 'paused') &&
+      this.results.review(review)
+    );
   }
 }

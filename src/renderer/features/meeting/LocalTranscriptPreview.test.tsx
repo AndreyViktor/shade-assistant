@@ -19,7 +19,7 @@ const base = {
   timestampMs: 100,
 };
 const reply = (): SessionResult => ({
-  version: 13,
+  version: 14,
   ok: true,
   demo: emptyDemo(),
   session: {

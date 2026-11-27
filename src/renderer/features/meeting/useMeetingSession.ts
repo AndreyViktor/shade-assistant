@@ -14,6 +14,7 @@ export function useMeetingSession() {
   const [session, setSession] = useState<SessionSnapshot | null>(null);
   const [suggestions, setSuggestions] = useState(emptySuggestionSession);
   const [results, setResults] = useState(emptyMeetingResults);
+  const [reviewError, setReviewError] = useState('');
   const [copy, setCopy] = useState<SessionCopySnapshot>();
   const [copyNotice, setCopyNotice] = useState('');
   const [demo, setDemo] = useState(emptyDemo);
@@ -67,6 +68,7 @@ export function useMeetingSession() {
     revision.current += 1;
     setBusy(true);
     setError('');
+    setReviewError('');
     setCopyNotice('');
     try {
       const result = await window.meetingCopilot.session(request);
@@ -108,11 +110,17 @@ export function useMeetingSession() {
         } catch {
           // Keep the last confirmed session state if a refresh also fails.
         }
-        setError(
-          request.action === 'save-copy' && result.code === 'UNAVAILABLE'
-            ? 'Não foi possível gravar o arquivo. Confira o destino e tente novamente.'
-            : sessionErrorMessage(result.code),
-        );
+        if (request.action === 'review-result') {
+          setReviewError(
+            'Não foi possível aplicar a revisão. Confira os resultados atuais.',
+          );
+        } else {
+          setError(
+            request.action === 'save-copy' && result.code === 'UNAVAILABLE'
+              ? 'Não foi possível gravar o arquivo. Confira o destino e tente novamente.'
+              : sessionErrorMessage(result.code),
+          );
+        }
       }
     } catch {
       if (mounted.current) {
@@ -184,6 +192,7 @@ export function useMeetingSession() {
     local,
     suggestions,
     results,
+    reviewError,
     copy,
     copyNotice,
     busy,

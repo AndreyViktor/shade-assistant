@@ -8,9 +8,14 @@ import type {
 import type { FocusedMeetingProfileId } from '../../contracts/meeting/meetingProfile';
 export type { SuggestionFailure } from '../../contracts/meeting/suggestionDiagnostics';
 
+export type ExistingMeetingResult = Pick<
+  MeetingResultItem,
+  'key' | 'kind' | 'text' | 'groundedIn' | 'evidence'
+>;
+
 export type SuggestionRequest = {
   context: MeetingContext;
-  existingResults?: MeetingResultItem[];
+  existingResults?: ExistingMeetingResult[];
   userContext?: string;
   meetingProfile?: FocusedMeetingProfileId;
   videoNewSegmentIds?: string[];

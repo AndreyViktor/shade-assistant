@@ -16,13 +16,19 @@ import { parseSessionSnapshot, parseSessionStart } from '../meeting/session';
 import type { SessionSnapshot, SessionStart } from '../meeting/session';
 import { parseStatusResult } from './appStatus';
 import type { IpcErrorCode } from './appStatus';
-import { parseMeetingResults } from '../meeting/meetingResult';
-import type { MeetingResultsSnapshot } from '../meeting/meetingResult';
+import {
+  parseMeetingResultReview,
+  parseMeetingResults,
+} from '../meeting/meetingResult';
+import type {
+  MeetingResultReview,
+  MeetingResultsSnapshot,
+} from '../meeting/meetingResult';
 import { isSuggestionFeedbackValue } from '../meeting/suggestionFeedback';
 import type { SuggestionFeedbackValue } from '../meeting/suggestionFeedback';
 
 export const SESSION_CHANNEL = 'meeting-copilot:session';
-export const SESSION_IPC_VERSION = 13;
+export const SESSION_IPC_VERSION = 14;
 export type SessionRequest =
   | {
       version: typeof SESSION_IPC_VERSION;
@@ -47,6 +53,12 @@ export type SessionRequest =
         | 'dismiss-suggestion'
         | 'open-citation';
       id: string;
+    }
+  | {
+      version: typeof SESSION_IPC_VERSION;
+      action: 'review-result';
+      sessionId: string;
+      review: MeetingResultReview;
     }
   | {
       version: typeof SESSION_IPC_VERSION;
@@ -76,6 +88,22 @@ export type SessionResult =
     };
 
 export function parseSessionRequest(value: unknown): SessionRequest | null {
+  if (
+    hasExactKeys(value, ['version', 'action', 'sessionId', 'review']) &&
+    value.version === SESSION_IPC_VERSION &&
+    value.action === 'review-result' &&
+    isProtocolId(value.sessionId)
+  ) {
+    const review = parseMeetingResultReview(value.review);
+    return review
+      ? {
+          version: SESSION_IPC_VERSION,
+          action: value.action,
+          sessionId: value.sessionId,
+          review,
+        }
+      : null;
+  }
   if (
     hasExactKeys(value, ['version', 'action']) &&
     value.version === SESSION_IPC_VERSION &&
@@ -182,7 +210,11 @@ export function parseSessionResult(value: unknown): SessionResult {
         results &&
         (!('copy' in value) ||
           (copy && isSessionCopyConsistent(copy, session, local))) &&
-        (suggestions.status !== 'disabled' || results.items.length === 0) &&
+        (results.items.length === 0 ||
+          (suggestions.status !== 'disabled' &&
+            session.consent.context &&
+            (session.phase === 'running' || session.phase === 'paused') &&
+            local !== null)) &&
         (session.mode === 'apple-local' ||
           (local === null &&
             suggestions.status === 'disabled' &&

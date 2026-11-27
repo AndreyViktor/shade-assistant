@@ -388,6 +388,27 @@
   color: var(--amber);
 }
 
+.result-review-status {
+  color: var(--mint);
+  font-size: 12px;
+}
+
+.result-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.result-correction {
+  margin-top: 8px;
+}
+
+.meeting-result-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .result-evidence li {
   padding-left: 8px;
   border-left: 2px solid var(--control-line);

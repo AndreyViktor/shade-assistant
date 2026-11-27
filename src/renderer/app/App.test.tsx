@@ -21,7 +21,7 @@ describe('App shell', () => {
         },
       }),
       session: vi.fn().mockResolvedValue({
-        version: 13,
+        version: 14,
         ok: true,
         demo: emptyDemo(),
         local: null,
@@ -98,7 +98,7 @@ describe('App shell', () => {
       screen.queryByRole('button', { name: 'Iniciar transcrição local' }),
     ).not.toBeInTheDocument();
     expect(window.meetingCopilot.session).toHaveBeenCalledExactlyOnceWith({
-      version: 13,
+      version: 14,
       action: 'read',
     });
     fireEvent.keyDown(screen.getByRole('button', { name: 'Iniciar DEMO' }), {
@@ -146,10 +146,19 @@ describe('App shell', () => {
 
   it('switches presentation views without changing the session', async () => {
     const session = vi.fn().mockResolvedValue({
-      version: 13,
+      version: 14,
       ok: true,
       demo: emptyDemo(),
-      local: null,
+      local: {
+        failed: false,
+        config: {
+          sessionId: 'app-shell-session',
+          sources: ['mic'],
+          locale: 'pt-BR',
+        },
+        channels: [],
+        segments: [],
+      },
       suggestions: {
         items: [],
         remainingRequests: 1,
@@ -232,7 +241,7 @@ describe('App shell', () => {
     expect(screen.getByRole('button', { name: 'Pausar' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Parar' })).toBeVisible();
     expect(session).toHaveBeenCalledExactlyOnceWith({
-      version: 13,
+      version: 14,
       action: 'read',
     });
   });

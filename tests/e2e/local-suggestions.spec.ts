@@ -103,7 +103,7 @@ for (const { consent, model } of [
         ).toContainText('1 cartão(ões) avaliado(s)');
         expect(
           await page.evaluate(() =>
-            window.meetingCopilot.session({ version: 13, action: 'read' }),
+            window.meetingCopilot.session({ version: 14, action: 'read' }),
           ),
         ).toMatchObject({
           suggestions: {
@@ -120,7 +120,7 @@ for (const { consent, model } of [
           Date.now = () => now() + 60000;
         });
         const retained = await page.evaluate(() =>
-          window.meetingCopilot.session({ version: 13, action: 'read' }),
+          window.meetingCopilot.session({ version: 14, action: 'read' }),
         );
         expect(retained).toMatchObject({
           suggestions: {
@@ -177,6 +177,40 @@ for (const { consent, model } of [
         await page.getByRole('button', { name: 'Pausar' }).click();
         await expect(cards.getByRole('article')).toHaveCount(0);
         await expect(results.getByRole('article')).toHaveCount(1);
+        const result = results.getByRole('article');
+        await result.getByRole('button', { name: 'Confirmar' }).click();
+        await expect(result).toContainText('Confirmado por você');
+        await result.getByRole('button', { name: 'Corrigir' }).click();
+        await result
+          .getByLabel('Correção do resultado')
+          .fill('Confirmar a data do projeto Aurora com o grupo.');
+        await result.getByRole('button', { name: 'Aplicar correção' }).click();
+        await expect(results).toContainText(
+          'Confirmar a data do projeto Aurora com o grupo.',
+        );
+        await expect(results).toContainText('Proposta original:');
+        expect(
+          await page.evaluate(() =>
+            window.meetingCopilot.session({ version: 14, action: 'read' }),
+          ),
+        ).toMatchObject({
+          results: {
+            items: [
+              {
+                reviewStatus: 'corrected',
+                correctedText:
+                  'Confirmar a data do projeto Aurora com o grupo.',
+              },
+            ],
+          },
+        });
+        await result.getByRole('button', { name: 'Descartar' }).click();
+        await expect(results.getByRole('article')).toHaveCount(0);
+        expect(
+          await page.evaluate(() =>
+            window.meetingCopilot.session({ version: 14, action: 'read' }),
+          ),
+        ).toMatchObject({ results: { items: [] } });
         await page
           .getByRole('button', { name: 'Preferências', exact: true })
           .click();
@@ -184,12 +218,12 @@ for (const { consent, model } of [
         await page.getByRole('button', { name: 'Voltar ao painel' }).click();
         await page.getByRole('button', { name: 'Retomar' }).click();
         await expect(cards.getByRole('article')).toHaveCount(0);
-        await expect(results.getByRole('article')).toHaveCount(1);
+        await expect(results.getByRole('article')).toHaveCount(0);
         await page.getByRole('button', { name: 'Desativar sugestões' }).click();
         await expect(cards).toHaveCount(0);
         await expect(results).toHaveCount(0);
         const snapshot = await page.evaluate(() =>
-          window.meetingCopilot.session({ version: 13, action: 'read' }),
+          window.meetingCopilot.session({ version: 14, action: 'read' }),
         );
         expect(snapshot).toMatchObject({
           session: {
@@ -220,13 +254,16 @@ for (const { consent, model } of [
         });
         const body = JSON.stringify(requests[0]);
         expect(body).toContain('Qual é o prazo do projeto fictício Aurora?');
+        expect(body).not.toContain(
+          'Confirmar a data do projeto Aurora com o grupo.',
+        );
         expect(body).not.toMatch(/input_audio|input_image|sessionId|Bearer/);
         expect(body).toContain('segmentId');
       }
       await page.getByRole('button', { name: 'Parar' }).click();
       expect(
         await page.evaluate(() =>
-          window.meetingCopilot.session({ version: 13, action: 'read' }),
+          window.meetingCopilot.session({ version: 14, action: 'read' }),
         ),
       ).toMatchObject({
         local: null,

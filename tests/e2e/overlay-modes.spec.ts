@@ -27,7 +27,7 @@ test('overlay views preserve the session and reflow offline', async () => {
 
     const read = () =>
       page.evaluate(() =>
-        window.meetingCopilot.session({ version: 13, action: 'read' }),
+        window.meetingCopilot.session({ version: 14, action: 'read' }),
       );
     const before = await read();
     const modes = page.getByRole('group', { name: 'Visualização do overlay' });

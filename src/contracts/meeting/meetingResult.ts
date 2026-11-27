@@ -33,6 +33,23 @@ export type MeetingResultUpdate = {
   evidence: MeetingEvidenceReference[];
 };
 
+/** Only final speech present at the caller's boundary can support an operation. */
+export function supportedMeetingResultUpdates(
+  updates: MeetingResultUpdate[],
+  available: MeetingEvidenceReference[],
+): MeetingResultUpdate[] {
+  const keys = new Set(
+    available.map(({ source, segmentId }) => `${source}:${segmentId}`),
+  );
+  return updates.filter(
+    ({ evidence }) =>
+      evidence.length > 0 &&
+      evidence.every(({ source, segmentId }) =>
+        keys.has(`${source}:${segmentId}`),
+      ),
+  );
+}
+
 export type MeetingResultEvidence = MeetingEvidenceReference & {
   startMs: number;
   endMs: number;
@@ -45,7 +62,14 @@ export type MeetingResultItem = Omit<
   'operation' | 'evidence'
 > & {
   evidence: MeetingResultEvidence[];
+  revision: number;
+  reviewStatus: 'pending' | 'confirmed' | 'corrected';
+  correctedText?: string;
 };
+
+export type MeetingResultReview = { key: string; revision: number } & (
+  { operation: 'confirm' | 'dismiss' } | { operation: 'correct'; text: string }
+);
 
 export type MeetingResultsSnapshot = { items: MeetingResultItem[] };
 
@@ -59,6 +83,39 @@ export function isMeetingResultKey(value: unknown): value is string {
     value.length <= MEETING_RESULT_KEY_LIMIT &&
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
   );
+}
+
+function isRevision(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function isResultText(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    !!value.trim() &&
+    value.length <= MEETING_RESULT_TEXT_LIMIT
+  );
+}
+
+export function parseMeetingResultReview(
+  value: unknown,
+): MeetingResultReview | null {
+  if (
+    (!hasExactKeys(value, ['key', 'revision', 'operation']) &&
+      !hasExactKeys(value, ['key', 'revision', 'operation', 'text'])) ||
+    !isMeetingResultKey(value.key) ||
+    !isRevision(value.revision)
+  )
+    return null;
+  const { key, revision, operation } = value;
+  if (operation === 'correct' && isResultText(value.text))
+    return { key, revision, operation, text: value.text.trim() };
+  if (
+    (operation === 'confirm' || operation === 'dismiss') &&
+    !Object.hasOwn(value, 'text')
+  )
+    return { key, revision, operation };
+  return null;
 }
 
 export function parseMeetingResultUpdates(
@@ -135,13 +192,29 @@ function parseMeetingResultUpdate(value: unknown): MeetingResultUpdate | null {
 }
 
 function parseMeetingResultItem(value: unknown): MeetingResultItem | null {
+  const keys = [
+    'key',
+    'kind',
+    'text',
+    'groundedIn',
+    'evidence',
+    'revision',
+    'reviewStatus',
+  ];
   if (
-    !hasExactKeys(value, ['key', 'kind', 'text', 'groundedIn', 'evidence']) ||
+    (!hasExactKeys(value, keys) &&
+      !hasExactKeys(value, [...keys, 'correctedText'])) ||
     !isMeetingResultKey(value.key) ||
     !isMeetingResultKind(value.kind) ||
-    typeof value.text !== 'string' ||
-    !value.text.trim() ||
-    value.text.length > MEETING_RESULT_TEXT_LIMIT ||
+    !isResultText(value.text) ||
+    !isRevision(value.revision) ||
+    (value.reviewStatus !== 'pending' &&
+      value.reviewStatus !== 'confirmed' &&
+      value.reviewStatus !== 'corrected') ||
+    (value.kind === 'topic' && value.reviewStatus !== 'pending') ||
+    (value.reviewStatus === 'corrected'
+      ? !isResultText(value.correctedText)
+      : Object.hasOwn(value, 'correctedText')) ||
     (value.groundedIn !== 'meeting' && value.groundedIn !== 'inference') ||
     (value.kind === 'decision' && value.groundedIn !== 'meeting') ||
     !Array.isArray(value.evidence) ||
@@ -168,7 +241,11 @@ function parseMeetingResultItem(value: unknown): MeetingResultItem | null {
       typeof raw.text !== 'string' ||
       !raw.text.trim() ||
       raw.text.length > MEETING_RESULT_TEXT_LIMIT ||
-      typeof raw.truncated !== 'boolean'
+      typeof raw.truncated !== 'boolean' ||
+      evidence.some(
+        ({ source, segmentId }) =>
+          source === raw.source && segmentId === raw.segmentId,
+      )
     )
       return null;
     evidence.push({
@@ -186,6 +263,12 @@ function parseMeetingResultItem(value: unknown): MeetingResultItem | null {
     text: value.text,
     groundedIn: value.groundedIn,
     evidence,
+    revision: value.revision,
+    reviewStatus: value.reviewStatus,
+    ...(value.reviewStatus === 'corrected' &&
+      typeof value.correctedText === 'string' && {
+        correctedText: value.correctedText,
+      }),
   };
 }
 

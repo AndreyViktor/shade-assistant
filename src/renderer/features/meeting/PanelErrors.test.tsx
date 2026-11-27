@@ -81,6 +81,7 @@ it.each<SuggestionAttempt['result']>([
       demo: emptyDemo(),
       copy: undefined,
       copyNotice: '',
+      reviewError: '',
       busy: false,
       error: '',
       preferences: null,

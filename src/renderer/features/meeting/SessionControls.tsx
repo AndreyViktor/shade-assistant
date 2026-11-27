@@ -58,6 +58,7 @@ export function SessionControls({
     local,
     suggestions,
     results,
+    reviewError,
     copy,
     copyNotice,
     busy,
@@ -323,7 +324,26 @@ export function SessionControls({
                     });
                   }}
                 />
-                <StructuredMeetingResults snapshot={results} />
+                {reviewError && (
+                  <p className="area-error" role="alert">
+                    {reviewError}
+                  </p>
+                )}
+                {local && (
+                  <StructuredMeetingResults
+                    key={local.config.sessionId}
+                    snapshot={results}
+                    busy={busy}
+                    onReview={(review) => {
+                      void command({
+                        version: SESSION_IPC_VERSION,
+                        action: 'review-result',
+                        sessionId: local.config.sessionId,
+                        review,
+                      });
+                    }}
+                  />
+                )}
                 <p role="status">
                   Sugestões OpenAI: {suggestions.remainingRequests} chamadas
                   restantes nesta sessão.

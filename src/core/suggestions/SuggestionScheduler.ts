@@ -1,13 +1,13 @@
 import { SuggestionStore } from './SuggestionStore';
 import type { MeetingContext } from '../meeting/ContextManager';
-import type { SuggestionProvider } from './SuggestionProvider';
+import type {
+  ExistingMeetingResult,
+  SuggestionProvider,
+} from './SuggestionProvider';
 import type { SuggestionContent } from '../../contracts/meeting/suggestion';
 import type { Trigger } from './TriggerEngine';
 import { SUGGESTION_AUTOMATIC_DEBOUNCE_MS } from '../../contracts/meeting/suggestionDiagnostics';
-import type {
-  MeetingResultItem,
-  MeetingResultUpdate,
-} from '../../contracts/meeting/meetingResult';
+import type { MeetingResultUpdate } from '../../contracts/meeting/meetingResult';
 
 export type SuggestionPolicy = {
   debounceMs: number;
@@ -58,7 +58,7 @@ export class SuggestionScheduler {
       updates: MeetingResultUpdate[],
       context: MeetingContext,
     ) => void = () => {},
-    private readonly getMeetingResults: () => MeetingResultItem[] = () => [],
+    private readonly getMeetingResults: () => ExistingMeetingResult[] = () => [],
     private readonly onCardAccepted?: (
       id: string,
       content: SuggestionContent,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MEETING_RESULT_ITEM_LIMIT_PER_KIND,
+  parseMeetingResultReview,
   parseMeetingResults,
   parseMeetingResultUpdates,
 } from './meetingResult';
@@ -41,6 +42,8 @@ describe('structured meeting result contracts', () => {
       text: update.text,
       groundedIn: update.groundedIn,
       evidence: [evidence],
+      revision: 1,
+      reviewStatus: 'pending',
     };
     expect(parseMeetingResults({ items: [item] })).toEqual({ items: [item] });
   });
@@ -71,6 +74,8 @@ describe('structured meeting result contracts', () => {
       text: update.text,
       groundedIn: update.groundedIn,
       evidence: [evidence],
+      revision: 1,
+      reviewStatus: 'pending',
     };
     expect(parseMeetingResults({ items: [item, item] })).toBeNull();
     expect(
@@ -87,6 +92,51 @@ describe('structured meeting result contracts', () => {
           { length: MEETING_RESULT_ITEM_LIMIT_PER_KIND + 1 },
           (_, index) => ({ ...item, key: `risco-${index}`, kind: 'risk' }),
         ),
+      }),
+    ).toBeNull();
+  });
+
+  it('validates versioned confirm, correct and dismiss operations', () => {
+    expect(
+      parseMeetingResultReview({
+        key: 'prazo-aberto',
+        revision: 1,
+        operation: 'confirm',
+      }),
+    ).toEqual({ key: 'prazo-aberto', revision: 1, operation: 'confirm' });
+    expect(
+      parseMeetingResultReview({
+        key: 'prazo-aberto',
+        revision: 1,
+        operation: 'correct',
+        text: 'Prazo não definido.',
+      }),
+    ).toEqual({
+      key: 'prazo-aberto',
+      revision: 1,
+      operation: 'correct',
+      text: 'Prazo não definido.',
+    });
+    expect(
+      parseMeetingResultReview({
+        key: 'prazo-aberto',
+        revision: 1,
+        operation: 'dismiss',
+      }),
+    ).toEqual({ key: 'prazo-aberto', revision: 1, operation: 'dismiss' });
+    expect(
+      parseMeetingResultReview({
+        key: 'prazo-aberto',
+        revision: 0,
+        operation: 'confirm',
+      }),
+    ).toBeNull();
+    expect(
+      parseMeetingResultReview({
+        key: 'prazo-aberto',
+        revision: 1,
+        operation: 'confirm',
+        extra: true,
       }),
     ).toBeNull();
   });

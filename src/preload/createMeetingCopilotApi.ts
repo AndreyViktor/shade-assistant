@@ -162,6 +162,7 @@ export function createMeetingCopilotApi(invoke: Invoke): MeetingCopilotApi {
           : request.action === 'read' ||
               request.action === 'dismiss-suggestion' ||
               request.action === 'rate-suggestion' ||
+              request.action === 'review-result' ||
               request.action === 'discard-copy' ||
               request.action === 'clear-copy-cards' ||
               request.action === 'clear-suggestion-feedback'

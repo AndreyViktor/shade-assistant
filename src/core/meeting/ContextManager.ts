@@ -11,6 +11,7 @@ import {
 import { estimateContextTokens, summarizeFinal } from './contextSummary';
 import type { ContextExcerpt } from './contextSummary';
 import type { SpeechSegment } from '../../contracts/meeting/localTranscript';
+import type { MeetingEvidenceReference } from '../../contracts/meeting/meetingResult';
 import type {
   AudioSource,
   TranscriptionConfig,
@@ -37,7 +38,11 @@ export type MeetingContext = {
   /** Lossy extractive history, only from finalized speech. Sources are not people. */
   summary: ContextExcerpt[];
 };
-export type ContextSnapshot = MeetingContext & { estimatedTokens: number };
+export type ContextSnapshot = MeetingContext & {
+  estimatedTokens: number;
+  /** Locally reclassified as echoes. Aging out of the window is not a retraction. */
+  suppressedEvidence: MeetingEvidenceReference[];
+};
 
 /** In-memory context only. The caller owns capture, authorization and transport.
  * Supply the session's elapsed clock via advanceTo during silence; no wall clock/timers.
@@ -151,7 +156,13 @@ export class ContextManager {
         .filter((excerpt) => visibleFinals.has(excerpt))
         .map((excerpt) => ({ ...excerpt })),
     };
-    return { ...context, estimatedTokens: estimateContextTokens(context) };
+    return {
+      ...context,
+      estimatedTokens: estimateContextTokens(context),
+      suppressedEvidence: finals
+        .filter((segment) => !visibleFinals.has(segment))
+        .map(({ source, segmentId }) => ({ source, segmentId })),
+    };
   }
 
   clear(): void {

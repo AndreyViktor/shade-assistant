@@ -1,4 +1,5 @@
 import { parseUserContext } from '../../contracts/meeting/suggestionSession';
+import { supportedMeetingResultUpdates } from '../../contracts/meeting/meetingResult';
 import { DEFAULT_CONTEXT_LIMITS } from '../../core/meeting/ContextManager';
 import type {
   SuggestionProvider,
@@ -311,6 +312,13 @@ export class OpenAISuggestionProvider implements SuggestionProvider {
       if (signal.aborted) return { ok: false, code: 'cancelled' };
       if (!this.options.isAuthorized())
         return { ok: false, code: 'not-authorized' };
+      if (result.ok && result.resultUpdates?.length) {
+        // Budget trimming can remove a reference even when its ID still appears in existingResults.
+        result.resultUpdates = supportedMeetingResultUpdates(
+          result.resultUpdates,
+          [...context.summary, ...context.recent],
+        );
+      }
       return result;
     } catch {
       return { ok: false, code: 'network' };

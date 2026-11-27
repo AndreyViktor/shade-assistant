@@ -64,7 +64,7 @@ test('reviews a long reconciled conversation, then writes exactly the selected M
     await expect(review.getByRole('heading')).toBeFocused();
     const read = () =>
       page.evaluate(() =>
-        window.meetingCopilot.session({ version: 13, action: 'read' }),
+        window.meetingCopilot.session({ version: 14, action: 'read' }),
       );
     expect(await read()).toMatchObject({
       session: {

@@ -7,7 +7,7 @@ const options = {
   mode: 'demo',
   consent: { capture: false, context: false, remoteAudio: false },
 };
-const start = { version: 13, action: 'start', options };
+const start = { version: 14, action: 'start', options };
 const localOptions = {
   mode: 'apple-local',
   consent: { capture: true, context: false, remoteAudio: false },
@@ -15,7 +15,45 @@ const localOptions = {
   sources: ['mic'],
 };
 
-describe('session copy IPC v13', () => {
+it('accepts only session-scoped, versioned review commands with bounded edits', () => {
+  const request = {
+    version: 14,
+    action: 'review-result',
+    sessionId: 'session-1',
+    review: { key: 'risco', revision: 1, operation: 'confirm' },
+  };
+  for (const review of [
+    request.review,
+    { ...request.review, operation: 'dismiss' },
+    { ...request.review, operation: 'correct', text: 'Verificar o risco.' },
+  ])
+    expect(parseSessionRequest({ ...request, review })).toEqual({
+      ...request,
+      review,
+    });
+  for (const invalid of [
+    { ...request, version: 13 },
+    { ...request, sessionId: '' },
+    { ...request, sessionId: '../invalid' },
+    { ...request, destination: 'network' },
+    { ...request, review: { ...request.review, key: '' } },
+    { ...request, review: { ...request.review, revision: 0 } },
+    { ...request, review: { ...request.review, operation: 'approve' } },
+    { ...request, review: { ...request.review, evidence: [] } },
+    { ...request, review: { ...request.review, operation: 'correct' } },
+    {
+      ...request,
+      review: {
+        ...request.review,
+        operation: 'correct',
+        text: 'a'.repeat(241),
+      },
+    },
+  ])
+    expect(parseSessionRequest(invalid)).toBeNull();
+});
+
+describe('session copy IPC', () => {
   it('accepts opt-in independently of suggestions, only in Apple Local', () => {
     for (const options of [
       localOptions,
@@ -41,7 +79,7 @@ describe('session copy IPC v13', () => {
 
   it('accepts only a copy ID and a nonempty section selection to save', () => {
     const save = {
-      version: 13,
+      version: 14,
       action: 'save-copy',
       id: 'session-1',
       selection: { transcript: true, suggestions: false },
@@ -51,7 +89,7 @@ describe('session copy IPC v13', () => {
       { ...save, selection: { transcript: false, suggestions: true } },
       { ...save, selection: { transcript: true, suggestions: true } },
       ...['discard-copy', 'clear-copy-cards'].map((action) => ({
-        version: 13,
+        version: 14,
         action,
         id: save.id,
       })),
@@ -68,7 +106,7 @@ describe('session copy IPC v13', () => {
       { ...save, selection: { transcript: 1, suggestions: true } },
       { ...save, selection: { ...save.selection, results: true } },
       { ...save, action: 'discard-copy' },
-      { version: 13, action: 'clear-copy-cards' },
+      { version: 14, action: 'clear-copy-cards' },
     ])
       expect(parseSessionRequest(invalid)).toBeNull();
   });
@@ -82,7 +120,7 @@ describe('session copy IPC v13', () => {
       hasCards: false,
     };
     const live = {
-      version: 13,
+      version: 14,
       ok: true,
       demo: emptyDemo(),
       results: { items: [] },
@@ -127,7 +165,7 @@ describe('session copy IPC v13', () => {
       { ...stopped, copy: { ...stopped.copy, rawAudio: [] } },
     ])
       expect(parseSessionResult(invalid)).toEqual({
-        version: 13,
+        version: 14,
         ok: false,
         code: 'INVALID_RESPONSE',
       });
@@ -137,13 +175,13 @@ describe('strict session contract', () => {
   it('accepts the versioned allowlist and snapshots', () => {
     expect(parseSessionRequest(start)).toEqual(start);
     const dismiss = {
-      version: 13,
+      version: 14,
       action: 'dismiss-suggestion',
       id: 'demo-1-2',
     };
     expect(parseSessionRequest(dismiss)).toEqual(dismiss);
     const rating = {
-      version: 13,
+      version: 14,
       action: 'rate-suggestion',
       id: 'suggestion-1',
       feedback: 'useful',
@@ -157,12 +195,12 @@ describe('strict session contract', () => {
       'clear-suggestion-feedback',
       'export-suggestion-feedback',
     ])
-      expect(parseSessionRequest({ version: 13, action })).toEqual({
-        version: 13,
+      expect(parseSessionRequest({ version: 14, action })).toEqual({
+        version: 14,
         action,
       });
     const result = {
-      version: 13,
+      version: 14,
       ok: true,
       demo: emptyDemo(),
       local: null,
@@ -178,12 +216,12 @@ describe('strict session contract', () => {
     };
     expect(parseSessionResult(result)).toEqual(result);
     expect(
-      parseSessionResult({ version: 13, ok: false, code: 'TIMEOUT' }),
-    ).toEqual({ version: 13, ok: false, code: 'TIMEOUT' });
+      parseSessionResult({ version: 14, ok: false, code: 'TIMEOUT' }),
+    ).toEqual({ version: 14, ok: false, code: 'TIMEOUT' });
   });
   it('validates Apple local source, locale and consent configuration', () => {
     const appleStart = {
-      version: 13,
+      version: 14,
       action: 'start',
       options: {
         mode: 'apple-local',
@@ -215,20 +253,20 @@ describe('strict session contract', () => {
     { ...start, version: 99 },
     { ...start, version: 1 },
     { ...start, version: 7 },
-    { version: 13, action: 'dismiss-suggestion' },
-    { version: 13, action: 'dismiss-suggestion', id: '' },
-    { version: 13, action: 'dismiss-suggestion', id: 'x'.repeat(81) },
-    { version: 13, action: 'dismiss-suggestion', id: 1 },
-    { version: 13, action: 'dismiss-suggestion', id: 'ok', extra: true },
-    { version: 13, action: 'rate-suggestion', id: 'ok' },
+    { version: 14, action: 'dismiss-suggestion' },
+    { version: 14, action: 'dismiss-suggestion', id: '' },
+    { version: 14, action: 'dismiss-suggestion', id: 'x'.repeat(81) },
+    { version: 14, action: 'dismiss-suggestion', id: 1 },
+    { version: 14, action: 'dismiss-suggestion', id: 'ok', extra: true },
+    { version: 14, action: 'rate-suggestion', id: 'ok' },
     {
-      version: 13,
+      version: 14,
       action: 'rate-suggestion',
       id: 'ok',
       feedback: 'private-comment',
     },
     {
-      version: 13,
+      version: 14,
       action: 'rate-suggestion',
       id: 'ok',
       feedback: 'useful',
@@ -249,7 +287,7 @@ describe('strict session contract', () => {
         consent: { ...options.consent, screenshot: true },
       },
     },
-    { version: 13, action: 'stop', extra: true },
+    { version: 14, action: 'stop', extra: true },
   ])('rejects malformed requests %#', (request) => {
     expect(parseSessionRequest(request)).toBeNull();
   });
@@ -271,21 +309,21 @@ describe('strict session contract', () => {
     },
     { version: 1, ok: false, code: 'TIMEOUT' },
     { version: 99, ok: true, session: { phase: 'idle', ...options } },
-    { version: 13, ok: true, session: { phase: 'unknown', ...options } },
+    { version: 14, ok: true, session: { phase: 'unknown', ...options } },
     {
-      version: 13,
+      version: 14,
       ok: true,
       session: { phase: 'idle', ...options, secret: 'synthetic' },
     },
     {
-      version: 13,
+      version: 14,
       ok: true,
       session: { phase: 'idle', ...options },
       extra: true,
     },
   ])('rejects malformed replies %#', (reply) => {
     expect(parseSessionResult(reply)).toEqual({
-      version: 13,
+      version: 14,
       ok: false,
       code: 'INVALID_RESPONSE',
     });
@@ -300,7 +338,7 @@ it('requires explicit model and request budget with context consent; rejects old
     consent: { capture: true, context: true, remoteAudio: false },
     suggestions: { model: 'synthetic-model', maxRequests: 1 },
   };
-  const request = { version: 13, action: 'start', options };
+  const request = { version: 14, action: 'start', options };
   expect(parseSessionRequest(request)).toEqual(request);
   expect(parseSessionRequest({ ...request, version: 3 })).toBeNull();
   expect(parseSessionRequest({ ...request, version: 4 })).toBeNull();
@@ -311,7 +349,7 @@ it('requires explicit model and request budget with context consent; rejects old
   expect(
     parseSessionResult({ version: 5, ok: false, code: 'TIMEOUT' }),
   ).toEqual({
-    version: 13,
+    version: 14,
     ok: false,
     code: 'INVALID_RESPONSE',
   });
@@ -338,8 +376,8 @@ it('requires explicit model and request budget with context consent; rejects old
     }),
   ).toBeNull();
   expect(
-    parseSessionRequest({ version: 13, action: 'revoke-suggestions' }),
-  ).toEqual({ version: 13, action: 'revoke-suggestions' });
+    parseSessionRequest({ version: 14, action: 'revoke-suggestions' }),
+  ).toEqual({ version: 14, action: 'revoke-suggestions' });
 });
 
 it.each([
@@ -352,7 +390,7 @@ it.each([
   'accepts the built-in profile %s only with context consent',
   (profile) => {
     const request = {
-      version: 13,
+      version: 14,
       action: 'start',
       options: {
         mode: 'apple-local',
@@ -392,7 +430,7 @@ it('requires separate web consent and system audio for video checking', () => {
       webSearchConsent: true,
     },
   };
-  const request = { version: 13, action: 'start', options };
+  const request = { version: 14, action: 'start', options };
   expect(parseSessionRequest(request)).toEqual(request);
   expect(
     parseSessionRequest({
@@ -443,7 +481,7 @@ it('validates optional context at the session boundary and requires consent', ()
     suggestions: { model: 'synthetic-model', maxRequests: 1 },
   };
   const start = (userContext: unknown, context = true) => ({
-    version: 13,
+    version: 14,
     action: 'start',
     options: {
       ...options,
@@ -475,7 +513,7 @@ it('validates optional context at the session boundary and requires consent', ()
     expect(parseSessionRequest(start(userContext, false))).toBeNull();
   }
   expect(parseSessionRequest(start(' \n '))).toEqual({
-    version: 13,
+    version: 14,
     action: 'start',
     options,
   });
@@ -485,7 +523,7 @@ it('validates optional context at the session boundary and requires consent', ()
   expect(parseSessionRequest({ ...start('tema'), version: 6 })).toBeNull();
   expect(
     parseSessionResult({ version: 6, ok: false, code: 'TIMEOUT' }),
-  ).toEqual({ version: 13, ok: false, code: 'INVALID_RESPONSE' });
+  ).toEqual({ version: 14, ok: false, code: 'INVALID_RESPONSE' });
   for (const mode of ['demo', 'openai-stt']) {
     expect(
       parseSessionRequest({

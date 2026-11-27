@@ -791,12 +791,41 @@ it('validates context size before credentials, excludes unauthorized context and
   expect(transport).toHaveBeenCalledOnce();
 });
 
-it('makes room for optional context by dropping oldest history while preserving the newest final', async () => {
-  const { provider, transport } = setup(envelope([]));
+it('trims oldest history for the input budget and accepts only evidence in the actual request', async () => {
+  const retained = {
+    operation: 'upsert',
+    key: 'next-step',
+    kind: 'question',
+    text: 'Qual é o próximo passo sintético?',
+    groundedIn: 'meeting',
+    evidence: [{ source: 'system', segmentId: 'private-id' }],
+  };
+  const { provider, transport } = setup(
+    envelope(
+      [],
+      [
+        {
+          ...retained,
+          key: 'removed-summary',
+          evidence: [{ source: 'mic', segmentId: 'synthetic-old' }],
+        },
+        {
+          ...retained,
+          key: 'removed-recent',
+          evidence: [
+            ...retained.evidence,
+            { source: 'system', segmentId: 'old-recent' },
+          ],
+        },
+        retained,
+      ],
+    ),
+  );
   const input = request();
   input.context.recent = [
     ...input.context.recent.map((segment) => ({
       ...segment,
+      segmentId: 'old-recent',
       text: 'a'.repeat(11000),
     })),
     ...input.context.recent.map((segment) => ({
@@ -819,7 +848,7 @@ it('makes room for optional context by dropping oldest history while preserving 
   expect(await provider.generate({ ...input, userContext })).toEqual({
     ok: true,
     suggestions: [],
-    resultUpdates: [],
+    resultUpdates: [retained],
   });
   const rawBody = transport.mock.calls[0]?.[1]?.body;
   if (typeof rawBody !== 'string') throw new Error('Missing synthetic request');

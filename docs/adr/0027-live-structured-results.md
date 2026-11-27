@@ -28,3 +28,13 @@ O painel já envia, com consentimento por sessão, contexto textual limitado à 
 ## Consequências e limites
 
 O estado é determinístico após a resposta, limitado e rastreável até segmentos locais. A validação estrutural não prova que a interpretação semântica do modelo é correta; por isso inferências são rotuladas e decisões exigem regra mais estrita. Não há responsável/prazo estruturado, confirmação humana, persistência, exportação nem avaliação com reunião real nesta tarefa. A qualidade semântica continua dependente do modelo e do STT, dentro dos limites já registrados em T027.
+
+## Evolução T066 — revisão humana local
+
+Cada resultado revisável agora inclui uma revisão monotônica e um estado (`pending`, `confirmed` ou `corrected`). Confirmar, corrigir e descartar enviam chave e revisão; o processo principal rejeita ações baseadas em uma versão antiga. Tópicos continuam informativos e não recebem controles de revisão.
+
+Uma correção fica no processo principal e aparece separada do texto proposto. O estado enviado em pedidos futuros inclui apenas a proposta original; correções humanas não são enviadas ao modelo. Uma resposta repetida para o mesmo texto e as mesmas falas preserva a revisão. Se uma nova resposta alterar texto ou evidência, o resultado volta a `pending`. Descartar remove o item da sessão.
+
+Uma fala explicitamente reclassificada como eco invalida resultados que a citam, inclusive quando a resposta do modelo chega depois da mudança. Evidência que apenas saiu da janela continua anexada ao resultado, inclusive quando preservada no resumo local. A pausa mantém os resultados; revogação da assistência, erro/encerramento da transcrição e parada os limpam.
+
+O IPC de sessão vigente é v14. Revisão por evidência impede ações concorrentes sobre versões obsoletas, mas não prova que a semântica original esteja correta. A pessoa ainda deve conferir o trecho citado; a correção não altera a transcrição.

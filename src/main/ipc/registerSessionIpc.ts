@@ -412,6 +412,17 @@ export function registerSessionIpc(
         if (session.snapshot().mode !== 'demo')
           suggestions.rate(request.id, request.feedback);
       }
+      if (request.action === 'review-result') {
+        const current = session.snapshot();
+        if (
+          current.mode !== 'apple-local' ||
+          (current.phase !== 'running' && current.phase !== 'paused') ||
+          !current.consent.context ||
+          activeSessionId !== request.sessionId ||
+          !suggestions.reviewResult(request.review)
+        )
+          return failure('INVALID_REQUEST');
+      }
       if (request.action === 'clear-suggestion-feedback')
         suggestions.clearFeedback();
       if (request.action === 'export-suggestion-feedback') {

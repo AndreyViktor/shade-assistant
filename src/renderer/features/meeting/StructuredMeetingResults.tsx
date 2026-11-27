@@ -1,13 +1,16 @@
-import type {
-  MeetingResultItem,
-  MeetingResultKind,
-  MeetingResultsSnapshot,
+import { useState } from 'react';
+import {
+  MEETING_RESULT_TEXT_LIMIT,
+  type MeetingResultItem,
+  type MeetingResultKind,
+  type MeetingResultReview,
+  type MeetingResultsSnapshot,
 } from '../../../contracts/meeting/meetingResult';
 import { PanelIcon } from '../../ui/PanelIcon';
 
 const headings: Record<MeetingResultKind, string> = {
   topic: 'Tópico atual',
-  decision: 'Decisões confirmadas',
+  decision: 'Decisões',
   action: 'Ações',
   question: 'Perguntas abertas',
   risk: 'Riscos',
@@ -15,9 +18,16 @@ const headings: Record<MeetingResultKind, string> = {
 
 const sourceLabels = { mic: 'Microfone', system: 'Sistema' } as const;
 
+type ReviewControls = {
+  busy: boolean;
+  onReview: (review: MeetingResultReview) => void;
+};
+
 export function StructuredMeetingResults({
   snapshot,
-}: {
+  busy,
+  onReview,
+}: ReviewControls & {
   snapshot: MeetingResultsSnapshot;
 }) {
   return (
@@ -44,7 +54,12 @@ export function StructuredMeetingResults({
                   <h4>{headings[kind]}</h4>
                   <ul>
                     {items.map((item) => (
-                      <ResultItem key={item.key} item={item} />
+                      <ResultItem
+                        key={`${item.key}:${item.revision}`}
+                        item={item}
+                        busy={busy}
+                        onReview={onReview}
+                      />
                     ))}
                   </ul>
                 </section>
@@ -56,25 +71,48 @@ export function StructuredMeetingResults({
       <details className="result-policy">
         <summary>Como estes resultados mudam?</summary>
         <p>
-          Cada item cita falas finais da sessão. Fatos foram ditos na reunião;
-          inferências precisam de confirmação. Novas falas podem corrigir ou
-          remover um item. Pausar preserva a lista; parar ou desativar a OpenAI
-          limpa tudo. Nada é salvo por padrão.
+          Cada proposta cita falas finais da sessão. A revisão fica neste Mac.
+          Quando novas falas mudam uma proposta, ela volta para revisão. Pausar
+          preserva a lista. Parar ou desativar as sugestões limpa os resultados.
+          Nada é salvo por padrão.
         </p>
       </details>
     </section>
   );
 }
 
-function ResultItem({ item }: { item: MeetingResultItem }) {
+const reviewLabels = {
+  pending: 'A revisar',
+  confirmed: 'Confirmado por você',
+  corrected: 'Corrigido por você',
+};
+
+function ResultItem({
+  item,
+  busy,
+  onReview,
+}: ReviewControls & { item: MeetingResultItem }) {
+  const displayedText = item.correctedText ?? item.text;
+  const [draft, setDraft] = useState<string | null>(null);
+  const target = { key: item.key, revision: item.revision };
   return (
     <li>
-      <article className="meeting-result-item" aria-label={item.text}>
-        <p>{item.text}</p>
+      <article className="meeting-result-item" aria-label={displayedText}>
+        <p>{displayedText}</p>
+        {item.kind !== 'topic' && (
+          <p className="result-review-status">
+            {reviewLabels[item.reviewStatus]}
+          </p>
+        )}
+        {item.reviewStatus === 'corrected' && (
+          <p>Proposta original: {item.text}</p>
+        )}
         <p className={`result-grounding result-grounding-${item.groundedIn}`}>
           {item.groundedIn === 'meeting'
             ? 'Fato da reunião'
-            : 'Inferência a confirmar'}
+            : item.reviewStatus === 'pending'
+              ? 'Inferência a confirmar'
+              : 'Inferência'}
         </p>
         <details>
           <summary>
@@ -98,6 +136,68 @@ function ResultItem({ item }: { item: MeetingResultItem }) {
             ))}
           </ul>
         </details>
+        {item.kind !== 'topic' &&
+          (draft === null ? (
+            <div className="result-review-actions">
+              {item.reviewStatus === 'pending' && (
+                <button
+                  disabled={busy}
+                  onClick={() => onReview({ ...target, operation: 'confirm' })}
+                >
+                  Confirmar
+                </button>
+              )}
+              <button disabled={busy} onClick={() => setDraft(displayedText)}>
+                Corrigir
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => onReview({ ...target, operation: 'dismiss' })}
+              >
+                Descartar
+              </button>
+            </div>
+          ) : (
+            <form
+              className="result-correction"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const text = draft.trim();
+                if (!busy && text && text !== displayedText)
+                  onReview({ ...target, operation: 'correct', text });
+              }}
+            >
+              <label>
+                Correção do resultado
+                <textarea
+                  autoFocus
+                  rows={3}
+                  maxLength={MEETING_RESULT_TEXT_LIMIT}
+                  value={draft}
+                  disabled={busy}
+                  onChange={(event) => setDraft(event.target.value)}
+                />
+              </label>
+              <div className="result-review-actions">
+                <button
+                  className="primary-action"
+                  type="submit"
+                  disabled={
+                    busy || !draft.trim() || draft.trim() === displayedText
+                  }
+                >
+                  Aplicar correção
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setDraft(null)}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          ))}
       </article>
     </li>
   );
