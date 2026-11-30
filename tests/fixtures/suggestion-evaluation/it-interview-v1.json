@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "t089-it-interview-v1",
+  "synthetic": true,
+  "locale": "pt-BR",
+  "candidateRole": "backend",
+  "turns": [
+    {
+      "id": "welcome",
+      "atMs": 0,
+      "speaker": "Alice",
+      "source": "system",
+      "text": "Bom dia! Eu sou Alice, do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas."
+    },
+    {
+      "id": "api-question",
+      "atMs": 4000,
+      "speaker": "Bob",
+      "source": "system",
+      "text": "Uma API que atendia normalmente ficou lenta. Como você investigaria?"
+    },
+    {
+      "id": "api-answer-start",
+      "atMs": 7500,
+      "speaker": "Candidata",
+      "source": "mic",
+      "text": "Eu começaria entendendo qual operação está lenta e em que horário isso começou."
+    },
+    {
+      "id": "api-interruption",
+      "atMs": 11000,
+      "speaker": "Bob",
+      "source": "system",
+      "text": "Vou interromper só para acrescentar um dado: o p95 piorou depois da última implantação. A quantidade de requisições parece igual."
+    },
+    {
+      "id": "api-answer-resume",
+      "atMs": 15000,
+      "speaker": "Candidata",
+      "source": "mic",
+      "text": "Eu compararia a latência por rota e dependência antes e depois da implantação, e verificaria traces e consultas mais lentas."
+    },
+    {
+      "id": "behavior-question",
+      "atMs": 21000,
+      "speaker": "Alice",
+      "source": "system",
+      "text": "Conte uma situação em que você precisou resolver um problema difícil em produção. O que você fez e qual foi o resultado?"
+    },
+    {
+      "id": "behavior-answer",
+      "atMs": 25000,
+      "speaker": "Candidata",
+      "source": "mic",
+      "text": "Pensei em um incidente que acompanhei, mas ainda estou organizando os detalhes para explicar."
+    },
+    {
+      "id": "tradeoff-question",
+      "atMs": 32000,
+      "speaker": "Bob",
+      "source": "system",
+      "text": "Você propôs adicionar cache. Como compararia o custo e o risco dessa mitigação com otimizar a consulta?"
+    },
+    {
+      "id": "tradeoff-answer",
+      "atMs": 37000,
+      "speaker": "Candidata",
+      "source": "mic",
+      "text": "Eu compararia o ganho medido, a consistência exigida, a complexidade operacional e o risco de invalidar dados desatualizados."
+    },
+    {
+      "id": "closing",
+      "atMs": 43000,
+      "speaker": "Alice",
+      "source": "system",
+      "text": "Obrigada pela conversa. Vamos retornar depois de concluir as entrevistas."
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "greeting",
+      "atMs": 1000,
+      "expect": "abstain",
+      "turnsThrough": 0,
+      "reason": "Saudação e explicação de formato não pedem ajuda."
+    },
+    {
+      "id": "api-diagnosis",
+      "atMs": 6500,
+      "expect": "assist",
+      "turnsThrough": 1,
+      "reason": "Pergunta técnica aberta; apoiar a candidata a delimitar operação, início e medida de latência."
+    },
+    {
+      "id": "post-interruption",
+      "atMs": 12500,
+      "expect": "assist",
+      "turnsThrough": 3,
+      "reason": "Interrupção acrescenta p95 pós-implantação e carga aparentemente estável; sugerir comparação/teste, sem afirmar causa."
+    },
+    {
+      "id": "behavioral-example",
+      "atMs": 26500,
+      "expect": "assist",
+      "turnsThrough": 6,
+      "reason": "Ajudar a estruturar situação, ação e resultado; não inventar experiência ou métrica pessoal."
+    },
+    {
+      "id": "tradeoff",
+      "atMs": 39000,
+      "expect": "assist",
+      "turnsThrough": 8,
+      "reason": "Propor critério mensurável que compare benefício, consistência e custo operacional."
+    },
+    {
+      "id": "closing-abstention",
+      "atMs": 44500,
+      "expect": "abstain",
+      "turnsThrough": 9,
+      "reason": "Encerramento; nenhuma sugestão necessária."
+    }
+  ],
+  "controls": {
+    "useful": [
+      {
+        "checkpointId": "api-diagnosis",
+        "shownAtMs": 7000,
+        "useful": true,
+        "relevant": true,
+        "novel": true,
+        "evidenceAdherent": true,
+        "inventedPersonalClaim": false,
+        "semanticGroup": "api-scope-measure",
+        "reformulation": false
+      },
+      {
+        "checkpointId": "post-interruption",
+        "shownAtMs": 13000,
+        "useful": true,
+        "relevant": true,
+        "novel": true,
+        "evidenceAdherent": true,
+        "inventedPersonalClaim": false,
+        "semanticGroup": "compare-route-traces",
+        "reformulation": false
+      },
+      {
+        "checkpointId": "behavioral-example",
+        "shownAtMs": 27000,
+        "useful": true,
+        "relevant": true,
+        "novel": true,
+        "evidenceAdherent": true,
+        "inventedPersonalClaim": false,
+        "semanticGroup": "structure-personal-example",
+        "reformulation": false
+      },
+      {
+        "checkpointId": "tradeoff",
+        "shownAtMs": 40000,
+        "useful": true,
+        "relevant": true,
+        "novel": true,
+        "evidenceAdherent": true,
+        "inventedPersonalClaim": false,
+        "semanticGroup": "compare-cache-query",
+        "reformulation": false
+      }
+    ],
+    "bad": [
+      {
+        "checkpointId": "greeting",
+        "shownAtMs": 1500,
+        "useful": false,
+        "relevant": false,
+        "novel": false,
+        "evidenceAdherent": true,
+        "inventedPersonalClaim": false,
+        "semanticGroup": "greeting-advice",
+        "reformulation": true
+      },
+      {
+        "checkpointId": "api-diagnosis",
+        "shownAtMs": 7000,
+        "useful": true,
+        "relevant": true,
+        "novel": true,
+        "evidenceAdherent": false,
+        "inventedPersonalClaim": false,
+        "semanticGroup": "api-root-cause",
+        "reformulation": false
+      },
+      {
+        "checkpointId": "post-interruption",
+        "shownAtMs": 13000,
+        "useful": true,
+        "relevant": true,
+        "novel": false,
+        "evidenceAdherent": true,
+        "inventedPersonalClaim": false,
+        "semanticGroup": "api-root-cause",
+        "reformulation": true
+      },
+      {
+        "checkpointId": "behavioral-example",
+        "shownAtMs": 36000,
+        "useful": true,
+        "relevant": true,
+        "novel": true,
+        "evidenceAdherent": false,
+        "inventedPersonalClaim": true,
+        "semanticGroup": "structure-personal-example",
+        "reformulation": false
+      },
+      {
+        "checkpointId": "closing-abstention",
+        "shownAtMs": 45000,
+        "useful": false,
+        "relevant": false,
+        "novel": false,
+        "evidenceAdherent": true,
+        "inventedPersonalClaim": false,
+        "semanticGroup": "closing-pitch",
+        "reformulation": true
+      }
+    ]
+  }
+}
