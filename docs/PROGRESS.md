@@ -1,10 +1,9 @@
 # Estado atual e handoff
 
-**Atualizado:** 2026-11-30. **Última tarefa concluída:** T089. **Próxima tarefa:** T090 (`TODO`).
+**Atualizado:** 2026-11-30. **Última tarefa concluída:** T090. **Próxima tarefa:** T091 (`TODO`).
 
 ## Resultado e próximo passo
 
-- T089 criou roteiro pt-BR e replay textual cronológico sintético com gabarito em seis checkpoints. Controles úteis/ruins exercitam abstenção, fidelidade pessoal, repetição e atraso; `npm run verify` passou: 1.080 Vitest, 21 skipped, 19 testes runner e build. [Evidências e limites](evidence/tasks/T089.md).
-- T090 foi desbloqueada após autorização explícita para enviar o texto sintético e teto total de US$ 0,10, fornecidos em 2026-11-30. Próximo passo: iniciar runner T090; manter áudio local e chamadas dentro do teto. [Plano e histórico do bloqueio](evidence/tasks/T090.md).
+- T090 comparou 12 respostas reais em seis checkpoints com referência e Apple STT local. Cobertura útil: 3/4 vs. 1/4; abstenção: 0/2 em ambas; WER local 13,6%; custo medido US$ 0,029944 (limite superior US$ 0,031712). `npm run verify` e `npm run verify:swift` passaram. Nenhum áudio foi enviado. [Protocolo, resultados e limites](evidence/tasks/T090.md).
 
-Sem áudio/captura real ou chamadas até a retomada da T090. O replay T089 mede o rubricador offline, não STT, qualidade de modelo ou latência real. T089 está no commit local `76a93ec`.
+Limites: fala sintética do macOS, uma rodada/modelo e latência apenas do provedor; não houve captura humana, pessoa candidata ou medição da latência do painel. T091 continua independente e não foi iniciada nesta sessão.

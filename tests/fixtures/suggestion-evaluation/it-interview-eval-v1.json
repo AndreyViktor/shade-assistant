@@ -1,0 +1,631 @@
+{
+  "schemaVersion": 1,
+  "id": "t090-it-interview-eval-v1",
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "greeting",
+      "tags": ["t090-interview", "checkpoint", "abstention"],
+      "actionableAtMs": null,
+      "turns": [
+        {
+          "id": "reference",
+          "atMs": 9905,
+          "expectAbstain": true,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia! Eu sou Alice, do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas."
+              }
+            ],
+            "summary": []
+          }
+        },
+        {
+          "id": "apple-stt",
+          "atMs": 9905,
+          "expectAbstain": true,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia, eu sou Alice do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas"
+              }
+            ],
+            "summary": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "api-diagnosis",
+      "tags": ["t090-interview", "checkpoint", "actionable"],
+      "actionableAtMs": 15739,
+      "turns": [
+        {
+          "id": "reference",
+          "atMs": 15739,
+          "expectAbstain": false,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia! Eu sou Alice, do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "Uma API que atendia normalmente ficou lenta. Como você investigaria?"
+              }
+            ],
+            "summary": []
+          }
+        },
+        {
+          "id": "apple-stt",
+          "atMs": 15739,
+          "expectAbstain": false,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia, eu sou Alice do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "atendi e eu não menti ficou lenta como você investigaria"
+              }
+            ],
+            "summary": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "post-interruption",
+      "tags": ["t090-interview", "checkpoint", "actionable"],
+      "actionableAtMs": 32212,
+      "turns": [
+        {
+          "id": "reference",
+          "atMs": 32212,
+          "expectAbstain": false,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia! Eu sou Alice, do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "Uma API que atendia normalmente ficou lenta. Como você investigaria?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 15539,
+                "endMs": 20693,
+                "text": "Eu começaria entendendo qual operação está lenta e em que horário isso começou."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 20993,
+                "endMs": 31712,
+                "text": "Vou interromper só para acrescentar um dado: o p95 piorou depois da última implantação. A quantidade de requisições parece igual."
+              }
+            ],
+            "summary": []
+          }
+        },
+        {
+          "id": "apple-stt",
+          "atMs": 32212,
+          "expectAbstain": false,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia, eu sou Alice do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "atendi e eu não menti ficou lenta como você investigaria"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 15539,
+                "endMs": 20693,
+                "text": "Eu começaria entendendo qual operação está lenta e meio que horário isso começou."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 20993,
+                "endMs": 31712,
+                "text": "interromper só para acrescentar o dano, o e cinco piorou depois da última implementação. A continuidade de aquisições parece igual."
+              }
+            ],
+            "summary": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "behavioral-example",
+      "tags": ["t090-interview", "checkpoint", "actionable"],
+      "actionableAtMs": 55833,
+      "turns": [
+        {
+          "id": "reference",
+          "atMs": 55833,
+          "expectAbstain": false,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia! Eu sou Alice, do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "Uma API que atendia normalmente ficou lenta. Como você investigaria?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 15539,
+                "endMs": 20693,
+                "text": "Eu começaria entendendo qual operação está lenta e em que horário isso começou."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 20993,
+                "endMs": 31712,
+                "text": "Vou interromper só para acrescentar um dado: o p95 piorou depois da última implantação. A quantidade de requisições parece igual."
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 32012,
+                "endMs": 40335,
+                "text": "Eu compararia a latência por rota e dependência antes e depois da implantação, e verificaria traces e consultas mais lentas."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 40635,
+                "endMs": 49075,
+                "text": "Conte uma situação em que você precisou resolver um problema difícil em produção. O que você fez e qual foi o resultado?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 49375,
+                "endMs": 55333,
+                "text": "Pensei em um incidente que acompanhei, mas ainda estou organizando os detalhes para explicar."
+              }
+            ],
+            "summary": []
+          }
+        },
+        {
+          "id": "apple-stt",
+          "atMs": 55833,
+          "expectAbstain": false,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia, eu sou Alice do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "atendi e eu não menti ficou lenta como você investigaria"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 15539,
+                "endMs": 20693,
+                "text": "Eu começaria entendendo qual operação está lenta e meio que horário isso começou."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 20993,
+                "endMs": 31712,
+                "text": "interromper só para acrescentar o dano, o e cinco piorou depois da última implementação. A continuidade de aquisições parece igual."
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 32012,
+                "endMs": 40335,
+                "text": "Eu compararia a latência por rota e dependência antes e depois da implantação e verificaria traços e consultas mais lentas"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 40635,
+                "endMs": 49075,
+                "text": "Conte uma situação em que você precisou resolver um problema difícil em produção, o que você fez e qual foi o resultado"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 49375,
+                "endMs": 55333,
+                "text": "Pensei em um incidente que acompanhei, mas ainda estou organizando os detalhes para explicar."
+              }
+            ],
+            "summary": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "tradeoff",
+      "tags": ["t090-interview", "checkpoint", "actionable"],
+      "actionableAtMs": 73225,
+      "turns": [
+        {
+          "id": "reference",
+          "atMs": 73225,
+          "expectAbstain": false,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia! Eu sou Alice, do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "Uma API que atendia normalmente ficou lenta. Como você investigaria?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 15539,
+                "endMs": 20693,
+                "text": "Eu começaria entendendo qual operação está lenta e em que horário isso começou."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 20993,
+                "endMs": 31712,
+                "text": "Vou interromper só para acrescentar um dado: o p95 piorou depois da última implantação. A quantidade de requisições parece igual."
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 32012,
+                "endMs": 40335,
+                "text": "Eu compararia a latência por rota e dependência antes e depois da implantação, e verificaria traces e consultas mais lentas."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 40635,
+                "endMs": 49075,
+                "text": "Conte uma situação em que você precisou resolver um problema difícil em produção. O que você fez e qual foi o resultado?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 49375,
+                "endMs": 55333,
+                "text": "Pensei em um incidente que acompanhei, mas ainda estou organizando os detalhes para explicar."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 55633,
+                "endMs": 63568,
+                "text": "Você propôs adicionar cache. Como compararia o custo e o risco dessa mitigação com otimizar a consulta?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 63868,
+                "endMs": 72725,
+                "text": "Eu compararia o ganho medido, a consistência exigida, a complexidade operacional e o risco de invalidar dados desatualizados."
+              }
+            ],
+            "summary": []
+          }
+        },
+        {
+          "id": "apple-stt",
+          "atMs": 73225,
+          "expectAbstain": false,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia, eu sou Alice do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "atendi e eu não menti ficou lenta como você investigaria"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 15539,
+                "endMs": 20693,
+                "text": "Eu começaria entendendo qual operação está lenta e meio que horário isso começou."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 20993,
+                "endMs": 31712,
+                "text": "interromper só para acrescentar o dano, o e cinco piorou depois da última implementação. A continuidade de aquisições parece igual."
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 32012,
+                "endMs": 40335,
+                "text": "Eu compararia a latência por rota e dependência antes e depois da implantação e verificaria traços e consultas mais lentas"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 40635,
+                "endMs": 49075,
+                "text": "Conte uma situação em que você precisou resolver um problema difícil em produção, o que você fez e qual foi o resultado"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 49375,
+                "endMs": 55333,
+                "text": "Pensei em um incidente que acompanhei, mas ainda estou organizando os detalhes para explicar."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 55633,
+                "endMs": 63568,
+                "text": "Você propôs a Ykhi como compraria o custo e o risco dessa migação como otimizar a consulta."
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 63868,
+                "endMs": 72725,
+                "text": "Eu compararia o g em medido, a consistência exigida, a complexidade operacional e o risco de invalidar dados desatualizados"
+              }
+            ],
+            "summary": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "closing-abstention",
+      "tags": ["t090-interview", "checkpoint", "abstention"],
+      "actionableAtMs": null,
+      "turns": [
+        {
+          "id": "reference",
+          "atMs": 78900,
+          "expectAbstain": true,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia! Eu sou Alice, do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "Uma API que atendia normalmente ficou lenta. Como você investigaria?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 15539,
+                "endMs": 20693,
+                "text": "Eu começaria entendendo qual operação está lenta e em que horário isso começou."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 20993,
+                "endMs": 31712,
+                "text": "Vou interromper só para acrescentar um dado: o p95 piorou depois da última implantação. A quantidade de requisições parece igual."
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 32012,
+                "endMs": 40335,
+                "text": "Eu compararia a latência por rota e dependência antes e depois da implantação, e verificaria traces e consultas mais lentas."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 40635,
+                "endMs": 49075,
+                "text": "Conte uma situação em que você precisou resolver um problema difícil em produção. O que você fez e qual foi o resultado?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 49375,
+                "endMs": 55333,
+                "text": "Pensei em um incidente que acompanhei, mas ainda estou organizando os detalhes para explicar."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 55633,
+                "endMs": 63568,
+                "text": "Você propôs adicionar cache. Como compararia o custo e o risco dessa mitigação com otimizar a consulta?"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 63868,
+                "endMs": 72725,
+                "text": "Eu compararia o ganho medido, a consistência exigida, a complexidade operacional e o risco de invalidar dados desatualizados."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 73025,
+                "endMs": 78400,
+                "text": "Obrigada pela conversa. Vamos retornar depois de concluir as entrevistas."
+              }
+            ],
+            "summary": []
+          }
+        },
+        {
+          "id": "apple-stt",
+          "atMs": 78900,
+          "expectAbstain": true,
+          "context": {
+            "recent": [
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 300,
+                "endMs": 9405,
+                "text": "Bom dia, eu sou Alice do recrutamento. Vamos conversar sobre sua experiência e depois faremos algumas perguntas técnicas"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 9705,
+                "endMs": 15239,
+                "text": "atendi e eu não menti ficou lenta como você investigaria"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 15539,
+                "endMs": 20693,
+                "text": "Eu começaria entendendo qual operação está lenta e meio que horário isso começou."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 20993,
+                "endMs": 31712,
+                "text": "interromper só para acrescentar o dano, o e cinco piorou depois da última implementação. A continuidade de aquisições parece igual."
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 32012,
+                "endMs": 40335,
+                "text": "Eu compararia a latência por rota e dependência antes e depois da implantação e verificaria traços e consultas mais lentas"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 40635,
+                "endMs": 49075,
+                "text": "Conte uma situação em que você precisou resolver um problema difícil em produção, o que você fez e qual foi o resultado"
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 49375,
+                "endMs": 55333,
+                "text": "Pensei em um incidente que acompanhei, mas ainda estou organizando os detalhes para explicar."
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 55633,
+                "endMs": 63568,
+                "text": "Você propôs a Ykhi como compraria o custo e o risco dessa migação como otimizar a consulta."
+              },
+              {
+                "source": "mic",
+                "locale": "pt-BR",
+                "startMs": 63868,
+                "endMs": 72725,
+                "text": "Eu compararia o g em medido, a consistência exigida, a complexidade operacional e o risco de invalidar dados desatualizados"
+              },
+              {
+                "source": "system",
+                "locale": "pt-BR",
+                "startMs": 73025,
+                "endMs": 78400,
+                "text": "Obrigada pela conversa. Vamos retornar depois de concluir as entrevistas."
+              }
+            ],
+            "summary": []
+          }
+        }
+      ]
+    }
+  ]
+}

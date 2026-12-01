@@ -16,6 +16,33 @@ async function json(name: string): Promise<unknown> {
 }
 
 describe('suggestion quality evaluation', () => {
+  it('loads the paired T090 interview corpus with both text conditions per checkpoint', async () => {
+    const corpus = parseEvaluationCorpus(
+      await json('it-interview-eval-v1.json'),
+    );
+
+    expect(corpus.cases).toHaveLength(6);
+    for (const item of corpus.cases) {
+      expect(item.turns.map(({ id }) => id)).toEqual([
+        'reference',
+        'apple-stt',
+      ]);
+      expect(
+        item.turns[0]?.context.recent.map(({ source, startMs, endMs }) => ({
+          source,
+          startMs,
+          endMs,
+        })),
+      ).toEqual(
+        item.turns[1]?.context.recent.map(({ source, startMs, endMs }) => ({
+          source,
+          startMs,
+          endMs,
+        })),
+      );
+    }
+  });
+
   it('replays the sanitized authorized model comparison', async () => {
     const metrics = await evaluateFiles(
       fixture('authorized-corpus-v1.json').pathname,
