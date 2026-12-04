@@ -44,9 +44,21 @@ export function SessionCopyReview({ copy, busy, error, command }: Props) {
         Revisar cópia
       </h2>
       <p>
-        A captura e os envios terminaram. A cópia fica na memória até você
+        A captura e os envios terminaram. A prévia fica na memória até você
         salvar, descartar, fechar a janela ou iniciar outra sessão.
       </p>
+      {copy.archiveStatus === 'saved' && (
+        <p role="status">
+          Transcrição e cartões salvos em conversas/{copy.id}/. Descartar a
+          revisão mantém esses arquivos no disco.
+        </p>
+      )}
+      {copy.archiveStatus === 'failed' && (
+        <p role="alert">
+          A gravação automática falhou. Use a prévia abaixo para salvar uma
+          cópia.
+        </p>
+      )}
       {copy.incomplete && (
         <p role="status" className="copy-limit">
           Cópia incompleta. O limite de memória foi atingido.

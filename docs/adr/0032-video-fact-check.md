@@ -14,3 +14,7 @@ A validação de referências não comprova que a fonte é confiável nem que el
 
 - [Documentação oficial: web search e citações](https://developers.openai.com/api/docs/guides/tools-web-search).
 - [Referência da Responses API: limite de chamadas de ferramentas](https://developers.openai.com/api/reference/resources/responses/methods/create).
+
+## Evolução T092 — contexto suficiente para corrigir
+
+O perfil pede abstenção quando faltam sujeito, condições ou referência para identificar a alegação. Cada correção precisa classificar o contexto como suficiente e reproduzir integralmente o segmento final novo. A validação local também descarta perguntas, reticências e referências pronominais iniciais comuns em português e inglês. A regra conservadora pode omitir alegações verificáveis em falas longas, perguntas retóricas ou trechos dependentes de contexto anterior. A avaliação semântica da contradição continua a cargo do modelo.

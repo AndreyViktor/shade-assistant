@@ -75,7 +75,8 @@ export function StructuredMeetingResults({
           Quando novas falas mudam uma proposta, ela volta para revisão. Pausar
           preserva a lista. Desativar as sugestões limpa os resultados. Se você
           escolheu preparar uma cópia, pode revisar e salvar os resultados que
-          ainda estiverem na lista ao parar. Nada é salvo por padrão.
+          ainda estiverem na lista ao parar. Salvar resultados exige exportação
+          manual.
         </p>
       </details>
     </section>

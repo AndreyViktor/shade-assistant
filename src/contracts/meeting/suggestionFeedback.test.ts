@@ -32,8 +32,13 @@ describe('suggestion feedback contract', () => {
     feedback.ratedCards = 1;
     feedback.counts.incorrect = 1;
     feedback.ratings = [
-      { suggestionId: 'private-card-id', value: 'incorrect' },
+      {
+        suggestionId: 'private-card-id',
+        value: 'incorrect',
+        comment: 'sentinela local',
+      },
     ];
+    expect(parseSuggestionFeedback(feedback)).toEqual(feedback);
     const exported = createSuggestionFeedbackExport(
       feedback,
       '2026-11-23T12:00:00.000Z',

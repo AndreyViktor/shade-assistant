@@ -84,6 +84,7 @@ function setup(
     },
     once: vi.fn<(event: string, callback: () => void) => void>(),
   };
+  const archiveSessionCopy = vi.fn().mockResolvedValue(undefined);
   const controls = registerSessionIpc(
     window as unknown as BrowserWindow,
     frame.url,
@@ -93,6 +94,7 @@ function setup(
       createAppleProvider,
       requestMicrophoneAccess,
       exportSuggestionFeedback,
+      archiveSessionCopy,
       saveSessionCopy,
       openCitation,
     },
@@ -103,6 +105,7 @@ function setup(
   return {
     window,
     controls,
+    archiveSessionCopy,
     event,
     listener,
     call: (request: unknown) => listener(event, request),
@@ -855,6 +858,7 @@ it('connects native events to real Responses serialization with synthetic creden
     action: 'rate-suggestion',
     id: 'suggestion-1',
     feedback: 'useful',
+    comment: 'Comentário sintético privado',
   });
   await call({
     version: 15,
@@ -867,7 +871,13 @@ it('connects native events to real Responses serialization with synthetic creden
       feedback: {
         ratedCards: 1,
         counts: { useful: 0, incorrect: 1 },
-        ratings: [{ suggestionId: 'suggestion-1', value: 'incorrect' }],
+        ratings: [
+          {
+            suggestionId: 'suggestion-1',
+            value: 'incorrect',
+            comment: 'Comentário sintético privado',
+          },
+        ],
       },
     },
   });
@@ -879,7 +889,7 @@ it('connects native events to real Responses serialization with synthetic creden
     metrics: { ratedCards: 1, counts: { incorrect: 1 } },
   });
   expect(JSON.stringify(exported)).not.toMatch(
-    /suggestion-1|Prazo|Confirme|Aurora|technical-review|synthetic-model/,
+    /suggestion-1|Prazo|Confirme|Aurora|technical-review|synthetic-model|Comentário sintético privado/,
   );
   expect(transport).toHaveBeenCalledOnce();
   expect(JSON.stringify(await read(call))).not.toContain('synthetic-key');
@@ -1057,6 +1067,19 @@ async function prepareReview(call: (request: unknown) => unknown) {
     throw new Error('Missing copy review');
   return review.copy.id;
 }
+
+it('preserves the review and reports an archive failure without exposing the error', async () => {
+  const { call, archiveSessionCopy } = setup();
+  archiveSessionCopy.mockRejectedValueOnce(new Error('private path'));
+  await prepareReview(call);
+  const result = await read(call);
+  expect(result).toMatchObject({
+    copy: { phase: 'review', archiveStatus: 'failed' },
+  });
+  expect(JSON.stringify(result)).not.toContain('private path');
+  await call({ version: 15, action: 'stop' });
+  expect(archiveSessionCopy).toHaveBeenCalledOnce();
+});
 
 function deferred<T>() {
   let resolve: (value: T) => void = () => {};

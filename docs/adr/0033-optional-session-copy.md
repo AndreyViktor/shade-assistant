@@ -27,3 +27,9 @@ Com a cópia habilitada, a parada explícita recolhe os resultados vigentes ante
 O IPC de sessão v15 transporta uma cópia estruturada com os limites da coleta. A pessoa escolhe o formato e as seções. Pode exportar apenas as evidências ou incluí-las com os tipos de resultado e cartões escolhidos. O documento JSON usa coleções, com os tempos de fala em milissegundos. A prévia e o main aplicam o mesmo serializador em Markdown, texto e JSON. Cada formato oferece sua extensão no diálogo de destino.
 
 O pedido de salvamento contém identificador, formato e seleção. Após a escolha do destino, o main verifica a validade da cópia e gera o conteúdo para a escrita privada. A exportação funciona localmente e independe de qualquer serviço de rede.
+
+## Evolução T092 — gravação automática ao parar
+
+A opção começa marcada na confirmação de cada reunião local. Desmarcá-la ou desativar a cópia durante a reunião impede a gravação. A parada explícita bem-sucedida cria uma pasta exclusiva por sessão em `conversas/` na raiz do projeto. A distribuição instalada usa a pasta de dados locais do aplicativo porque o pacote é somente leitura. Cada pasta recebe `transcricao.json` e `cartoes.json`, inclusive quando uma lista está vazia. A escrita cria arquivos com modo 0600 e diretório de sessão com modo 0700. Uma colisão preserva a sessão anterior. Uma falha de gravação mantém a prévia para exportação manual.
+
+Os arquivos contêm texto claro e permanecem no disco até remoção pela pessoa. A cópia automática inclui as citações dos cartões e a indicação de incompletude. Resultados estruturados ficam disponíveis para exportação seletiva. O aplicativo continua sem gravar áudio e a opção funciona sem IA. Fechar a janela, recarregar ou falhar durante a captura descarta a coleta em memória. O Git e a formatação do projeto ignoram a pasta de conversas.

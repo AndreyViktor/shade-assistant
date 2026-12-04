@@ -45,6 +45,7 @@ export type CopySpeech = {
 type CopyIdentity = { id: string; incomplete: boolean };
 export type SessionCopyReview = CopyIdentity & {
   phase: 'review';
+  archiveStatus?: 'saved' | 'failed';
   transcript: CopySpeech[];
   suggestions: SuggestionContent[];
   results: MeetingResultsSnapshot;
@@ -128,16 +129,26 @@ export function parseSessionCopy(value: unknown): SessionCopySnapshot | null {
       hasCards: value.hasCards,
     };
   }
+  const keys = [
+    'phase',
+    'id',
+    'incomplete',
+    'transcript',
+    'suggestions',
+    'results',
+  ];
   if (
-    !hasExactKeys(value, [
-      'phase',
-      'id',
-      'incomplete',
-      'transcript',
-      'suggestions',
-      'results',
-    ]) ||
+    typeof value === 'object' &&
+    value !== null &&
+    Object.hasOwn(value, 'archiveStatus')
+  )
+    keys.push('archiveStatus');
+  if (
+    !hasExactKeys(value, keys) ||
     value.phase !== 'review' ||
+    ('archiveStatus' in value &&
+      value.archiveStatus !== 'saved' &&
+      value.archiveStatus !== 'failed') ||
     !isProtocolId(value.id) ||
     typeof value.incomplete !== 'boolean' ||
     !Array.isArray(value.suggestions) ||
@@ -162,6 +173,9 @@ export function parseSessionCopy(value: unknown): SessionCopySnapshot | null {
     phase: 'review',
     id: value.id,
     incomplete: value.incomplete,
+    ...(value.archiveStatus === 'saved' || value.archiveStatus === 'failed'
+      ? { archiveStatus: value.archiveStatus }
+      : {}),
     transcript,
     suggestions,
     results,

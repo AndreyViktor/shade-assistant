@@ -20,3 +20,7 @@ Avaliar utilidade ajuda a revisar a qualidade das sugestões, mas fala, contexto
 Persistir avaliações entre execuções foi rejeitado porque não é necessário para métricas por sessão e ampliaria retenção e migração. Exportar avaliações por cartão, modelo ou categoria foi rejeitado nesta etapa para reduzir reidentificação; a análise começa por totais anônimos. Enviar feedback à OpenAI ou a telemetria própria fica fora do escopo e exigiria novo consentimento/decisão.
 
 Preservar o resumo após parar permite exportação pós-reunião, mas ele existe somente até o próximo ciclo ou fechamento. A correção de classificação altera os totais anteriores em vez de criar histórico. Evidências em [T064.md](../evidence/tasks/T064.md).
+
+## Evolução T092 — comentário opcional
+
+Cada avaliação aceita um comentário local de até 500 unidades UTF-16. A edição substitui o comentário daquele cartão e enviar o campo vazio o remove. Reclassificar o cartão preserva o comentário. Texto e classificação seguem o ciclo da avaliação em memória. O diagnóstico exportado continua limitado a totais anônimos e os arquivos de conversa excluem o feedback.

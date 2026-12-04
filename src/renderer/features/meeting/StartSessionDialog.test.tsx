@@ -40,7 +40,7 @@ it('allows local transcription even while key metadata is unavailable', async ()
     screen.getByText(/Não precisa de conta, chave ou créditos/),
   ).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Iniciar transcrição' }));
-  expect(onStart).toHaveBeenCalledExactlyOnceWith(undefined, false);
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(undefined, true);
   await waitFor(() => expect(getSettings).toHaveBeenCalledOnce());
   expect(importSecret).not.toHaveBeenCalled();
   expect(screen.queryByText('private details')).not.toBeInTheDocument();
@@ -65,8 +65,10 @@ it('keeps key setup in preferences and never imports or starts implicitly', asyn
 
 it('can bypass incomplete AI setup without granting text consent', async () => {
   const { onStart } = setup();
-  const copy = screen.getByRole('checkbox', { name: /Preparar cópia/ });
-  expect(copy).not.toBeChecked();
+  const copy = screen.getByRole('checkbox', {
+    name: /Salvar transcrição e cartões/,
+  });
+  expect(copy).toBeChecked();
   fireEvent.click(copy);
   fireEvent.click(
     screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
@@ -78,7 +80,7 @@ it('can bypass incomplete AI setup without granting text consent', async () => {
   fireEvent.click(
     screen.getByRole('button', { name: 'Iniciar apenas a transcrição' }),
   );
-  expect(onStart).toHaveBeenCalledExactlyOnceWith(undefined, true);
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(undefined, false);
 });
 
 it('keeps keyboard focus inside the confirmation and cancels on Escape', async () => {
@@ -122,7 +124,7 @@ it.each(['gpt-5.4-mini', 'gpt-5.4'])(
     );
     expect(onStart).toHaveBeenCalledExactlyOnceWith(
       { model, maxRequests: 10 },
-      false,
+      true,
     );
   },
 );
@@ -158,7 +160,7 @@ it('shows all session-only focus choices and selects one without starting', asyn
       maxRequests: 10,
       meetingProfile: 'technical-review',
     },
-    false,
+    true,
   );
 });
 
@@ -183,7 +185,7 @@ it('requires explicit web search consent for the video profile', async () => {
       meetingProfile: 'video-fact-check',
       webSearchConsent: true,
     },
-    false,
+    true,
   );
 });
 
@@ -214,12 +216,12 @@ it('sends optional context only with explicit suggestions consent and clears it 
       maxRequests: 10,
       userContext: 'Objetivo sintético: esclarecer riscos.',
     },
-    false,
+    true,
   );
   fireEvent.click(
     screen.getByRole('button', { name: 'Iniciar apenas a transcrição' }),
   );
-  expect(onStart).toHaveBeenLastCalledWith(undefined, false);
+  expect(onStart).toHaveBeenLastCalledWith(undefined, true);
   fireEvent.click(screen.getByRole('radio', { name: /Status/ }));
   fireEvent.click(
     screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
@@ -255,6 +257,6 @@ it('rejects oversized context but permits transcription and accepts whitespace a
       model: 'gpt-5.4-mini',
       maxRequests: 10,
     },
-    false,
+    true,
   );
 });

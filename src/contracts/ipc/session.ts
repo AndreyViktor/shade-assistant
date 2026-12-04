@@ -29,7 +29,10 @@ import type {
   MeetingResultReview,
   MeetingResultsSnapshot,
 } from '../meeting/meetingResult';
-import { isSuggestionFeedbackValue } from '../meeting/suggestionFeedback';
+import {
+  isFeedbackComment,
+  isSuggestionFeedbackValue,
+} from '../meeting/suggestionFeedback';
 import type { SuggestionFeedbackValue } from '../meeting/suggestionFeedback';
 
 export const SESSION_CHANNEL = 'meeting-copilot:session';
@@ -71,6 +74,7 @@ export type SessionRequest =
       action: 'rate-suggestion';
       id: string;
       feedback: SuggestionFeedbackValue;
+      comment?: string;
     }
   | {
       version: typeof SESSION_IPC_VERSION;
@@ -171,7 +175,15 @@ export function parseSessionRequest(value: unknown): SessionRequest | null {
     };
   }
   if (
-    hasExactKeys(value, ['version', 'action', 'id', 'feedback']) &&
+    (hasExactKeys(value, ['version', 'action', 'id', 'feedback']) ||
+      (hasExactKeys(value, [
+        'version',
+        'action',
+        'id',
+        'feedback',
+        'comment',
+      ]) &&
+        isFeedbackComment(value.comment))) &&
     value.version === SESSION_IPC_VERSION &&
     value.action === 'rate-suggestion' &&
     isSuggestionId(value.id) &&
@@ -182,6 +194,7 @@ export function parseSessionRequest(value: unknown): SessionRequest | null {
       action: 'rate-suggestion',
       id: value.id,
       feedback: value.feedback,
+      ...(isFeedbackComment(value.comment) && { comment: value.comment }),
     };
   }
   return null;

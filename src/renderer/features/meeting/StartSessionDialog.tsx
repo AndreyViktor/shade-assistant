@@ -39,7 +39,7 @@ export function StartSessionDialog({
   onStart,
 }: Props) {
   const [withSuggestions, setWithSuggestions] = useState(false);
-  const [prepareCopy, setPrepareCopy] = useState(false);
+  const [prepareCopy, setPrepareCopy] = useState(true);
   const [model, setModel] = useState<string>(DEFAULT_SUGGESTION_MODEL);
   const [maxRequests, setMaxRequests] = useState(10);
   const [userContext, setUserContext] = useState('');
@@ -237,6 +237,11 @@ export function StartSessionDialog({
                 </fieldset>
                 {meetingProfile === 'video-fact-check' && (
                   <>
+                    <p>
+                      O perfil se abstém quando a alegação é ambígua ou
+                      incompleta. Uma correção exige contexto suficiente e uma
+                      fonte que contradiga a fala.
+                    </p>
                     {!hasSystemAudio && (
                       <p role="alert">
                         Selecione áudio do sistema nas Preferências para
@@ -341,7 +346,7 @@ export function StartSessionDialog({
                 </p>
                 <p className="field-help">
                   Você pode desativar as sugestões e os resultados ao vivo
-                  durante a sessão; ambos ficam somente em memória.
+                  durante a sessão.
                 </p>
               </div>
             )}
@@ -353,14 +358,14 @@ export function StartSessionDialog({
               onChange={(event) => setPrepareCopy(event.target.checked)}
             />
             <span>
-              Preparar cópia para salvar ao final
+              Salvar transcrição e cartões automaticamente ao parar
               <span className="optional-label">
                 Guarde até {MAX_COPY_SEGMENTS.toLocaleString('pt-BR')} falas
                 finais ({MAX_COPY_SPEECH_LENGTH.toLocaleString('pt-BR')}{' '}
                 caracteres ao todo) e {SUGGESTION_SESSION_CARD_LIMIT} cartões na
-                memória deste Mac. Ao parar, selecione as seções da cópia,
-                incluindo resultados e evidências, e salve em Markdown, texto ou
-                JSON.
+                memória deste Mac. Ao parar, dois arquivos JSON ficam na pasta
+                conversas do projeto (nos dados locais do app instalado).
+                Desmarque para manter a conversa apenas em memória.
               </span>
             </span>
           </label>

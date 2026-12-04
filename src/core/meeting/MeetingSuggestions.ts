@@ -425,10 +425,10 @@ export class MeetingSuggestions {
     return parseCitation(citation)?.url;
   }
 
-  rate(id: string, value: SuggestionFeedbackValue): void {
+  rate(id: string, value: SuggestionFeedbackValue, comment?: string): void {
     if (!this.scheduler.snapshot().some((suggestion) => suggestion.id === id))
       return;
-    this.feedback.rate(id, value);
+    this.feedback.rate(id, value, comment);
   }
 
   clearFeedback(): void {

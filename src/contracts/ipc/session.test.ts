@@ -206,6 +206,10 @@ describe('strict session contract', () => {
       feedback: 'useful',
     };
     expect(parseSessionRequest(rating)).toEqual(rating);
+    const commented = { ...rating, comment: 'Contexto insuficiente.' };
+    expect(parseSessionRequest(commented)).toEqual(commented);
+    for (const comment of [false, null, 'x'.repeat(501)])
+      expect(parseSessionRequest({ ...rating, comment })).toBeNull();
     for (const action of [
       'read',
       'pause',

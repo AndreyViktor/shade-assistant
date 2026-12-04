@@ -10,8 +10,15 @@ export const SUGGESTION_FEEDBACK_VALUES = [
 export type SuggestionFeedbackValue =
   (typeof SUGGESTION_FEEDBACK_VALUES)[number];
 
+export const MAX_FEEDBACK_COMMENT = 500;
+
+export function isFeedbackComment(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= MAX_FEEDBACK_COMMENT;
+}
+
 export type SuggestionRating = {
   suggestionId: string;
+  comment?: string;
   value: SuggestionFeedbackValue;
 };
 
@@ -69,13 +76,21 @@ export function parseSuggestionFeedback(
   const ratings: SuggestionRating[] = [];
   for (const rating of value.ratings) {
     if (
-      !hasExactKeys(rating, ['suggestionId', 'value']) ||
+      !(
+        hasExactKeys(rating, ['suggestionId', 'value']) ||
+        (hasExactKeys(rating, ['suggestionId', 'value', 'comment']) &&
+          isFeedbackComment(rating.comment))
+      ) ||
       !isSuggestionId(rating.suggestionId) ||
       !isSuggestionFeedbackValue(rating.value) ||
       ratings.some(({ suggestionId }) => suggestionId === rating.suggestionId)
     )
       return null;
-    ratings.push({ suggestionId: rating.suggestionId, value: rating.value });
+    ratings.push({
+      suggestionId: rating.suggestionId,
+      value: rating.value,
+      ...(isFeedbackComment(rating.comment) && { comment: rating.comment }),
+    });
   }
   if (
     Object.values(counts).reduce((total, count) => total + count, 0) !==

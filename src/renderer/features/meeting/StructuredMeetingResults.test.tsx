@@ -93,7 +93,9 @@ it('labels facts/inferences and points every result to speech and time', () => {
   });
 
   fireEvent.click(within(region).getByText('Como estes resultados mudam?'));
-  expect(within(region).getByText(/Nada é salvo por padrão/)).toBeVisible();
+  expect(
+    within(region).getByText(/Salvar resultados exige exportação manual/),
+  ).toBeVisible();
 });
 
 it('shows an explicit empty state without inventing content', () => {

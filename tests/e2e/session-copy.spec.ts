@@ -31,8 +31,10 @@ test('reviews a long reconciled conversation, then writes exactly the selected M
       name: 'Iniciar transcrição local',
     });
     await start.click();
-    const copyChoice = page.getByRole('checkbox', { name: /Preparar cópia/ });
-    await expect(copyChoice).not.toBeChecked();
+    const copyChoice = page.getByRole('checkbox', {
+      name: /Salvar transcrição e cartões/,
+    });
+    await expect(copyChoice).toBeChecked();
     await copyChoice.check();
     const cloudChoice = page.getByRole('checkbox', {
       name: /Adicionar sugestões de IA/,
@@ -75,6 +77,22 @@ test('reviews a long reconciled conversation, then writes exactly the selected M
       suggestions: { status: 'disabled' },
       copy: { phase: 'review' },
     });
+    const snapshot = await read();
+    if (!snapshot.ok || snapshot.copy?.phase !== 'review')
+      throw new Error('Missing review');
+    const archive = join(fixture.directory, 'conversas', snapshot.copy.id);
+    await expect(
+      review.getByText(/Transcrição e cartões salvos/),
+    ).toBeVisible();
+    const transcriptFile = await readFile(
+      join(archive, 'transcricao.json'),
+      'utf8',
+    );
+    const cardsFile = await readFile(join(archive, 'cartoes.json'), 'utf8');
+    expect(transcriptFile).toContain('Registro sintético 13.');
+    expect(transcriptFile).not.toContain('Sugestão sintética');
+    expect(cardsFile).toContain('Sugestão sintética 02');
+    expect(cardsFile).not.toContain('Registro sintético 13.');
     const preview = review.getByRole('region', { name: 'Prévia do Markdown' });
     const both = await preview.textContent();
     expect(both).toContain(
@@ -118,7 +136,7 @@ test('reviews a long reconciled conversation, then writes exactly the selected M
     await expect(review).toHaveCount(0);
     expect(await read()).not.toHaveProperty('copy');
     await start.click();
-    await expect(copyChoice).not.toBeChecked();
+    await expect(copyChoice).toBeChecked();
     await expect(cloudChoice).not.toBeChecked();
     expect(
       await app.evaluate(
@@ -157,7 +175,9 @@ for (const [format, extension] of [
       await page
         .getByRole('button', { name: 'Iniciar transcrição local' })
         .click();
-      await page.getByRole('checkbox', { name: /Preparar cópia/ }).check();
+      await page
+        .getByRole('checkbox', { name: /Salvar transcrição e cartões/ })
+        .check();
       await page
         .getByRole('checkbox', { name: /Adicionar sugestões de IA/ })
         .check();
@@ -248,7 +268,7 @@ for (const [format, extension] of [
   });
 }
 
-test('default, disabled and discarded copies leave no file or pending review', async () => {
+test('opting out and disabling before stop leave no archive; review dismissal preserves the archive', async () => {
   test.skip(process.platform !== 'darwin', 'Apple Local requires macOS');
   const fixture = await createTestApp({ syntheticNative: 'suggestions' });
   const destination = join(fixture.directory, 'inesperado.md');
@@ -259,14 +279,16 @@ test('default, disabled and discarded copies leave no file or pending review', a
         Promise.resolve({ canceled: false, filePath });
     }, destination);
     const page = await app.firstWindow();
-    const choice = page.getByRole('checkbox', { name: /Preparar cópia/ });
+    const choice = page.getByRole('checkbox', {
+      name: /Salvar transcrição e cartões/,
+    });
     const review = page.getByRole('region', { name: 'Revisar cópia' });
     const start = async (prepare: boolean) => {
       await page
         .getByRole('button', { name: 'Iniciar transcrição local' })
         .click();
-      await expect(choice).not.toBeChecked();
-      if (prepare) await choice.check();
+      await expect(choice).toBeChecked();
+      if (!prepare) await choice.uncheck();
       await page
         .getByRole('button', { name: 'Iniciar transcrição', exact: true })
         .click();
@@ -277,6 +299,9 @@ test('default, disabled and discarded copies leave no file or pending review', a
     await stop.click();
     await expect(page.getByText('Encerrada', { exact: true })).toBeVisible();
     await expect(review).toHaveCount(0);
+    await expect(
+      stat(join(fixture.directory, 'conversas')),
+    ).rejects.toMatchObject({ code: 'ENOENT' });
     await start(true);
     await page
       .getByRole('button', { name: 'Desativar e apagar cópia' })
@@ -284,6 +309,9 @@ test('default, disabled and discarded copies leave no file or pending review', a
     await expect(page.getByText('Cópia descartada.')).toBeVisible();
     await stop.click();
     await expect(review).toHaveCount(0);
+    await expect(
+      stat(join(fixture.directory, 'conversas')),
+    ).rejects.toMatchObject({ code: 'ENOENT' });
     await start(true);
     await stop.click();
     await expect(review).toContainText('Qual é o prazo');

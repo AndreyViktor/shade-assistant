@@ -183,4 +183,13 @@ it('offers four native keyboard buttons and exposes the selected rating', () => 
   expect(repeated).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(repeated);
   expect(onRate).toHaveBeenCalledExactlyOnceWith(card.id, 'repeated');
+  fireEvent.change(screen.getByLabelText('Comentário local (opcional)'), {
+    target: { value: 'Faltou o período.' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar comentário' }));
+  expect(onRate).toHaveBeenLastCalledWith(
+    card.id,
+    'useful',
+    'Faltou o período.',
+  );
 });

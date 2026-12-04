@@ -88,6 +88,7 @@ describe('session controls', () => {
       action: 'start',
       options: {
         mode: 'apple-local',
+        prepareCopy: true,
         consent: { capture: true, context: false, remoteAudio: false },
         locale: 'en-US',
         sources: ['mic'],
@@ -188,6 +189,7 @@ it('requires an explicit text/cost opt-in and valid model/budget before sending 
       action: 'start',
       options: {
         mode: 'apple-local',
+        prepareCopy: true,
         locale: 'pt-BR',
         sources: ['mic', 'system'],
         consent: { capture: true, context: true, remoteAudio: false },
@@ -294,6 +296,7 @@ it('loads the persisted source on startup and still requires capture confirmatio
       action: 'start',
       options: {
         mode: 'apple-local',
+        prepareCopy: true,
         sources: ['system'],
         locale: 'pt-BR',
         consent: { capture: true, context: false, remoteAudio: false },

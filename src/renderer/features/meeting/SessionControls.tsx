@@ -308,12 +308,13 @@ export function SessionControls({
                       id,
                     });
                   }}
-                  onRate={(id, feedback) => {
+                  onRate={(id, feedback, comment) => {
                     void command({
                       version: SESSION_IPC_VERSION,
                       action: 'rate-suggestion',
                       id,
                       feedback,
+                      ...(comment !== undefined && { comment }),
                     });
                   }}
                   onDismiss={(id) => {

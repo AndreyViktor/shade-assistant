@@ -19,3 +19,4 @@ playwright-report/
 .azul-engai/
 native/macos/.build/
 native/macos/.swiftpm/
+/conversas/

@@ -123,6 +123,11 @@ export class SessionCopy {
     this.state = review;
   }
 
+  setArchiveStatus(id: string, status: 'saved' | 'failed'): void {
+    if (this.state?.phase === 'review' && this.state.id === id)
+      this.state.archiveStatus = status;
+  }
+
   snapshot(): SessionCopySnapshot | undefined {
     return this.state && { ...this.state };
   }

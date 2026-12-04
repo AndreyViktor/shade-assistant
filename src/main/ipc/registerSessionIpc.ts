@@ -22,6 +22,7 @@ import {
   availableCopySections,
   formatSessionCopy,
   type CopyFormat,
+  type SessionCopyReview,
 } from '../../contracts/meeting/sessionCopy';
 import { isAuthorizedRenderer } from './isAuthorizedRenderer';
 import { createSuggestionFeedbackExport } from '../../contracts/meeting/suggestionFeedback';
@@ -35,6 +36,7 @@ type SessionIpcDependencies = {
   exportSuggestionFeedback: (
     feedback: SuggestionFeedbackExport,
   ) => Promise<void>;
+  archiveSessionCopy: (review: SessionCopyReview) => Promise<void>;
   saveSessionCopy: (
     format: CopyFormat,
     getContent: () => string | undefined,
@@ -66,6 +68,7 @@ export function registerSessionIpc(
   let closing = false;
   let initializationDone = Promise.resolve();
   let finishInitialization = () => {};
+  let explicitStop: Promise<void> | undefined;
   let stopping: Promise<void> | undefined;
   let lifecycle = 0;
   let shortcutBusy = false;
@@ -111,7 +114,8 @@ export function registerSessionIpc(
     activeSessionId = undefined;
     // Freeze the last reviewed revision before clearing live results. Both reads
     // and saves wait for a successful native shutdown before releasing content.
-    if (reviewCopy && copy.snapshot()?.phase === 'preparing')
+    const preparing = copy.snapshot();
+    if (reviewCopy && preparing?.phase === 'preparing')
       copy.finish(suggestions.resultSnapshot());
     else if (!reviewCopy) copy.clear();
     session.stop();
@@ -119,6 +123,20 @@ export function registerSessionIpc(
     local.clear();
     demo.stop();
     await stopProvider();
+    const review = copy.snapshot();
+    if (
+      reviewCopy &&
+      preparing?.phase === 'preparing' &&
+      review?.phase === 'review' &&
+      review.id === preparing.id
+    ) {
+      try {
+        await dependencies.archiveSessionCopy(review);
+        copy.setArchiveStatus(review.id, 'saved');
+      } catch {
+        copy.setArchiveStatus(review.id, 'failed');
+      }
+    }
   }
 
   function receiveNativeEvent(
@@ -205,7 +223,10 @@ export function registerSessionIpc(
 
     if (action === 'stop') {
       try {
-        await stopSession(true);
+        explicitStop ??= stopSession(true).finally(() => {
+          explicitStop = undefined;
+        });
+        await explicitStop;
       } catch {
         return failure('TRANSCRIPTION_START_FAILED');
       }
@@ -223,14 +244,15 @@ export function registerSessionIpc(
       if (!request) return failure('INVALID_REQUEST');
 
       // A poll triggered by a global stop shortcut must see the confirmed review.
-      if (request.action === 'read' && stopping && copy.snapshot()) {
-        await stopping.catch(() => undefined);
+      if (request.action === 'read' && explicitStop && copy.snapshot()) {
+        await explicitStop.catch(() => undefined);
       }
 
       if (request.action === 'start') {
         if (
           closing ||
           initializing ||
+          explicitStop ||
           stopping ||
           session.snapshot().phase === 'running' ||
           session.snapshot().phase === 'paused'
@@ -381,6 +403,7 @@ export function registerSessionIpc(
         if (
           current?.phase !== 'review' ||
           current.id !== request.id ||
+          explicitStop ||
           stopping ||
           savingCopy
         )
@@ -430,7 +453,7 @@ export function registerSessionIpc(
       }
       if (request.action === 'rate-suggestion') {
         if (session.snapshot().mode !== 'demo')
-          suggestions.rate(request.id, request.feedback);
+          suggestions.rate(request.id, request.feedback, request.comment);
       }
       if (request.action === 'review-result') {
         const current = session.snapshot();

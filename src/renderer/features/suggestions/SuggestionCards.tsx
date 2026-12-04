@@ -2,7 +2,10 @@ import type {
   Suggestion,
   SuggestionCategory,
 } from '../../../contracts/meeting/suggestion';
-import { SUGGESTION_FEEDBACK_VALUES } from '../../../contracts/meeting/suggestionFeedback';
+import {
+  MAX_FEEDBACK_COMMENT,
+  SUGGESTION_FEEDBACK_VALUES,
+} from '../../../contracts/meeting/suggestionFeedback';
 import type {
   SuggestionFeedbackValue,
   SuggestionRating,
@@ -36,7 +39,11 @@ export function SuggestionCards({
   demo?: boolean;
   onDismiss: (id: string) => void;
   ratings?: readonly SuggestionRating[];
-  onRate?: (id: string, feedback: SuggestionFeedbackValue) => void;
+  onRate?: (
+    id: string,
+    feedback: SuggestionFeedbackValue,
+    comment?: string,
+  ) => void;
   onOpenCitation?: (id: string) => void;
 }) {
   const displayedSuggestions = demo ? suggestions : [...suggestions].reverse();
@@ -130,6 +137,32 @@ export function SuggestionCards({
                         );
                       })}
                     </div>
+                    {ratings
+                      .filter((rating) => rating.suggestionId === card.id)
+                      .map((rating) => (
+                        <form
+                          key={rating.suggestionId}
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            const comment = new FormData(
+                              event.currentTarget,
+                            ).get('comment');
+                            if (typeof comment === 'string')
+                              onRate(card.id, rating.value, comment);
+                          }}
+                        >
+                          <label>
+                            Comentário local (opcional)
+                            <textarea
+                              name="comment"
+                              defaultValue={rating.comment}
+                              maxLength={MAX_FEEDBACK_COMMENT}
+                              disabled={busy}
+                            />
+                          </label>
+                          <button disabled={busy}>Salvar comentário</button>
+                        </form>
+                      ))}
                   </fieldset>
                 )}
                 <button

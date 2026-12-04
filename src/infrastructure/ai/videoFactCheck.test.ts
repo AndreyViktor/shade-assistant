@@ -21,6 +21,8 @@ const context: MeetingContext = {
   ],
 };
 const correction = {
+  claim: 'A água ferve a 50 graus ao nível do mar.',
+  contextStatus: 'sufficient',
   title: 'Temperatura de ebulição',
   body: 'A água ferve a 100 °C ao nível do mar, não a 50 °C.',
   source: 'system',
@@ -123,6 +125,31 @@ describe('video fact checks from synthetic search responses', () => {
       });
     }
   });
+  it.each([
+    ['ambiguous', 'Isso dobrou.'],
+    ['incomplete', 'A taxa passou de…'],
+    ['sufficient', 'A taxa passou de…'],
+    ['sufficient', 'A taxa dobrou?'],
+    ['sufficient', 'Isso dobrou.'],
+  ])('abstains for %s context with the final "%s"', (contextStatus, claim) => {
+    const recent = context.recent.map((part) => ({ ...part, text: claim }));
+    expect(
+      parseVideoFactCheck(response([{ ...correction, claim, contextStatus }]), {
+        ...context,
+        recent,
+      }),
+    ).toEqual({ ok: true, suggestions: [], resultUpdates: [] });
+  });
+
+  it('abstains when the alleged claim adds words absent from the transcript', () => {
+    expect(
+      parseVideoFactCheck(
+        response([{ ...correction, claim: 'A água ferve sempre a 50 graus.' }]),
+        context,
+      ),
+    ).toMatchObject({ ok: true, suggestions: [] });
+  });
+
   it('accepts silence without search for correct or unverifiable claims', () => {
     expect(parseVideoFactCheck(response([], [], false), context)).toEqual({
       ok: true,
