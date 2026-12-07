@@ -1,6 +1,6 @@
 # Roadmap por áreas — Meeting Copilot
 
-**Atualizado:** 2026-11-26. **Fonte de verdade:** [TASKS.md](TASKS.md).
+**Atualizado:** 2026-12-07. **Fonte de verdade:** [TASKS.md](TASKS.md).
 
 O produto evolui de uma base local e segura para transcrição confiável, assistência avaliada, resultados estruturados, fluxos de reunião reutilizáveis e distribuição macOS endurecida. Marcos e percentuais representam escopo verificável, não estimativas de data.
 
@@ -20,14 +20,14 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Área evolutiva | Progresso ativo | DONE | Ativas não concluídas | DEFERRED |
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
-| Ferramentas e documentação | **100%** | 7 | 0 | 0 |
+| Ferramentas e documentação | **100%** | 8 | 0 | 0 |
 | Transcrição e áudio | **69%** | 11 | 5 | 3 |
-| Sugestões de IA e qualidade | **83%** | 15 | 3 | 0 |
+| Sugestões de IA e qualidade | **78%** | 18 | 5 | 0 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
-| Resultados e fluxo da reunião | **67%** | 4 | 2 | 0 |
+| Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **33%** | 3 | 6 | 4 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **79%** | **60** | **16** | **15** |
+| **Total ativo** | **80%** | **66** | **16** | **15** |
 
 ## Fase atual e sequência protegida
 
@@ -51,6 +51,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Runner com tarefas/sessões isoladas | T044 | DONE | 100% | Uma tarefa por sessão e commit local verificável. |
 | Roadmap e evidências rastreáveis | T059, T062, T063, T073 | DONE | 100% | Manter áreas, definições e percentuais derivados do backlog em cada mudança de estado/escopo. |
 | Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
+| Plano de avaliação com Opik | T093 | DONE | 100% | Inventário do que pode ser reaproveitado, protocolo e aceite da POC textual. [Plano e fontes](evidence/tasks/T093.md). |
 
 ## 3. Transcrição e áudio — 69%
 
@@ -67,7 +68,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar viabilidade e termos de distribuição da T086. |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
 
-## 4. Sugestões de IA e qualidade — 83%
+## 4. Sugestões de IA e qualidade — 78%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -76,10 +77,15 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Prontidão de contexto e agendamento | T058 | DONE | 100% | Gatilhos locais e debounce compartilhado, com pedido manual preservado. |
 | Orçamento por modalidade | T025 | TODO | 0% | Estimar e limitar custo de texto, imagem e áudio remoto. A execução depende da T016, que está adiada. |
 | Avaliação de qualidade e uso | T027 | DONE | 100% | Protocolo offline e comparação real limitada registrados. |
-| Entrevista de TI simulada | T089, T090 | TODO | 0% | Reproduzir a jornada da candidata e avaliar cartões gerados com referência revisada e STT real. |
+| Entrevista de TI simulada | T089, T090 | DONE | 100% | Replay de referência e Apple STT, com avaliação cega de utilidade e abstenção. [Resultados da T090](evidence/tasks/T090.md). |
 | Feedback local dos cartões | T064 | DONE | 100% | Classificações e métricas locais sem persistir conteúdo sensível. |
 | Verificação factual de vídeos | T078 | DONE | 100% | Correção verificada na fonte do cartão e abstenção nas frases verdadeira e ambígua do ensaio sintético. [Evidências da T078](evidence/tasks/T078.md). |
 | Falhas nas sugestões | T079 | DONE | 100% | O painel exibe o motivo da falha e suspende novas tentativas. [Evidências da T079](evidence/tasks/T079.md). |
+| Verificação conservadora e feedback textual | T092 | DONE | 100% | Exige contexto factual suficiente e aceita comentários locais. Inclui salvamento local da conversa e dos cartões. [Evidências da T092](evidence/tasks/T092.md). |
+| POC textual com Opik local | T094 | TODO | 0% | Exercitar importação e feedback, integração OpenAI, comparação e otimização fora do aplicativo. |
+| Dados para replay por tentativa | T095 | TODO | 0% | Preparar exportação local opcional com entrada efetiva, saída e vínculo ao feedback por cartão. |
+| Ciclo de melhoria dos prompts | T096 | TODO | 0% | Comparar prompts e modelos, verificar regressões em reuniões reservadas e promover versões somente com aprovação humana. |
+| Pesquisa de integração com Codex | T097 | TODO | 0% | Após validar o ciclo, investigar interfaces oficiais, uso permitido da assinatura e um adaptador independente do código do Opik. |
 
 ## 5. UI/UX e overlay — 100%
 
@@ -92,18 +98,18 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Redesign da experiência de reunião | T080 | DONE | 100% | Sessão, consentimento e Preferências redesenhados e verificados no Electron em janela normal, compacta e com zoom de 200%. [Comparação visual](evidence/tasks/T080.md). |
 | Múltiplos monitores, histórico, troca de fonte e controles separados | T045, T049–T051 | DEFERRED | — | Retomar somente após evidência de prioridade de uso. |
 
-## 6. Resultados e fluxo da reunião — 67%
+## 6. Resultados e fluxo da reunião — 100%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
 | Live Meeting Brief com evidências | T060 | DONE | 100% | Tópico, decisões, ações, perguntas e riscos ligados à fala/horário. |
 | Perfis de reunião | T061 | DONE | 100% | Descoberta, status, entrevista, negociação e revisão técnica; modo sem perfil preservado. |
 | Escolha do assistente por sessão | T075 | DONE | 100% | Cada sessão começa em **Sem perfil**. O usuário escolhe o foco ao habilitar sugestões, com consentimento separado. [Evidências da T075](evidence/tasks/T075.md). |
-| Ações/decisões revisáveis | T066 | TODO | 0% | Confirmar, corrigir ou descartar itens; responsável/prazo só com suporte explícito. |
+| Ações/decisões revisáveis | T066 | DONE | 100% | Confirmar, corrigir ou descartar itens ligados às evidências. |
 | Salvar conversa e sugestões | T088 | DONE | 100% | Prévia e arquivo Markdown após escolha da pessoa, com conteúdo mantido em memória até salvar ou descartar. [Evidências](evidence/tasks/T088.md). |
-| Ampliar a exportação | T069 | TODO | 0% | Acrescentar os resultados revisados na T066 e os formatos texto e JSON à prévia da T088. |
+| Ampliar a exportação | T069 | DONE | 100% | Prévia com resultados revisados e exportação também em texto e JSON. |
 
-O histórico continua temporário por padrão. Persistência permanente ou sincronização exige tarefa e consentimento próprios.
+A T092 grava transcrição final e cartões localmente ao parar uma sessão Apple Local com a cópia habilitada. A opção vem marcada e pode ser desativada por sessão. A avaliação tem finalidade e autorização próprias.
 
 ## 7. Segurança, privacidade e distribuição — 33%
 
@@ -132,15 +138,15 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 O corpus da T082 já fornece uma referência comum para a comparação com o Perssua (T083), o ensaio de eco (T084), a diarização experimental (T086) e o ajuste do STT (T091). A comparação externa requer a saída do Perssua nos mesmos trechos.
 
-O salvamento local (T088) e o roteiro textual de entrevista (T089) já têm seus pré-requisitos concluídos. A entrevista com cartões reais (T090) usa os dois replays e depende de autorização específica para o ensaio.
+A próxima tarefa da feature é T094. A POC usa o replay sintético da T089/T090 para ensaiar o ciclo e uma seleção real aprovada para validar a importação com feedback local. [Protocolo da POC](evidence/tasks/T093.md#execução-da-poc-t094).
 
-T033, T066 e T070 também têm os pré-requisitos concluídos. T033 libera o empacotamento em T034. T066 e T088 convergem na exportação T069. T034 e T070 liberam o hardening em T072.
+T033 e T070 também têm os pré-requisitos concluídos. T033 libera o empacotamento em T034. T034 e T070 liberam o hardening em T072.
 
 O handoff registra o resultado da última medição. [Estado atual](PROGRESS.md)
 
 ## Guardrails de produto
 
-- Não gravar áudio bruto nem persistir transcrição por padrão.
+- Descartar áudio bruto. Manter a opção de desativar a cópia local da transcrição e dos cartões por sessão.
 - Não adicionar câmera, Bluetooth, Accessibility ou Apple Events sem funcionalidade e aceite específicos.
 - Não enviar feedback, diagnóstico, screenshot ou exportação automaticamente.
 - Não prometer diarização, precisão perfeita, overlay universalmente invisível ou ausência total de custo.

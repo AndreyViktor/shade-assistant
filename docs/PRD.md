@@ -51,6 +51,8 @@ Durante reuniões, o usuário precisa de ajuda **enquanto a conversa acontece**,
 ### 4.4 Avaliação do comportamento
 Criar um conjunto de conversas sintéticas e testes com perguntas diretas, ruído, interrupções, mudança de tópico, silêncio e conversas bilíngues. Medir relevância humana, taxa de repetição, gatilhos falsos, latência, custo e comportamento na ausência de contexto. Testes automáticos validam formato/fluxo, não substituem avaliação humana da utilidade.
 
+**Evolução planejada.** Avaliar e melhorar os prompts por perfil em lotes depois da reunião, a partir de exemplos sintéticos e interações selecionadas com feedback. A POC começa com texto e Opik local. A reutilização de dados reais e o envio à OpenAI exigem autorizações explícitas para as respectivas finalidades. O assistente ao vivo funciona de forma independente. Comparar candidatos em reuniões reservadas e exigir aprovação humana para promover qualquer versão de prompt. [Plano e limites da POC](evidence/tasks/T093.md).
+
 ## 5. Requisitos funcionais
 - **RF01** App desktop multiplataforma, interface flutuante e atalhos para minimizar/pausar/parar.
 - **RF02** Seleção de microfone e áudio do sistema quando suportado, com estado de permissão e mensagem de falha/fallback.

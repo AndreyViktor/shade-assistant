@@ -1,7 +1,5 @@
 # Estado atual e handoff
 
-**2026-12-04 · T092 concluída.** A verificação factual exige contexto suficiente, os cartões aceitam comentários locais e a parada explícita grava transcrição e cartões em arquivos separados por padrão. A pessoa pode desativar a cópia por sessão.
+**2026-12-07 · T093 concluída.** A POC de avaliação foi planejada como ensaio textual em Opik local e fora do fluxo ao vivo. Os arquivos atuais permitem revisão retrospectiva, mas não preservam a entrada exata nem o feedback por cartão. [Plano e evidências](evidence/tasks/T093.md).
 
-Os gates de TypeScript/Electron e Swift passaram. A avaliação factual usou respostas simuladas. Os arquivos de conversa ficam em texto claro no Mac até remoção pela pessoa. [Evidências e limites da T092](evidence/tasks/T092.md).
-
-A sessão termina com a T092. T091 permanece no backlog.
+A próxima tarefa desta feature é T094. Começar com o corpus sintético de Entrevista. O aceite da importação real depende de uma amostra autorizada com feedback verificável ou revisão humana retrospectiva. A rodada OpenAI depende de autorização e teto próprios.
