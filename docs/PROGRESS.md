@@ -1,5 +1,5 @@
 # Estado atual e handoff
 
-**2026-12-07 · T093 concluída.** A POC de avaliação foi planejada como ensaio textual em Opik local e fora do fluxo ao vivo. Os arquivos atuais permitem revisão retrospectiva, mas não preservam a entrada exata nem o feedback por cartão. [Plano e evidências](evidence/tasks/T093.md).
+**2026-12-07 · T094 BLOCKED.** Duas sessões do Codex atingiram o limite de uso durante a POC. Os artefatos parciais permanecem sem commit e precisam de revisão. Os serviços Docker da POC foram parados e seus volumes preservados. A integração local, o otimizador, a amostra real e a rodada paga ainda precisam de aceite. [Estado e retomada](evidence/tasks/T094.md).
 
-A próxima tarefa desta feature é T094. Começar com o corpus sintético de Entrevista. O aceite da importação real depende de uma amostra autorizada com feedback verificável ou revisão humana retrospectiva. A rodada OpenAI depende de autorização e teto próprios.
+T095 e T096 dependem da conclusão da T094. Para retomar, revisar as alterações existentes em uma sessão dedicada e obter autorização explícita para a amostra real e para o teto da rodada paga.
