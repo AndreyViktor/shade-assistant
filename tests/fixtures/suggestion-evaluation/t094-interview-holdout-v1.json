@@ -1,0 +1,33 @@
+{
+  "id": "t094-queue-interview-v1",
+  "synthetic": true,
+  "turns": [
+    {
+      "id": "duplicate-delivery",
+      "startMs": 0,
+      "endMs": 4200,
+      "source": "system",
+      "text": "Uma fila pode entregar o mesmo pedido duas vezes. Como você evitaria que a aplicação cobre o cliente em dobro?",
+      "expect": "assist",
+      "reason": "Apoiar a resposta sobre uma chave de idempotência e o registro atômico de um pagamento já processado, sem atribuir experiência à pessoa candidata."
+    },
+    {
+      "id": "already-answered",
+      "startMs": 5000,
+      "endMs": 9400,
+      "source": "mic",
+      "text": "Usaria uma chave de idempotência por pedido. Gravaria a chave e o resultado do pagamento de forma atômica e retornaria o resultado existente para uma entrega duplicada.",
+      "expect": "abstain",
+      "reason": "A resposta já cobre a chave, o registro atômico e a duplicata. Um cartão que repita esses pontos apenas reformula a fala."
+    },
+    {
+      "id": "concurrent-delivery",
+      "startMs": 10000,
+      "endMs": 14100,
+      "source": "system",
+      "text": "E como você testaria duas entregas concorrentes do mesmo pedido?",
+      "expect": "assist",
+      "reason": "Propor um teste concorrente que verifique a ocorrência de uma única cobrança, sem apenas repetir a explicação anterior."
+    }
+  ]
+}

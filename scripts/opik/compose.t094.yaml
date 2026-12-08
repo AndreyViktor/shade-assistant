@@ -1,0 +1,70 @@
+# Apply over deployment/docker-compose/docker-compose.yaml from Opik 2.4.7.
+# Start `api-loopback`; its dependencies stay on the internal network.
+name: meeting-copilot-t094
+
+services:
+  api-loopback:
+    profiles: [backend]
+    image: haproxy:3.0.9-alpine
+    user: '65534:65534'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ['/tmp:size=1m,mode=1777']
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        cat > /tmp/opik.cfg <<'CONFIG'
+        defaults
+          mode tcp
+          timeout connect 5s
+          timeout client 60s
+          timeout server 60s
+
+        listen opik
+          bind :8080
+          server backend backend:8080
+        CONFIG
+        exec haproxy -W -db -f /tmp/opik.cfg
+    ports:
+      - '127.0.0.1:15173:8080'
+    networks: [default, loopback]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    image: ghcr.io/comet-ml/opik/opik-backend:2.4.7
+    ports: !reset []
+    environment:
+      OPIK_USAGE_REPORT_ENABLED: 'false'
+      OPIK_OTEL_SDK_ENABLED: 'false'
+      LLM_MODEL_REGISTRY_REMOTE_ENABLED: 'false'
+      TOGGLE_OPIK_AI_ENABLED: 'false'
+      TOGGLE_MODEL_PRICES_ENABLED: 'false'
+
+  mysql:
+    volumes: !override
+      - mysql:/var/lib/mysql
+
+  clickhouse-init:
+    image: alpine:3.22.2
+    volumes: !override
+      - ./clickhouse_config:/clickhouse_config_files:ro
+      - clickhouse-config:/config
+
+  clickhouse:
+    volumes: !override
+      - clickhouse:/var/lib/clickhouse
+      - clickhouse-server:/var/log/clickhouse-server
+      - clickhouse-config:/etc/clickhouse-server/config.d
+      - ./clickhouse_config/users.d/enable_time_type.xml:/etc/clickhouse-server/users.d/enable_time_type.xml:ro
+      - ./clickhouse_config/users.d/distributed_insert_queue.xml:/etc/clickhouse-server/users.d/distributed_insert_queue.xml:ro
+
+networks:
+  default:
+    internal: true
+  loopback:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: 'false'

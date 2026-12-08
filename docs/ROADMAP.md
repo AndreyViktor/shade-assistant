@@ -82,7 +82,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Verificação factual de vídeos | T078 | DONE | 100% | Correção verificada na fonte do cartão e abstenção nas frases verdadeira e ambígua do ensaio sintético. [Evidências da T078](evidence/tasks/T078.md). |
 | Falhas nas sugestões | T079 | DONE | 100% | O painel exibe o motivo da falha e suspende novas tentativas. [Evidências da T079](evidence/tasks/T079.md). |
 | Verificação conservadora e feedback textual | T092 | DONE | 100% | Exige contexto factual suficiente e aceita comentários locais. Inclui salvamento local da conversa e dos cartões. [Evidências da T092](evidence/tasks/T092.md). |
-| POC textual com Opik local | T094 | TODO | 0% | Exercitar importação e feedback, integração OpenAI, comparação e otimização fora do aplicativo. |
+| POC textual com Opik local | T094 | BLOCKED | 0% | Importação, integração OpenAI e comparação sintética verificadas. Falta vincular o voto humano retrospectivo da amostra real. |
 | Dados para replay por tentativa | T095 | TODO | 0% | Preparar exportação local opcional com entrada efetiva, saída e vínculo ao feedback por cartão. |
 | Ciclo de melhoria dos prompts | T096 | TODO | 0% | Comparar prompts e modelos, verificar regressões em reuniões reservadas e promover versões somente com aprovação humana. |
 | Pesquisa de integração com Codex | T097 | TODO | 0% | Após validar o ciclo, investigar interfaces oficiais, uso permitido da assinatura e um adaptador independente do código do Opik. |
