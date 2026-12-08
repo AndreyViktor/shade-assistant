@@ -34,6 +34,8 @@ Para iniciar, confirme a captura. Se habilitar **Adicionar sugestões de IA**, v
 
 Ao iniciar a transcrição local, **Salvar transcrição e cartões automaticamente ao parar** vem marcado, inclusive com a IA desativada. A parada explícita grava `transcricao.json` e `cartoes.json` em `conversas/<id-da-sessão>/` na raiz do projeto (na versão instalada, na pasta de dados do app). São arquivos locais em texto claro, com acesso restrito à conta. Desmarque antes de iniciar ou desative a cópia durante a sessão para evitar a gravação. Para apagar os arquivos já salvos, remova a pasta da sessão no Finder. Ao parar, escolha Markdown, texto ou JSON e marque o conteúdo que deseja salvar. A prévia pode incluir conversa, sugestões, decisões, ações, perguntas, riscos e evidências. Resultados corrigidos identificam a correção e a proposta original. Confira a prévia e escolha o destino no diálogo do Mac. Cancelar mantém a prévia disponível. Descartar a cópia, iniciar outra sessão ou fechar a janela apaga o conteúdo em memória.
 
+Para preparar uma sessão para avaliação, habilite sugestões e marque também **Salvar um arquivo para avaliar sugestões** antes de iniciar. Ao parar, essa opção grava a cópia automática como um único `sessao.json` com a transcrição, os pedidos efetivos, os resultados e o feedback por cartão. A avaliação pode usar esse arquivo depois da reunião. Se você revogar sugestões durante a reunião, o app descarta os dados adicionais de avaliação e volta à cópia comum.
+
 Preferências antigas válidas são migradas automaticamente. A opção bilíngue legada passa a pt-BR, e o perfil padrão legado é removido. Arquivos inválidos são preservados.
 
 ## Visualizações e atalhos do overlay

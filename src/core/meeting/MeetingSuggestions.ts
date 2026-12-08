@@ -35,6 +35,7 @@ import { SuggestionFeedbackStore } from '../suggestions/SuggestionFeedbackStore'
 import type { SuggestionFeedbackValue } from '../../contracts/meeting/suggestionFeedback';
 import { parseCitation } from '../../contracts/meeting/suggestion';
 import type { SuggestionContent } from '../../contracts/meeting/suggestion';
+import type { ReplayAttempt } from './SessionReplay';
 
 export type SuggestionProviderFactory = (
   authorization: SuggestionAuthorization,
@@ -76,7 +77,16 @@ export class MeetingSuggestions {
   constructor(
     private readonly session: MeetingSession,
     private readonly createProvider: SuggestionProviderFactory,
-    onCardAccepted?: (id: string, content: SuggestionContent) => void,
+    onCardAccepted?: (
+      id: string,
+      content: SuggestionContent,
+      attemptNumber: number,
+      index: number,
+    ) => void,
+    onAttemptFinished?: (
+      attempt: ReplayAttempt,
+      result?: SuggestionResult,
+    ) => void,
   ) {
     this.scheduler = new SuggestionScheduler(
       {
@@ -124,6 +134,16 @@ export class MeetingSuggestions {
           this.lastAttempt = attempt;
           const current = () =>
             generation === this.generation && this.lastAttempt === attempt;
+          const record = (result?: SuggestionResult) =>
+            onAttemptFinished?.(
+              {
+                ...attempt,
+                model: this.model,
+                language: this.language,
+                meetingProfile: this.meetingProfile ?? 'none',
+              },
+              result,
+            );
           const cancel = () => {
             if (!current()) return;
             const timedOut = request.signal.reason === SUGGESTION_DEADLINE;
@@ -133,6 +153,7 @@ export class MeetingSuggestions {
               this.scheduler.discardPending();
             }
             attempt.durationMs = Math.max(0, Date.now() - attempt.startedAt);
+            record();
           };
           request.signal.addEventListener('abort', cancel, { once: true });
           let result: SuggestionResult;
@@ -177,6 +198,7 @@ export class MeetingSuggestions {
               ? result.suggestions.length
               : null;
             attempt.durationMs = Math.max(0, Date.now() - attempt.startedAt);
+            record(result);
           }
           return result;
         },
@@ -207,7 +229,10 @@ export class MeetingSuggestions {
             groundedIn,
             evidence,
           })),
-      onCardAccepted,
+      (id, content, index) => {
+        if (this.lastAttempt)
+          onCardAccepted?.(id, content, this.lastAttempt.number, index);
+      },
     );
   }
 
@@ -433,6 +458,10 @@ export class MeetingSuggestions {
 
   clearFeedback(): void {
     this.feedback.clear();
+  }
+
+  feedbackRatings() {
+    return this.feedback.snapshot().ratings;
   }
 
   snapshot(): SuggestionSessionSnapshot {

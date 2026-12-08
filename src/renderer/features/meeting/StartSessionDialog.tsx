@@ -28,6 +28,7 @@ type Props = {
   onStart: (
     authorization: SuggestionAuthorization | undefined,
     prepareCopy: boolean,
+    prepareReplay?: true,
   ) => void;
 };
 
@@ -40,6 +41,7 @@ export function StartSessionDialog({
 }: Props) {
   const [withSuggestions, setWithSuggestions] = useState(false);
   const [prepareCopy, setPrepareCopy] = useState(true);
+  const [prepareReplay, setPrepareReplay] = useState(false);
   const [model, setModel] = useState<string>(DEFAULT_SUGGESTION_MODEL);
   const [maxRequests, setMaxRequests] = useState(10);
   const [userContext, setUserContext] = useState('');
@@ -168,6 +170,7 @@ export function StartSessionDialog({
                 onChange={(event) => {
                   setWithSuggestions(event.target.checked);
                   if (!event.target.checked) {
+                    setPrepareReplay(false);
                     setUserContext('');
                     setMeetingProfile('none');
                     setWebSearchConsent(false);
@@ -355,7 +358,10 @@ export function StartSessionDialog({
             <input
               type="checkbox"
               checked={prepareCopy}
-              onChange={(event) => setPrepareCopy(event.target.checked)}
+              onChange={(event) => {
+                setPrepareCopy(event.target.checked);
+                if (!event.target.checked) setPrepareReplay(false);
+              }}
             />
             <span>
               Salvar transcrição e cartões automaticamente ao parar
@@ -363,12 +369,29 @@ export function StartSessionDialog({
                 Guarde até {MAX_COPY_SEGMENTS.toLocaleString('pt-BR')} falas
                 finais ({MAX_COPY_SPEECH_LENGTH.toLocaleString('pt-BR')}{' '}
                 caracteres ao todo) e {SUGGESTION_SESSION_CARD_LIMIT} cartões na
-                memória deste Mac. Ao parar, dois arquivos JSON ficam na pasta
-                conversas do projeto (nos dados locais do app instalado).
-                Desmarque para manter a conversa apenas em memória.
+                memória deste Mac. Ao parar, os arquivos JSON ficam na pasta
+                conversas (nos dados locais do app instalado). Desmarque para
+                manter a conversa apenas em memória.
               </span>
             </span>
           </label>
+          {withSuggestions && prepareCopy && (
+            <label className="suggestion-toggle suggestion-setup">
+              <input
+                type="checkbox"
+                checked={prepareReplay}
+                onChange={(event) => setPrepareReplay(event.target.checked)}
+              />
+              <span>
+                Salvar um arquivo para avaliar sugestões
+                <span className="optional-label">
+                  Ao parar, um JSON guarda a conversa, o contexto enviado em
+                  cada pedido, as sugestões e seus votos e comentários. O
+                  arquivo fica em texto claro neste Mac.
+                </span>
+              </span>
+            </label>
+          )}
         </div>
         <div className="consent-actions">
           {withSuggestions && !ready && (
@@ -384,12 +407,14 @@ export function StartSessionDialog({
           <button
             className="primary-action"
             disabled={withSuggestions && !ready}
-            onClick={() =>
-              onStart(
-                withSuggestions && authorization ? authorization : undefined,
-                prepareCopy,
-              )
-            }
+            onClick={() => {
+              const selected = withSuggestions
+                ? (authorization ?? undefined)
+                : undefined;
+              if (selected && prepareCopy && prepareReplay)
+                onStart(selected, true, true);
+              else onStart(selected, prepareCopy);
+            }}
           >
             <PanelIcon name="play" />
             {withSuggestions ? 'Iniciar com sugestões' : 'Iniciar transcrição'}

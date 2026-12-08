@@ -19,6 +19,7 @@ export type SessionStart =
       sources: AudioSource[];
       suggestions?: SuggestionAuthorization;
       prepareCopy?: true;
+      prepareReplay?: true;
     }
   | { mode: 'openai-stt'; consent: SessionConsent };
 export type SessionSnapshot = {
@@ -39,6 +40,7 @@ export function parseSessionStart(value: unknown): SessionStart | null {
   const localKeys = ['mode', 'consent', 'locale', 'sources'];
   if (Object.hasOwn(value, 'suggestions')) localKeys.push('suggestions');
   if (Object.hasOwn(value, 'prepareCopy')) localKeys.push('prepareCopy');
+  if (Object.hasOwn(value, 'prepareReplay')) localKeys.push('prepareReplay');
   if (!hasExactKeys(value, localKeys)) return null;
   const consent = parseSessionConsent(value.consent);
   if (!consent) return null;
@@ -48,6 +50,10 @@ export function parseSessionStart(value: unknown): SessionStart | null {
       : null;
   if (
     (!('prepareCopy' in value) || value.prepareCopy === true) &&
+    (!('prepareReplay' in value) ||
+      (value.prepareReplay === true &&
+        value.prepareCopy === true &&
+        !!suggestions)) &&
     value.mode === 'apple-local' &&
     !consent.remoteAudio &&
     (consent.context ? suggestions !== null : !('suggestions' in value)) &&
@@ -66,6 +72,7 @@ export function parseSessionStart(value: unknown): SessionStart | null {
       locale: value.locale,
       sources: [...value.sources],
       ...(value.prepareCopy === true ? { prepareCopy: true as const } : {}),
+      ...(value.prepareReplay === true ? { prepareReplay: true as const } : {}),
       ...(suggestions ? { suggestions } : {}),
     };
   return null;

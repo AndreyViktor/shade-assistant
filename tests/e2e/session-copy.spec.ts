@@ -1,7 +1,102 @@
-import { readFile, stat, writeFile } from 'node:fs/promises';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { createTestApp } from './testApp';
+
+test('archives one private evaluation file with the request, cards and feedback', async () => {
+  test.skip(process.platform !== 'darwin', 'Apple Local requires macOS');
+  const fixture = await createTestApp({
+    syntheticNative: 'copy',
+    syntheticSuggestions: true,
+  });
+  const app = await fixture.launch();
+  try {
+    const page = await app.firstWindow();
+    await page
+      .getByRole('button', { name: 'Iniciar transcrição local' })
+      .click();
+    await page
+      .getByRole('checkbox', { name: /Adicionar sugestões de IA/ })
+      .check();
+    const choice = page.getByRole('checkbox', {
+      name: /Salvar um arquivo para avaliar sugestões/,
+    });
+    await expect(choice).not.toBeChecked();
+    await choice.check();
+    await page.getByLabel('Limite de pedidos de sugestão').fill('1');
+    await page.getByRole('button', { name: 'Iniciar com sugestões' }).click();
+    const cards = page.getByRole('region', { name: 'Sugestões da reunião' });
+    await cards
+      .getByRole('button', { name: 'Útil: Sugestão sintética 01' })
+      .click();
+    await cards
+      .getByLabel('Comentário local (opcional)')
+      .fill('Voto sintético.');
+    await cards.getByRole('button', { name: 'Salvar comentário' }).click();
+    await page.getByRole('button', { name: 'Parar' }).click();
+    await expect(page.getByText(/Arquivo de avaliação salvo/)).toBeVisible();
+    const snapshot = await page.evaluate(() =>
+      window.meetingCopilot.session({ version: 15, action: 'read' }),
+    );
+    if (!snapshot.ok || snapshot.copy?.phase !== 'review')
+      throw new Error('Missing evaluation copy');
+    expect(snapshot.copy).not.toHaveProperty('attempts');
+    const directory = join(fixture.directory, 'conversas', snapshot.copy.id);
+    expect(await readdir(directory)).toEqual(['sessao.json']);
+    const file = join(directory, 'sessao.json');
+    expect((await stat(file)).mode & 0o777).toBe(0o600);
+    const archived: unknown = JSON.parse(await readFile(file, 'utf8'));
+    expect(archived).toMatchObject({
+      schema: 'meeting-copilot.session-evaluation.v1',
+      sessionId: snapshot.copy.id,
+      transcript: expect.arrayContaining([
+        expect.objectContaining({ source: 'system' }),
+      ]),
+      attempts: [
+        {
+          result: 'success',
+          requestBody: await app.evaluate(() => {
+            const requests: unknown = Reflect.get(
+              globalThis,
+              'syntheticSuggestionRequests',
+            );
+            if (!Array.isArray(requests) || requests.length !== 1)
+              throw new Error('Expected one synthetic dispatch');
+            return JSON.stringify(requests[0] as unknown);
+          }),
+          promptVersion: expect.stringMatching(/^sha256:[0-9a-f]{64}$/),
+          response: {
+            suggestions: expect.arrayContaining([
+              expect.objectContaining({ cardId: 'suggestion-1' }),
+            ]),
+          },
+        },
+      ],
+      cards: expect.arrayContaining([
+        expect.objectContaining({
+          id: 'suggestion-1',
+          content: expect.objectContaining({ title: 'Sugestão sintética 01' }),
+        }),
+      ]),
+      feedback: [
+        {
+          suggestionId: 'suggestion-1',
+          value: 'useful',
+          comment: 'Voto sintético.',
+        },
+      ],
+    });
+    expect(JSON.stringify(archived)).not.toContain('t024-synthetic-not-a-key');
+    expect(
+      await app.evaluate(
+        () => Reflect.get(globalThis, 'demoNetworkAttempts') as unknown,
+      ),
+    ).toBe(0);
+  } finally {
+    await app.close();
+    await fixture.cleanup();
+  }
+});
 
 test('reviews a long reconciled conversation, then writes exactly the selected Markdown locally', async () => {
   test.skip(process.platform !== 'darwin', 'Apple Local requires macOS');

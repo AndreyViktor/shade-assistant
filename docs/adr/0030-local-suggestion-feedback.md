@@ -23,4 +23,6 @@ Preservar o resumo após parar permite exportação pós-reunião, mas ele exist
 
 ## Evolução T092 — comentário opcional
 
-Cada avaliação aceita um comentário local de até 500 unidades UTF-16. A edição substitui o comentário daquele cartão e enviar o campo vazio o remove. Reclassificar o cartão preserva o comentário. Texto e classificação seguem o ciclo da avaliação em memória. O diagnóstico exportado continua limitado a totais anônimos e os arquivos de conversa excluem o feedback.
+Cada avaliação aceita um comentário local de até 500 unidades UTF-16. A edição substitui o comentário daquele cartão e enviar o campo vazio o remove. Reclassificar o cartão preserva o comentário. Texto e classificação seguem o ciclo da avaliação em memória. O diagnóstico exportado continua limitado a totais anônimos e os arquivos da cópia comum excluem o feedback.
+
+A T095 acrescenta uma cópia de avaliação com consentimento por sessão. Ela guarda os votos e comentários dos cartões incluídos no JSON local. [ADR 0034](0034-local-evaluation-archive.md)

@@ -8,7 +8,7 @@ import type {
   SuggestionFeedbackValue,
 } from '../../contracts/meeting/suggestionFeedback';
 
-/** Session-local feedback. IDs never leave the session snapshot or enter exports. */
+/** Session-local feedback. The anonymous metrics export uses only counts. */
 export class SuggestionFeedbackStore {
   private readonly ratings = new Map<string, SuggestionRating>();
 

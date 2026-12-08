@@ -49,8 +49,10 @@ export function SessionCopyReview({ copy, busy, error, command }: Props) {
       </p>
       {copy.archiveStatus === 'saved' && (
         <p role="status">
-          Transcrição e cartões salvos em conversas/{copy.id}/. Descartar a
-          revisão mantém esses arquivos no disco.
+          {copy.evaluationArchive
+            ? `Arquivo de avaliação salvo em conversas/${copy.id}/sessao.json.`
+            : `Transcrição e cartões salvos em conversas/${copy.id}/.`}{' '}
+          Descartar a revisão mantém a cópia no disco.
         </p>
       )}
       {copy.archiveStatus === 'failed' && (

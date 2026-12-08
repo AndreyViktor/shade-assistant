@@ -46,6 +46,7 @@ type CopyIdentity = { id: string; incomplete: boolean };
 export type SessionCopyReview = CopyIdentity & {
   phase: 'review';
   archiveStatus?: 'saved' | 'failed';
+  evaluationArchive?: true;
   transcript: CopySpeech[];
   suggestions: SuggestionContent[];
   results: MeetingResultsSnapshot;
@@ -144,8 +145,15 @@ export function parseSessionCopy(value: unknown): SessionCopySnapshot | null {
   )
     keys.push('archiveStatus');
   if (
+    typeof value === 'object' &&
+    value !== null &&
+    Object.hasOwn(value, 'evaluationArchive')
+  )
+    keys.push('evaluationArchive');
+  if (
     !hasExactKeys(value, keys) ||
     value.phase !== 'review' ||
+    ('evaluationArchive' in value && value.evaluationArchive !== true) ||
     ('archiveStatus' in value &&
       value.archiveStatus !== 'saved' &&
       value.archiveStatus !== 'failed') ||
@@ -175,6 +183,9 @@ export function parseSessionCopy(value: unknown): SessionCopySnapshot | null {
     incomplete: value.incomplete,
     ...(value.archiveStatus === 'saved' || value.archiveStatus === 'failed'
       ? { archiveStatus: value.archiveStatus }
+      : {}),
+    ...(value.evaluationArchive === true
+      ? { evaluationArchive: true as const }
       : {}),
     transcript,
     suggestions,

@@ -93,6 +93,7 @@ export function SessionControls({
   function confirmLocalConsent(
     authorization: SuggestionAuthorization | undefined,
     prepareCopy: boolean,
+    prepareReplay?: true,
   ): void {
     setConfirming(false);
     void command({
@@ -107,6 +108,9 @@ export function SessionControls({
         },
         ...(authorization ? { suggestions: authorization } : {}),
         ...(prepareCopy ? { prepareCopy: true } : {}),
+        ...(prepareReplay && prepareCopy && authorization
+          ? { prepareReplay: true }
+          : {}),
         locale,
         sources: selectedSources(source),
       },

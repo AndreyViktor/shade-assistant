@@ -12,7 +12,11 @@ import {
 } from '../../contracts/ipc/session';
 import { emptyDemo } from '../../contracts/meeting/demo';
 import { AppleNativeTranscriptionError } from '../../infrastructure/transcription/apple/AppleNativeTranscriptionProvider';
-import type { CopyFormat } from '../../contracts/meeting/sessionCopy';
+import type {
+  CopyFormat,
+  SessionCopyReview,
+} from '../../contracts/meeting/sessionCopy';
+import type { ReplayArchive } from '../../core/meeting/SessionReplay';
 import type { SpeechSegment } from '../../contracts/meeting/localTranscript';
 import type { TranscriptionProvider } from '../../core/transcription/TranscriptionProvider';
 import { registerSessionIpc } from './registerSessionIpc';
@@ -84,7 +88,9 @@ function setup(
     },
     once: vi.fn<(event: string, callback: () => void) => void>(),
   };
-  const archiveSessionCopy = vi.fn().mockResolvedValue(undefined);
+  const archiveSessionCopy = vi
+    .fn<(review: SessionCopyReview, replay?: ReplayArchive) => Promise<void>>()
+    .mockResolvedValue(undefined);
   const controls = registerSessionIpc(
     window as unknown as BrowserWindow,
     frame.url,
@@ -520,6 +526,191 @@ it('routes manual help through active consent and the session budget', async () 
   });
   await controls.shortcut('stop');
 });
+
+const replayStart = {
+  ...withSuggestions,
+  options: {
+    ...withSuggestions.options,
+    prepareCopy: true,
+    prepareReplay: true,
+  },
+} as const;
+
+it('rejects replay without either the ordinary copy or suggestion consent', async () => {
+  const { call } = setup();
+  for (const request of [
+    {
+      ...withSuggestions,
+      options: { ...withSuggestions.options, prepareReplay: true },
+    },
+    {
+      ...appleStart,
+      options: {
+        ...appleStart.options,
+        prepareCopy: true,
+        prepareReplay: true,
+      },
+    },
+  ]) {
+    expect(await call(request)).toMatchObject({
+      ok: false,
+      code: 'INVALID_REQUEST',
+    });
+  }
+  expect(startMock).not.toHaveBeenCalled();
+});
+
+it.each(['enabled', 'disabled', 'revoked', 'discarded', 'cleared'] as const)(
+  'archives only allowed replay data when the collection is %s',
+  async (policy) => {
+    const body = JSON.stringify({
+      instructions: 'Prompt fictício.',
+      input: 'Entrada efetiva.',
+    });
+    const { call, controls, archiveSessionCopy } = setup('darwin', () => ({
+      generate: ({ onDispatch, onHttpResponse }) => {
+        onDispatch?.(body);
+        onHttpResponse?.(200);
+        return Promise.resolve({
+          ok: true,
+          suggestions: [
+            {
+              category: 'question',
+              title: 'Pergunta A',
+              body: 'Cartão fictício A.',
+              groundedIn: 'inference',
+            },
+            {
+              category: 'question',
+              title: 'Pergunta B',
+              body: 'Cartão fictício B.',
+              groundedIn: 'inference',
+            },
+          ],
+        });
+      },
+    }));
+    const active = parseSessionResult(
+      await call(
+        policy === 'disabled'
+          ? {
+              ...withSuggestions,
+              options: { ...withSuggestions.options, prepareCopy: true },
+            }
+          : replayStart,
+      ),
+    );
+    if (!active.ok || !active.copy) throw new Error('Missing active copy');
+    emitQuestion();
+    await controls.shortcut('help');
+    await vi.advanceTimersByTimeAsync(0);
+    for (const id of ['suggestion-1', 'suggestion-2'])
+      await call({
+        version: 15,
+        action: 'rate-suggestion',
+        id,
+        feedback: 'useful',
+        comment: 'Voto fictício.',
+      });
+    await call({
+      version: 15,
+      action: 'dismiss-suggestion',
+      id: 'suggestion-2',
+    });
+    if (policy === 'revoked')
+      await call({ version: 15, action: 'revoke-suggestions' });
+    if (policy === 'cleared')
+      await call({ version: 15, action: 'clear-suggestion-feedback' });
+    if (policy === 'discarded')
+      await call({ version: 15, action: 'discard-copy', id: active.copy.id });
+    const stopped = await call({ version: 15, action: 'stop' });
+    expect(JSON.stringify(stopped)).not.toContain('Entrada efetiva');
+
+    if (policy === 'discarded') {
+      expect(archiveSessionCopy).not.toHaveBeenCalled();
+      return;
+    }
+    const replay = archiveSessionCopy.mock.calls[0]?.[1];
+    if (policy === 'disabled' || policy === 'revoked') {
+      expect(replay).toBeUndefined();
+      return;
+    }
+    expect(replay).toMatchObject({
+      attempts: [
+        {
+          number: 1,
+          result: 'success',
+          requestBody: body,
+          httpStatus: 200,
+          model: 'synthetic-model',
+          meetingProfile: 'technical-review',
+          language: 'pt-BR',
+          response: {
+            suggestions: [
+              { cardId: 'suggestion-1', content: { title: 'Pergunta A' } },
+              null,
+            ],
+          },
+        },
+      ],
+      cards: [{ id: 'suggestion-1', content: { title: 'Pergunta A' } }],
+      feedback:
+        policy === 'cleared'
+          ? []
+          : [
+              {
+                suggestionId: 'suggestion-1',
+                value: 'useful',
+                comment: 'Voto fictício.',
+              },
+            ],
+    });
+    expect(JSON.stringify(replay)).not.toContain('Cartão fictício B.');
+  },
+);
+
+it.each(['empty', 'network', 'cancelled'] as const)(
+  'distinguishes a %s evaluation attempt when stopping',
+  async (outcome) => {
+    const body = JSON.stringify({ instructions: 'Prompt fictício.' });
+    const { call, controls, archiveSessionCopy } = setup('darwin', () => ({
+      generate: (request) => {
+        request.onDispatch?.(body);
+        if (outcome === 'empty')
+          return Promise.resolve({ ok: true, suggestions: [] });
+        if (outcome === 'network')
+          return Promise.resolve({ ok: false, code: 'network' });
+        return new Promise((resolve) => {
+          request.signal.addEventListener(
+            'abort',
+            () =>
+              resolve({
+                ok: false,
+                code: 'cancelled',
+              }),
+            { once: true },
+          );
+        });
+      },
+    }));
+    await call(replayStart);
+    emitQuestion();
+    await controls.shortcut('help');
+    await vi.advanceTimersByTimeAsync(0);
+    await call({ version: 15, action: 'stop' });
+    expect(archiveSessionCopy.mock.calls[0]?.[1]).toMatchObject({
+      attempts: [
+        {
+          number: 1,
+          result: outcome,
+          requestBody: body,
+          response:
+            outcome === 'empty' ? { suggestions: [], resultUpdates: [] } : null,
+        },
+      ],
+    });
+  },
+);
 function emitQuestion() {
   const start = startMock.mock.calls.at(-1);
   if (!start) throw new Error('Missing synthetic provider');

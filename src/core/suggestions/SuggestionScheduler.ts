@@ -62,6 +62,7 @@ export class SuggestionScheduler {
     private readonly onCardAccepted?: (
       id: string,
       content: SuggestionContent,
+      index: number,
     ) => void,
   ) {
     this.policy = { ...DEFAULT_SUGGESTION_POLICY, ...policy };
@@ -228,9 +229,10 @@ export class SuggestionScheduler {
       )
         return;
       this.onResultUpdates(result.resultUpdates ?? [], pending.context);
-      for (const content of result.suggestions) {
+      for (const [index, content] of result.suggestions.entries()) {
         const id = `suggestion-${++this.nextId}`;
-        if (this.store.add(id, content)) this.onCardAccepted?.(id, content);
+        if (this.store.add(id, content))
+          this.onCardAccepted?.(id, content, index);
       }
     } catch {
       // A faulty adapter must not leak meeting text or an unhandled rejection.

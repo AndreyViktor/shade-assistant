@@ -17,6 +17,7 @@ import { AppleNativeTranscriptionError } from '../../infrastructure/transcriptio
 import type { TranscriptionProvider } from '../../core/transcription/TranscriptionProvider';
 import { MeetingSession } from '../../core/meeting/MeetingSession';
 import { SessionCopy } from '../../core/meeting/SessionCopy';
+import type { ReplayArchive } from '../../core/meeting/SessionReplay';
 import {
   COPY_SECTION_KEYS,
   availableCopySections,
@@ -36,7 +37,10 @@ type SessionIpcDependencies = {
   exportSuggestionFeedback: (
     feedback: SuggestionFeedbackExport,
   ) => Promise<void>;
-  archiveSessionCopy: (review: SessionCopyReview) => Promise<void>;
+  archiveSessionCopy: (
+    review: SessionCopyReview,
+    replay?: ReplayArchive,
+  ) => Promise<void>;
   saveSessionCopy: (
     format: CopyFormat,
     getContent: () => string | undefined,
@@ -57,7 +61,8 @@ export function registerSessionIpc(
       (() => ({
         generate: () => Promise.resolve({ ok: false, code: 'unavailable' }),
       })),
-    (id, content) => copy.addCard(id, content),
+    (id, content, number, index) => copy.addCard(id, content, number, index),
+    (attempt, result) => copy.recordAttempt(attempt, result),
   );
   const demo = new DemoPlayback(session);
   const local = new LocalTranscript();
@@ -115,10 +120,14 @@ export function registerSessionIpc(
     // Freeze the last reviewed revision before clearing live results. Both reads
     // and saves wait for a successful native shutdown before releasing content.
     const preparing = copy.snapshot();
-    if (reviewCopy && preparing?.phase === 'preparing')
-      copy.finish(suggestions.resultSnapshot());
-    else if (!reviewCopy) copy.clear();
+    if (!reviewCopy) copy.clear();
+    // Aborting work closes any in-flight replay attempt as cancelled.
     session.stop();
+    const replay = reviewCopy
+      ? copy.finishReplay(() => suggestions.feedbackRatings())
+      : undefined;
+    if (reviewCopy && preparing?.phase === 'preparing')
+      copy.finish(suggestions.resultSnapshot(), replay?.incomplete);
     suggestions.stop();
     local.clear();
     demo.stop();
@@ -131,7 +140,7 @@ export function registerSessionIpc(
       review.id === preparing.id
     ) {
       try {
-        await dependencies.archiveSessionCopy(review);
+        await dependencies.archiveSessionCopy(review, replay);
         copy.setArchiveStatus(review.id, 'saved');
       } catch {
         copy.setArchiveStatus(review.id, 'failed');
@@ -319,7 +328,8 @@ export function registerSessionIpc(
             locale: options.locale,
           };
           activeSessionId = config.sessionId;
-          if (options.prepareCopy) copy.start(config.sessionId);
+          if (options.prepareCopy)
+            copy.start(config.sessionId, options.prepareReplay);
           local.start(config);
           suggestions.start(config, options.suggestions);
           startingCapture = true;
@@ -377,6 +387,7 @@ export function registerSessionIpc(
         if (!result.ok) return result;
       }
       if (request.action === 'revoke-suggestions') {
+        copy.revokeReplay();
         session.revokeContext();
         suggestions.stop();
       }

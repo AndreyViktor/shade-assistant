@@ -87,10 +87,11 @@ export async function createMainWindow(): Promise<BrowserWindow> {
       requestMicrophoneAccess: () =>
         systemPreferences.askForMediaAccess('microphone'),
       createAppleProvider: createAppleNativeTranscriptionProvider,
-      archiveSessionCopy: (review) =>
+      archiveSessionCopy: (review, replay) =>
         archiveSessionCopy(
           app.isPackaged ? app.getPath('userData') : app.getAppPath(),
           review,
+          replay,
         ),
       saveSessionCopy: (format, getContent) =>
         saveSessionCopy(window, format, getContent),
