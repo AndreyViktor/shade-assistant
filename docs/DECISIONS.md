@@ -39,6 +39,8 @@ Defaults sujeitos a validação de implementação; detalhes do fluxo e fronteir
 - **P009:** usar os padrões de engenharia existentes, com boundaries testados, testes e gates reproduzíveis; evitar camadas ou frameworks sem necessidade demonstrada.
 - **P010:** feedback de cartões é temporário e local por sessão; diagnóstico e exportação explícita recebem somente totais anônimos, sem conteúdo da reunião ou envio automático. Ciclo, anonimização e IPC v11 em [ADR 0030](adr/0030-local-suggestion-feedback.md).
 
+- **P011.** Para atender ao uso com o painel oculto, oferecer envio da janela ativa com um gesto após autorização por sessão. Manter a revisão com recorte como caminho opcional. [Autorização do envio por atalho](adr/0036-screenshot-shortcut-consent.md).
+
 ## Custos e privacidade
 
 O uso da API é faturado separadamente da assinatura ChatGPT/Codex. Antes de qualquer teste pago, verificar preços, disponibilidade e saldo atuais; não habilitar faturamento, comprar créditos nem criar credenciais sem autorização. Na transcrição Apple local, áudio permanece no dispositivo, mas texto enviado para sugestões e imagens confirmadas podem ser enviados à OpenAI. Fallback remoto de STT envia áudio após consentimento específico.

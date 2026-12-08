@@ -23,9 +23,11 @@ Microfone / áudio do sistema (fontes autorizadas)
   -> SuggestionStore (dedupe, expiração DEMO, invalidação)
   -> Overlay React (lista rolável de cartões reais, mais recentes primeiro)
 
-Screenshot: atalho -> seleção/PRÉVIA -> confirmação explícita
+Captura manual no main durante a sessão
+  -> atalho autorizado na preparação: capturar a janela externa em foco
+  -> ou revisão no painel: selecionar, editar a prévia e confirmar
   -> ScreenshotProvider -> OpenAI Responses API (modelo com visão configurável)
-  -> cartão contextual no overlay
+  -> cartão na sessão, preservando foco e visibilidade do overlay
 ```
 
 ## Responsabilidades dos processos
@@ -39,7 +41,7 @@ Screenshot: atalho -> seleção/PRÉVIA -> confirmação explícita
 - **`ContextManager`:** conserva falas finais com origem/ordem, resumo e janela limitada de tokens; descarta conteúdos conforme opção; origem não identifica pessoa.
 - **`TriggerEngine`:** regras/heurísticas + IA quando necessário. `none` em conversa trivial, cooldown e comando manual independente.
 - **`SuggestionProvider`:** modelo OpenAI configurável com saída estruturada, 0–8 cartões por resposta; dedupe, cancelamento, timeouts e orçamento. Consultar modelos disponíveis na conta no momento da implementação.
-- **`ScreenshotProvider`:** apenas solicitação manual + prévia/cancelamento + autorização; enviar imagem mínima ao modelo com visão configurável, jamais captura automática em background.
+- **`ScreenshotProvider`:** o main valida o gesto, a geração da sessão e o consentimento imediatamente antes do envio. O atalho nativo captura exclusivamente a janela externa em foco. Na revisão pelo painel, o provedor recebe a versão recortada com as ocultações aplicadas. [Autorização do envio por atalho](adr/0036-screenshot-shortcut-consent.md).
 - **`UsageBudget`:** STT Apple local **não gera custo OpenAI de transcrição**, mas pode consumir CPU/bateria; contabilizar tokens/imagens e fallback remoto quando autorizado. Estimativas não são faturas.
 - **`SecretStore`:** cofre OS/variável ambiente só para desenvolvimento; nunca localStorage/renderer/IPC genérico/Git/logs.
 
