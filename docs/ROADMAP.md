@@ -1,6 +1,6 @@
 # Roadmap por áreas — Meeting Copilot
 
-**Atualizado:** 2026-12-07. **Fonte de verdade:** [TASKS.md](TASKS.md).
+**Atualizado:** 2026-12-08. **Fonte de verdade:** [TASKS.md](TASKS.md).
 
 O produto evolui de uma base local e segura para transcrição confiável, assistência avaliada, resultados estruturados, fluxos de reunião reutilizáveis e distribuição macOS endurecida. Marcos e percentuais representam escopo verificável, não estimativas de data.
 
@@ -22,12 +22,12 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
 | Ferramentas e documentação | **100%** | 8 | 0 | 0 |
 | Transcrição e áudio | **69%** | 11 | 5 | 3 |
-| Sugestões de IA e qualidade | **78%** | 18 | 5 | 0 |
+| Sugestões de IA e qualidade | **83%** | 19 | 4 | 0 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **33%** | 3 | 6 | 4 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **80%** | **66** | **16** | **15** |
+| **Total ativo** | **82%** | **67** | **15** | **15** |
 
 ## Fase atual e sequência protegida
 
@@ -68,7 +68,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar viabilidade e termos de distribuição da T086. |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
 
-## 4. Sugestões de IA e qualidade — 78%
+## 4. Sugestões de IA e qualidade — 83%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -82,7 +82,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Verificação factual de vídeos | T078 | DONE | 100% | Correção verificada na fonte do cartão e abstenção nas frases verdadeira e ambígua do ensaio sintético. [Evidências da T078](evidence/tasks/T078.md). |
 | Falhas nas sugestões | T079 | DONE | 100% | O painel exibe o motivo da falha e suspende novas tentativas. [Evidências da T079](evidence/tasks/T079.md). |
 | Verificação conservadora e feedback textual | T092 | DONE | 100% | Exige contexto factual suficiente e aceita comentários locais. Inclui salvamento local da conversa e dos cartões. [Evidências da T092](evidence/tasks/T092.md). |
-| POC textual com Opik local | T094 | BLOCKED | 0% | Importação, integração OpenAI e comparação sintética verificadas. Falta vincular o voto humano retrospectivo da amostra real. |
+| POC textual com Opik local | T094 | DONE | 100% | Gravação local, feedback sintético e comparação com o otimizador verificados. [Resultados e limites](evidence/tasks/T094.md). |
 | Dados para replay por tentativa | T095 | TODO | 0% | Preparar exportação local opcional com entrada efetiva, saída e vínculo ao feedback por cartão. |
 | Ciclo de melhoria dos prompts | T096 | TODO | 0% | Comparar prompts e modelos, verificar regressões em reuniões reservadas e promover versões somente com aprovação humana. |
 | Pesquisa de integração com Codex | T097 | TODO | 0% | Após validar o ciclo, investigar interfaces oficiais, uso permitido da assinatura e um adaptador independente do código do Opik. |
@@ -138,7 +138,7 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 O corpus da T082 já fornece uma referência comum para a comparação com o Perssua (T083), o ensaio de eco (T084), a diarização experimental (T086) e o ajuste do STT (T091). A comparação externa requer a saída do Perssua nos mesmos trechos.
 
-A próxima tarefa da feature é T094. A POC usa o replay sintético da T089/T090 para ensaiar o ciclo e uma seleção real aprovada para validar a importação com feedback local. [Protocolo da POC](evidence/tasks/T093.md#execução-da-poc-t094).
+A próxima tarefa da feature é T095. A POC comprovou o caminho técnico com Opik local. T095 prepara os arquivos do Electron para replay e T096 valida o ciclo de avaliação e revisão de prompts.
 
 T033 e T070 também têm os pré-requisitos concluídos. T033 libera o empacotamento em T034. T034 e T070 liberam o hardening em T072.
 
