@@ -22,12 +22,12 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
 | Ferramentas e documentação | **100%** | 10 | 0 | 0 |
 | Transcrição e áudio | **69%** | 11 | 5 | 3 |
-| Sugestões de IA e qualidade | **87%** | 20 | 3 | 0 |
+| Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **25%** | 3 | 9 | 1 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **80%** | **70** | **17** | **12** |
+| **Total ativo** | **81%** | **70** | **16** | **13** |
 
 ## Fase atual e sequência protegida
 
@@ -72,7 +72,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar viabilidade e termos de distribuição da T086. |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
 
-## 4. Sugestões de IA e qualidade — 87%
+## 4. Sugestões de IA e qualidade — 91%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -88,7 +88,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Verificação conservadora e feedback textual | T092 | DONE | 100% | Exige contexto factual suficiente e aceita comentários locais. Inclui salvamento local da conversa e dos cartões. [Evidências da T092](evidence/tasks/T092.md). |
 | POC textual com Opik local | T094 | DONE | 100% | Gravação local, feedback sintético e comparação com o otimizador verificados. [Resultados e limites](evidence/tasks/T094.md). |
 | Dados para replay por tentativa | T095 | DONE | 100% | Cópia opcional em JSON privado com fala, pedidos, resultados, cartões e feedback. [Evidências](evidence/tasks/T095.md). |
-| Ciclo de melhoria dos prompts | T096 | BLOCKED | 0% | Fluxo sintético no Opik verificado. Falta aplicar o protocolo e a revisão humana cega a reuniões exportadas pela T095. [Roteiro e evidências](evidence/tasks/T096.md). |
+| Ciclo de melhoria dos prompts | T096 | DEFERRED | — | Fluxo sintético no Opik verificado. Falta aplicar o protocolo e a revisão humana cega a reuniões exportadas pela T095. [Roteiro e evidências](evidence/tasks/T096.md). |
 | Pesquisa de integração com Codex | T097 | TODO | 0% | Após validar o ciclo, investigar interfaces oficiais, uso permitido da assinatura e um adaptador independente do código do Opik. |
 
 ## 5. UI/UX e overlay — 100%
