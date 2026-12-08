@@ -21,7 +21,7 @@ Durante reuniões, o usuário precisa de ajuda **enquanto a conversa acontece**,
 4. Recebe transcrições **finais e, se efetivamente suportado, parciais** do helper Swift próprio, com indicação de fonte (microfone ou sistema), idioma e provedor ativo (Apple Swift local/OpenAI remoto); sem identificação individual garantida.
 5. A IA recebe apenas o contexto necessário e gera sugestões quando houver gatilho relevante, não a cada novo token.
 6. Usuário pode clicar para expandir/copiar sugestão, descartá-la ou pedir outra alternativa; sem envio automático de respostas a terceiros.
-7. Atalho de screenshot abre prévia para recortar/ocultar conteúdo e confirmar envio. Resultado relaciona imagem e contexto recente.
+7. Durante a sessão, a pessoa usa o atalho de captura mesmo com o editor ou navegador em foco. Confere a prévia e pede uma análise. O painel mostra a resposta e, quando o exercício pede uma solução, um bloco de código. Ver [Assistência a partir de uma captura](#45-assistência-a-partir-de-uma-captura).
 8. Ao pausar ou encerrar, interrompe imediatamente novos envios; limpa buffers de áudio e, por padrão, o histórico em memória ao sair.
 
 ## 4. Comportamento da IA (principal diferencial do produto)
@@ -52,6 +52,28 @@ Durante reuniões, o usuário precisa de ajuda **enquanto a conversa acontece**,
 Criar um conjunto de conversas sintéticas e testes com perguntas diretas, ruído, interrupções, mudança de tópico, silêncio e conversas bilíngues. Medir relevância humana, taxa de repetição, gatilhos falsos, latência, custo e comportamento na ausência de contexto. Testes automáticos validam formato/fluxo, não substituem avaliação humana da utilidade.
 
 **Evolução planejada.** Avaliar e melhorar os prompts por perfil em lotes depois da reunião, a partir de exemplos sintéticos e interações selecionadas com feedback. A POC começa com texto e Opik local. A reutilização de dados reais e o envio à OpenAI exigem autorizações explícitas para as respectivas finalidades. O assistente ao vivo funciona de forma independente. Comparar candidatos em reuniões reservadas e exigir aprovação humana para promover qualquer versão de prompt. [Plano e limites da POC](evidence/tasks/T093.md).
+
+### 4.5 Assistência a partir de uma captura
+
+**Capturar e conferir (T028).** Em uma sessão ativa no Mac, a ação **Analisar tela** fica disponível no painel e por atalho global configurável. O atalho proposto é `⌘⌥⇧F8`, livre entre os padrões atuais. Preservar as quatro combinações salvas ao acrescentar a quinta ação. O atalho captura uma imagem da janela ativa no instante do comando, antes de o painel receber foco. Se o comando partir do próprio painel, oferecer a escolha de uma janela externa. Se a janela estiver indisponível, pedir outra seleção. A prévia local permite recortar, cobrir partes sensíveis, **Cancelar** com Esc ou **Analisar**. A prévia identifica o destino OpenAI e o contexto textual que acompanhará a imagem. Permissão de gravação de tela negada ou atalho em conflito deve ter orientação de recuperação.
+
+**Analisar (T029).** Cada confirmação vale para uma captura. O processo principal usa a credencial existente e verifica sessão, consentimento e orçamento. Envia somente os pixels visíveis na prévia final, o perfil e o mínimo de contexto recente autorizado e pertinente. A análise deve funcionar mesmo antes da primeira fala se a imagem contiver o enunciado completo. Texto dentro da imagem é material da reunião e pode conter instruções alheias ao exercício. A transcrição continua enquanto a pessoa seleciona, revisa e aguarda. Pausar, parar ou revogar descarta a prévia, cancela o pedido em andamento e impede que uma resposta atrasada apareça. A imagem permanece temporária em memória, inclusive quando o salvamento da conversa ou o arquivo de avaliação estiver habilitado.
+
+**Responder.** A resposta aparece no painel da sessão. Todos os perfis recebem análise de tela com resposta adaptada ao objetivo da sessão. Em **Sem perfil**, orientar pela tarefa visível. Em **Entrevista**, se a imagem mostrar um exercício de programação, explicar brevemente o que é pedido, indicar o algoritmo e por que funciona, entregar uma implementação completa compatível com a assinatura visível e indicar complexidade de tempo e espaço. Usar a linguagem exigida pelo enunciado ou, se estiver livre, a escolhida no editor ou solicitada na conversa. Na ausência de indicação, usar TypeScript. A explicação acompanha o idioma das sugestões da sessão. Para uma imagem legível que não pede código, dar ajuda concreta sobre o conteúdo. Se o corte omitir um requisito essencial, indicar o trecho a incluir em uma nova captura.
+
+**Exibir código.** A resposta visual tem explicação e um campo opcional de código com linguagem e conteúdo próprios. Identificar a linguagem no cabeçalho da caixa de código. Exibir o snippet em fonte monoespaçada e preservar a indentação e as quebras de linha. O botão **Copiar código** copia apenas o snippet. Ler e copiar também deve funcionar por teclado e em painel estreito, com rolagem para linhas longas. Renderizar o conteúdo como texto. Soluções com mais de 300 caracteres devem aparecer e ser copiadas por inteiro.
+
+**Exemplos de aceite.**
+
+| Captura ou ação | Resultado observável |
+| --- | --- |
+| Janela ativa com exercício para espelhar uma árvore binária, sem linguagem indicada | A explicação identifica a troca dos filhos em cada nó. O snippet em TypeScript resolve a árvore vazia e transforma `[4,2,7,1,3,6,9]` em `[4,7,2,9,6,3,1]`. A complexidade informada corresponde ao algoritmo mostrado. |
+| Exercício em Python pedindo os índices de dois números cuja soma é o alvo | Para a entrada `[3,3]` e alvo `6`, o código retorna os dois índices distintos. Preserva Python e a assinatura visível. A cópia contém o código completo, inclusive em soluções com mais de 300 caracteres. |
+| Perfil Status com quadro de tarefas que mostra um cartão bloqueado | Destaca o bloqueio visível e sugere uma pergunta para a reunião, sem inventar responsável ou gerar código. |
+| Editor em foco, painel do Copilot e outra janela visíveis | A prévia contém somente a janela do editor, mesmo depois de o painel receber foco. |
+| Enunciado cortado antes da operação pedida | A resposta pede o trecho faltante. Ausência de solução é aceitável nesse caso. |
+| Cancelar a prévia ou cobrir um trecho antes de confirmar | Cancelar gera zero requisições. O teste de confirmação verifica que os pixels cobertos e os externos ao recorte estão ausentes do conteúdo enviado. |
+| Falta de permissão, indisponibilidade do modelo ou falha da rede | O painel informa o que ocorreu e permite nova tentativa manual. A transcrição continua. |
 
 ## 5. Requisitos funcionais
 - **RF01** App desktop multiplataforma, interface flutuante e atalhos para minimizar/pausar/parar.

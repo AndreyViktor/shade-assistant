@@ -20,16 +20,18 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Área evolutiva | Progresso ativo | DONE | Ativas não concluídas | DEFERRED |
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
-| Ferramentas e documentação | **100%** | 9 | 0 | 0 |
+| Ferramentas e documentação | **100%** | 10 | 0 | 0 |
 | Transcrição e áudio | **69%** | 11 | 5 | 3 |
 | Sugestões de IA e qualidade | **87%** | 20 | 3 | 0 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
-| Segurança, privacidade e distribuição | **33%** | 3 | 6 | 4 |
+| Segurança, privacidade e distribuição | **27%** | 3 | 8 | 2 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **83%** | **69** | **14** | **15** |
+| **Total ativo** | **81%** | **70** | **16** | **13** |
 
 ## Fase atual e sequência protegida
+
+A prioridade de uso em reunião no Mac é T028 (atalho e prévia local), seguida de T029 (análise da imagem e resposta com código quando pertinente). Ambas usam o app Electron e podem avançar enquanto a avaliação retrospectiva com Opik aguarda reuniões reais.
 
 A sequência T058 → T056 → T057 → T027 → T060 → T061 foi concluída. Também estão concluídas a reformulação de Preferências, a escolha de foco por sessão, a simplificação do overlay e os atalhos globais (T074–T077 e T068). A T065 foi aceita para uso local. Os ensaios de prontidão em Mac limpo e após mudança de assinatura seguem em T034. Os critérios e limites de cada entrega estão em [TASKS.md](TASKS.md).
 
@@ -53,6 +55,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
 | Plano de avaliação com Opik | T093 | DONE | 100% | Inventário do que pode ser reaproveitado, protocolo e aceite da POC textual. [Plano e fontes](evidence/tasks/T093.md). |
 | Higiene documental | T098 | DONE | 100% | Fontes alinhadas, detalhes operacionais consolidados e evidências históricas preservadas. |
+| Especificação da assistência visual | T099 | DONE | 100% | Jornada de captura e critérios para explicação e código em [Assistência a partir de uma captura](PRD.md#45-assistência-a-partir-de-uma-captura). |
 
 ## 3. Transcrição e áudio — 69%
 
@@ -112,7 +115,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 
 A T092 grava transcrição final e cartões localmente ao parar uma sessão Apple Local com a cópia habilitada. A opção vem marcada e pode ser desativada por sessão. A avaliação tem finalidade e autorização próprias.
 
-## 7. Segurança, privacidade e distribuição — 33%
+## 7. Segurança, privacidade e distribuição — 27%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -123,9 +126,10 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 | Pacote macOS | T034 | TODO | 0% | Incluir e assinar helper próprio; validar Mac limpo e mudança de identidade/TCC antes de entregar o pacote. |
 | Diagnóstico privado | T070 | TODO | 0% | Relatório local sanitizado e pré-visualizado, sem fala, áudio, contexto ou chave. |
 | Hardening do artefato | T072 | TODO | 0% | Fuses restritos, ASAR íntegro/exclusivo, DevTools/protocolo limitados, nested code assinado e notarização verificada. |
-| Revisão de distribuição | T035 | TODO | 0% | Aceite macOS baseado no pacote endurecido; não afirmar screenshot/Windows adiados. |
+| Revisão de distribuição | T035 | TODO | 0% | Aceite macOS baseado no pacote endurecido, com evidências da assistência visual registradas em T028 e T029. |
 | Atualizações seguras | T071 | TODO | 0% | Atualização assinada, adiável e compatível com reunião/TCC; hospedagem é decisão separada. |
-| Screenshot e privacidade visual | T028–T031 | DEFERRED | — | Somente manual, com prévia/confirmar/cancelar e testes reais; nunca automático. |
+| Captura manual e análise de tela | T028, T029 | TODO | 0% | Capturar a janela ativa por atalho, conferir a imagem e receber ajuda adaptada ao perfil. Exercícios técnicos recebem explicação e código copiável. |
+| Proteção do overlay e matriz de compartilhamento | T030, T031 | DEFERRED | — | Retomar os ensaios de compartilhamento por tela e por janela em Meet, Teams e Zoom. |
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.
 

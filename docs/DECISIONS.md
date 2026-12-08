@@ -26,6 +26,8 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 
 - **D023 (2026-12-08):** `whisper.cpp` é a direção selecionada para STT local futuro no Windows. A decisão não autoriza iniciar T036–T039; ver pré-requisito T035 e autorização da fase. Racional e limites em [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md).
 
+- **D024 (2026-12-08).** Na primeira versão da assistência visual, o atalho captura a janela ativa. Todos os perfis analisam a imagem de acordo com seu objetivo. Um exercício sem indicação de linguagem no enunciado, editor ou conversa recebe solução em TypeScript. [Jornada e exemplos de aceite](PRD.md#45-assistência-a-partir-de-uma-captura).
+
 ## Propostas técnicas reversíveis
 
 Defaults sujeitos a validação de implementação; detalhes do fluxo e fronteiras estão em [ARCHITECTURE.md](ARCHITECTURE.md).
