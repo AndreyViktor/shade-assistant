@@ -61,7 +61,7 @@ Criar um conjunto de conversas sintéticas e testes com perguntas diretas, ruíd
 - **RF05** Seleção de idioma antes da reunião: `pt-BR` como padrão; `pt-BR,en-US` condicionado a modelos disponíveis e testes de qualidade do Swift próprio, com aviso sobre possíveis erros, além de objetivo/contexto e limites de frequência/custo.
 - **RF06** Screenshot manual, prévia, opção de cancelamento e análise contextual por modelo com visão.
 - **RF07** Tentar proteger o overlay contra captura via mecanismos nativos; testar resultados reais por SO/ferramenta.
-- **RF08** `TranscriptionProvider` intercambiável: **`AppleNativeTranscriptionProvider` próprio é padrão no Mac**, `OpenAIRealtimeTranscriber` **opt-in** e mocks. Não usar `VoTranscriptionProvider`; Windows terá outro provider em fase futura. Sugestões e visão usam OpenAI com modelos configuráveis.
+- **RF08** `TranscriptionProvider` intercambiável: **`AppleNativeTranscriptionProvider` próprio é padrão no Mac**, `OpenAIRealtimeTranscriber` **opt-in** e mocks. O provider Windows está fora do MVP. Não usar `VoTranscriptionProvider`. Sugestões e visão usam OpenAI com modelos configuráveis.
 - **RF09** Configuração de chave de API de modo seguro, sem expor a chave no React renderer ou no Git.
 - **RF10** Mostrar separadamente provedor STT e fluxo de dados: áudio local vs áudio remoto, contexto/imagem destinados à API, estado da conexão, custo aproximado e limite configurável por sessão.
 - **RF11** Iniciar/pausar/parar impede novos envios; ao encerrar, descartar áudio bruto e limpar transcrição por padrão.

@@ -23,7 +23,7 @@ Use [docs/PROGRESS-HISTORY.md](docs/PROGRESS-HISTORY.md) somente para investigar
 - Execute somente uma tarefa do backlog por sessão. Marque `IN_PROGRESS`, registre um plano específico antes de editar, implemente a menor fatia testável e encerre a sessão após registrar resultado e limites.
 - Marque `DONE` somente com critérios e gates aplicáveis comprovados. Atualize `TASKS.md` e o handoff curto em `PROGRESS.md`; faça pelo menos um commit local com `Txxx` no título. Nunca faça push sem autorização.
 - Não comece uma tarefa cujo pré-requisito esteja pendente. Se hardware, credencial, permissão ou ambiente impedir o aceite, marque `BLOCKED` e registre o motivo; não pule bloqueios silenciosamente.
-- Não executar T036–T039 (Windows), que permanecem `DEFERRED` até nova decisão do usuário.
+- Não iniciar T036–T039 enquanto estiverem `DEFERRED`. D023 seleciona uma direção técnica, mas não libera a fase Windows: T035 precisa estar concluída e a pessoa usuária deve autorizar o início.
 
 ## Invariantes do produto
 

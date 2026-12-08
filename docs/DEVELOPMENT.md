@@ -66,6 +66,10 @@ npm run probe:swift
 - Não habilite faturamento, faça push, conceda permissões administrativas ou altere segurança do macOS sem consentimento humano.
 - Para revisar dependências, use `npm audit --json` com rede autorizada e compare a versão fixada do Electron com a stable suportada. Não coloque essa consulta de rede em `npm run verify`, que permanece offline e reproduzível.
 
+### Chave OpenAI em desenvolvimento
+
+Copie `.env.example` para `.env` e preencha `OPENAI_API_KEY`. Em desenvolvimento, a variável do terminal tem prioridade sobre `.env`, seguida da chave importada no cofre. O `.env` é texto simples, não deve ser compartilhado nem usar prefixos `VITE_`; a chave só é lida pelo processo main. Builds empacotados usam o cofre e ignoram `.env` e a variável do terminal.
+
 ## Documentação de trabalho
 
 - [WORKFLOW.md](WORKFLOW.md): Git, sessões independentes por tarefa e handoff.

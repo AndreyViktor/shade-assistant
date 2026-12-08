@@ -4,7 +4,7 @@
 
 O produto evolui de uma base local e segura para transcrição confiável, assistência avaliada, resultados estruturados, fluxos de reunião reutilizáveis e distribuição macOS endurecida. Marcos e percentuais representam escopo verificável, não estimativas de data.
 
-**Decisões preservadas:** o MVP macOS usa captura/transcrição Swift própria com APIs Apple; áudio local permanece no Mac; texto e imagens só saem com autorização explícita; screenshot nunca é automática; Windows T036–T039 continua `DEFERRED`.
+**Decisões preservadas:** o MVP macOS usa captura/transcrição Swift própria com APIs Apple; áudio local permanece no Mac; texto e imagens só saem com autorização explícita; screenshot nunca é automática.
 
 ## Como o progresso é calculado
 
@@ -20,14 +20,14 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Área evolutiva | Progresso ativo | DONE | Ativas não concluídas | DEFERRED |
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
-| Ferramentas e documentação | **100%** | 8 | 0 | 0 |
+| Ferramentas e documentação | **100%** | 9 | 0 | 0 |
 | Transcrição e áudio | **69%** | 11 | 5 | 3 |
 | Sugestões de IA e qualidade | **87%** | 20 | 3 | 0 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **33%** | 3 | 6 | 4 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **83%** | **68** | **14** | **15** |
+| **Total ativo** | **83%** | **69** | **14** | **15** |
 
 ## Fase atual e sequência protegida
 
@@ -52,6 +52,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Roadmap e evidências rastreáveis | T059, T062, T063, T073 | DONE | 100% | Manter áreas, definições e percentuais derivados do backlog em cada mudança de estado/escopo. |
 | Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
 | Plano de avaliação com Opik | T093 | DONE | 100% | Inventário do que pode ser reaproveitado, protocolo e aceite da POC textual. [Plano e fontes](evidence/tasks/T093.md). |
+| Higiene documental | T098 | DONE | 100% | Fontes alinhadas, detalhes operacionais consolidados e evidências históricas preservadas. |
 
 ## 3. Transcrição e áudio — 69%
 
@@ -132,17 +133,7 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DEFERRED | — | Somente nova decisão explícita do usuário; não executar no ciclo macOS. |
-
-## Próximas tarefas
-
-O corpus da T082 já fornece uma referência comum para a comparação com o Perssua (T083), o ensaio de eco (T084), a diarização experimental (T086) e o ajuste do STT (T091). A comparação externa requer a saída do Perssua nos mesmos trechos.
-
-A feature aguarda os arquivos T095 de Entrevista para validar a T096 em reuniões reais. T097 depende desse aceite.
-
-T033 e T070 também têm os pré-requisitos concluídos. T033 libera o empacotamento em T034. T034 e T070 liberam o hardening em T072.
-
-O handoff registra o resultado da última medição. [Estado atual](PROGRESS.md)
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DEFERRED | — | Direção em [D023](DECISIONS.md#decisões-confirmadas) e justificativa em [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md); retomar após T035 e autorização explícita. |
 
 ## Guardrails de produto
 

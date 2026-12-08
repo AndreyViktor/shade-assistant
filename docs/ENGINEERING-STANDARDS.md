@@ -11,63 +11,9 @@
 - **Interface de provedor para STT** permite `AppleNativeTranscriptionProvider`, `MockTranscriptionProvider` e fallback autorizado sem condicionais espalhadas. Não criar providers sem caso de uso atual.
 - **Apenas uma fonte de verdade** para estados de sessão/configuração, contratos e eventos; estado derivado deve ser calculado. Não duplicar schema ou enumerados independentes em cada camada.
 
-## 2. Estrutura inicial alvo
+## 2. Organização do repositório
 
-Criar pastas de forma incremental (o repositório começa somente com documentação). Estrutura sugerida, sujeita a ajustes pequenos justificados em `docs/adr/`:
-
-```text
-meeting-copilot-codex/
-  src/
-    contracts/               # DTOs, tipos de IPC, schemas e protocolo JSONL
-      ipc/
-      native/
-    core/                    # regras puras: sem Electron, React, Swift, HTTP
-      meeting/               # sessão, estados, transcrição contextual
-      transcription/         # interface TranscriptionProvider e normalização
-      suggestions/           # trigger, ranking, dedupe, expiração
-      budget/                # limites/estimativas sem chamadas de rede
-    infrastructure/          # adaptadores: efeitos externos e mocks
-      transcription/apple/   # integra helper Swift próprio; sem dependência de STT externo
-      transcription/openai/  # fallback só opt-in
-      transcription/mock/
-      ai/                    # OpenAI, implementações de sugestões/visão
-      settings/              # armazenamento seguro de configurações
-    main/                    # Electron main; composição e orquestração
-      app/
-      ipc/                   # handlers e validação de entrada/autorização
-      sessions/              # lifecycle de sessão/processos
-      security/
-    preload/                 # ponte mínima contextBridge, IPC allowlist
-    renderer/                # React: feature-first
-      app/                   # shell, providers UI, roteamento (se preciso)
-      features/
-        meeting/
-        suggestions/
-        settings/
-      shared/ui/             # componentes visuais realmente reutilizados
-  native/macos/
-    Package.swift           # Swift Package Manager quando viável
-    Sources/MeetingCopilotTranscriber/
-      Capture/               # microfone, sistema, permissão e streams
-      Transcription/         # SpeechAnalyzer, locale e hipóteses
-      Protocol/              # JSONL e comandos do processo
-      App/                   # composition root e lifecycle nativo
-    Tests/                   # Swift Testing ou XCTest
-  tests/
-    integration/             # IPC, JSONL parser, spawn, sessão e mocks
-    e2e/                     # smoke Electron/renderer, sem APIs pagas
-  docs/                     # planejamento, padrões e acompanhamento
-    adr/                    # decisões arquiteturais curtas e datadas
-    ARCHITECTURE.md
-    ENGINEERING-STANDARDS.md
-    TASKS.md
-    PROGRESS.md
-  scripts/                  # automações reproduzíveis de verificação
-  AGENTS.md                 # instruções para todo o repositório
-  README.md                 # entrada e execução local
-```
-
-**Colocação dos testes:** testes unitários TS/React próximos ao arquivo (`*.test.ts(x)`) quando facilitarem manutenção; `tests/integration` e `tests/e2e` para fluxo entre módulos. Testes Swift em `native/macos/Tests`. **Nunca** importar `src/main` ou `src/infrastructure` diretamente no `renderer`; nunca importar React/Electron em `core`. `contracts` não importa implementações.
+O scaffold inicial já foi implementado. Siga os módulos existentes e consulte [ARCHITECTURE.md](ARCHITECTURE.md) para fronteiras e responsabilidades; crie diretórios ou camadas somente quando uma tarefa concreta precisar deles. Mantenha testes unitários próximos ao código quando isso melhorar a manutenção e testes de integração em `tests/`.
 
 ## 3. Estilo, nomenclatura e simplicidade
 

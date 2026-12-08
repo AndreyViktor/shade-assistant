@@ -3,7 +3,7 @@
 ## Objetivo
 Esta é uma **proposta técnica**, não uma descrição de integrações já entregues. O documento cobre fluxo e fronteiras: o [PRD](PRD.md) é a fonte dos requisitos, [DECISIONS.md](DECISIONS.md) das decisões, [TASKS.md](TASKS.md) do aceite por tarefa, [PROGRESS.md](PROGRESS.md) das evidências atuais e [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md) das regras de implementação.
 
-O alvo do MVP é Electron + React + TypeScript no macOS, com transcrição Apple local feita pelo projeto em Swift. OpenAI é opcional para sugestões/imagens autorizadas e fallback STT opt-in. Demo offline não faz chamadas pagas. Não usar executáveis externos de STT no produto.
+O alvo do MVP é Electron + React + TypeScript no macOS, com transcrição Apple local feita pelo projeto em Swift. OpenAI é opcional para sugestões/imagens autorizadas e fallback STT opt-in. Demo offline não faz chamadas pagas. No MVP Mac, não usar executáveis externos de STT.
 
 ## Fluxo principal
 ```text
@@ -91,7 +91,7 @@ Fontes `mic` e `system` **não identificam participantes**. O app não promete d
 5. **Distribuição:** configurar bundle/assinatura/notarização/entitlements e TCC de helper próprio. Testar Mac recém-instalado; não desativar Gatekeeper.
 6. **Dados e custos:** áudio permanece local com Swift STT; texto da reunião/screenshot aprovado podem ser enviados para sugestões via OpenAI. Remoto STT somente opt-in.
 7. **Overlay:** proteção visual pode variar por capturador; testar tela/janela sem prometer invisibilidade universal.
-8. **Windows:** tarefa futura fora do gate Mac.
+8. **Windows:** `whisper.cpp` é a direção registrada para STT local futuro ([D023](DECISIONS.md#decisões-confirmadas), [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md)); captura, modelo e desempenho ainda não foram validados.
 
 ## Fontes técnicas
 - https://developers.openai.com/api/docs/guides/realtime-transcription

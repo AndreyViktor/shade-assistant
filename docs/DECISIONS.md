@@ -5,8 +5,8 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 ## Decisões confirmadas
 
 - **D001–D006:** app desktop Electron + React + TypeScript; execução local como prioridade; assistência durante reuniões autorizadas; proteção do overlay desejada sem prometer invisibilidade; Codex como ferramenta de desenvolvimento; OpenAI API preferida para sugestões e visão.
-- **D007–D009:** transcrição Apple local prioritária no Mac; macOS primeiro; o MVP implementará seu próprio módulo de transcrição em Swift usando APIs Apple. STT remoto OpenAI é fallback consentido; ferramentas externas de STT não serão dependências do produto.
-- **D010–D011:** oferecer pt-BR e avaliar pt-BR+en-US somente após validação; o MVP atual é macOS. M6 e tarefas Windows T036–T039 ficam `DEFERRED` até nova decisão.
+- **D007–D009:** transcrição Apple local prioritária no Mac; macOS primeiro; o MVP implementará seu próprio módulo de transcrição em Swift usando APIs Apple. STT remoto OpenAI é fallback consentido; ferramentas externas de STT não serão dependências do MVP macOS.
+- **D010–D011:** oferecer pt-BR e avaliar pt-BR+en-US somente após validação; o MVP atual é macOS.
 - **D012:** priorizar código organizado, testável e fácil de manter; seguir os padrões de engenharia do projeto.
 - **D013–D015:** Git local simples, ao menos um commit por tarefa concluída e sem push automático; uma sessão Codex nova por tarefa; executor Python opcional e limitado para abrir `codex exec` independente por tarefa.
 
@@ -23,6 +23,8 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 - **D021 (2026-11-15):** a pedido do usuário, remover a retenção de apenas dois cartões reais. Mostrar todos os cards recebidos até descarte/limpeza, numa lista rolável com os mais recentes primeiro. O contrato limita cada resposta a oito cards e mantém o teto atual de 100 pedidos por sessão; o protocolo comporta até 800 e não descarta itens dentro desse orçamento. A DEMO continua com dois cards e expiração de 30 s. Ver [ADR 0026](adr/0026-all-live-suggestion-cards.md).
 
 - **D022 (2026-11-24):** para o uso local privado, o usuário aceitou os gates e evidências existentes de T065 e transferiu para T034 os ensaios de prontidão em Mac limpo e após mudança real da identidade/assinatura. Esses ensaios devem ocorrer antes da entrega do pacote a desenvolvedores confiáveis. A decisão não declara que eles ocorreram nem altera os requisitos de assinatura/notarização de distribuição.
+
+- **D023 (2026-12-08):** `whisper.cpp` é a direção selecionada para STT local futuro no Windows. A decisão não autoriza iniciar T036–T039; ver pré-requisito T035 e autorização da fase. Racional e limites em [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md).
 
 ## Propostas técnicas reversíveis
 
