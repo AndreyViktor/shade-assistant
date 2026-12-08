@@ -1,5 +1,5 @@
 # Estado atual e handoff
 
-**2026-12-08 · T095 concluída.** Com a opção de avaliação marcada, parar a sessão grava um único `sessao.json` com transcrição, tentativas, cartões e feedback. A opção começa desligada. Verify e seis cenários Electron offline aprovados. [Evidências e limites](evidence/tasks/T095.md).
+**2026-12-08 · T096 bloqueada na validação real.** O fluxo de Entrevista passou no ensaio sintético com dois datasets, duas versões do prompt e três experimentos no Opik local. Os testes verificaram a separação por reunião, a comparação pareada e regressões. Verify passou. [Roteiro e evidências](evidence/tasks/T096.md).
 
-A próxima tarefa desta feature é T096. Usar o arquivo versionado para avaliar sessões fora do aplicativo, comparar candidatos e registrar a revisão humana de qualquer proposta de prompt. A cópia comum da T092 permanece disponível para revisão parcial.
+Retomar com um `sessao.json` de desenvolvimento com feedback e dois de reuniões independentes reservadas. Definir o executor autorizado para os dois modelos e conduzir a revisão humana cega. T097 depende do aceite da T096.

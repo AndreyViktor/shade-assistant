@@ -84,7 +84,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Verificação conservadora e feedback textual | T092 | DONE | 100% | Exige contexto factual suficiente e aceita comentários locais. Inclui salvamento local da conversa e dos cartões. [Evidências da T092](evidence/tasks/T092.md). |
 | POC textual com Opik local | T094 | DONE | 100% | Gravação local, feedback sintético e comparação com o otimizador verificados. [Resultados e limites](evidence/tasks/T094.md). |
 | Dados para replay por tentativa | T095 | DONE | 100% | Cópia opcional em JSON privado com fala, pedidos, resultados, cartões e feedback. [Evidências](evidence/tasks/T095.md). |
-| Ciclo de melhoria dos prompts | T096 | TODO | 0% | Comparar prompts e modelos, verificar regressões em reuniões reservadas e promover versões somente com aprovação humana. |
+| Ciclo de melhoria dos prompts | T096 | BLOCKED | 0% | Fluxo sintético no Opik verificado. Falta aplicar o protocolo e a revisão humana cega a reuniões exportadas pela T095. [Roteiro e evidências](evidence/tasks/T096.md). |
 | Pesquisa de integração com Codex | T097 | TODO | 0% | Após validar o ciclo, investigar interfaces oficiais, uso permitido da assinatura e um adaptador independente do código do Opik. |
 
 ## 5. UI/UX e overlay — 100%
@@ -138,7 +138,7 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 O corpus da T082 já fornece uma referência comum para a comparação com o Perssua (T083), o ensaio de eco (T084), a diarização experimental (T086) e o ajuste do STT (T091). A comparação externa requer a saída do Perssua nos mesmos trechos.
 
-A próxima tarefa da feature é T096. Usar a cópia local versionada da T095 no ciclo de avaliação e revisão de prompts, após a demonstração técnica do Opik na T094.
+A feature aguarda os arquivos T095 de Entrevista para validar a T096 em reuniões reais. T097 depende desse aceite.
 
 T033 e T070 também têm os pré-requisitos concluídos. T033 libera o empacotamento em T034. T034 e T070 liberam o hardening em T072.
 
