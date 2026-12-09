@@ -27,6 +27,19 @@ final class WindowSelectionTests: XCTestCase {
     XCTAssertNil(activeWindowID(candidates: windows, frontmostOwner: 0, excludedOwners: []))
   }
 
+  func testSelectableWindowsExcludeOwnHiddenAndOversizedWindows() {
+    XCTAssertTrue(eligibleForSelection(window(1, 42), excludedOwners: [7]))
+    XCTAssertFalse(eligibleForSelection(window(1, 42), excludedOwners: [42]))
+    XCTAssertFalse(eligibleForSelection(window(0, 42), excludedOwners: []))
+    XCTAssertFalse(eligibleForSelection(window(1, 0), excludedOwners: []))
+    XCTAssertFalse(eligibleForSelection(window(1, 42, layer: 1), excludedOwners: []))
+    XCTAssertFalse(eligibleForSelection(window(1, 42, alpha: 0), excludedOwners: []))
+    XCTAssertFalse(eligibleForSelection(window(1, 42, width: 0), excludedOwners: []))
+    XCTAssertFalse(eligibleForSelection(window(1, 42, width: 8193), excludedOwners: []))
+    XCTAssertFalse(
+      eligibleForSelection(window(1, 42, width: 8000, height: 8000), excludedOwners: []))
+  }
+
   @MainActor
   func testCaptureFailsWithoutRequestingMissingPermission() async throws {
     guard !WindowCapture.permissionGranted() else {

@@ -20,6 +20,8 @@ import type { ReplayArchive } from '../../core/meeting/SessionReplay';
 import type { SpeechSegment } from '../../contracts/meeting/localTranscript';
 import type { TranscriptionProvider } from '../../core/transcription/TranscriptionProvider';
 import { registerSessionIpc } from './registerSessionIpc';
+import { VISUAL_CHANNEL } from '../../contracts/ipc/visualReview';
+import type { SelectableWindow } from '../../infrastructure/windowCapture/selectWindow';
 import type { SuggestionFeedbackExport } from '../../contracts/meeting/suggestionFeedback';
 
 const mocks = vi.hoisted(() => ({
@@ -29,7 +31,16 @@ const mocks = vi.hoisted(() => ({
     >(),
   removeHandler: vi.fn(),
 }));
-vi.mock('electron', () => ({ ipcMain: mocks }));
+vi.mock('electron', () => ({
+  ipcMain: mocks,
+  nativeImage: {
+    createFromBuffer: () => ({
+      getSize: () => ({ width: 1, height: 1 }),
+      isEmpty: () => false,
+      toBitmap: () => Buffer.from([3, 2, 1, 255]),
+    }),
+  },
+}));
 
 const startMock = vi.fn<TranscriptionProvider['start']>(() =>
   Promise.resolve(),
@@ -79,12 +90,20 @@ function setup(
   createSuggestionProvider?: SuggestionProviderFactory,
   openCitation?: (url: string) => Promise<void>,
   captureWindow?: (signal: AbortSignal) => Promise<Buffer>,
+  visual?: {
+    listVisualWindows: (signal: AbortSignal) => Promise<SelectableWindow[]>;
+    captureVisualWindow: (
+      target: SelectableWindow,
+      signal: AbortSignal,
+    ) => Promise<Buffer>;
+  },
 ) {
   const frame = { url: 'file:///renderer.html' };
   const window = {
     isDestroyed: () => false,
     webContents: {
       mainFrame: frame,
+      send: vi.fn(),
       on: vi.fn<(event: string, callback: () => void) => void>(),
     },
     once: vi.fn<(event: string, callback: () => void) => void>(),
@@ -105,6 +124,7 @@ function setup(
       saveSessionCopy,
       openCitation,
       captureWindow,
+      ...visual,
     },
   );
   const listener = mocks.handle.mock.calls.at(-1)?.[1];
@@ -116,6 +136,14 @@ function setup(
     archiveSessionCopy,
     event,
     listener,
+    visualCall: (request: unknown) => {
+      const handler = mocks.handle.mock.calls
+        .slice()
+        .reverse()
+        .find(([channel]) => channel === VISUAL_CHANNEL)?.[1];
+      if (!handler) throw new Error('Missing visual handler');
+      return handler(event, request);
+    },
     call: (request: unknown) => listener(event, request),
   };
 }
@@ -134,6 +162,121 @@ afterEach(() => {
 });
 
 describe('session main boundary and provider selection', () => {
+  it('validates selection and discards capture arriving after pause, revoke, stop, reload or close', async () => {
+    for (const action of [
+      'pause',
+      'revoke-visual-shortcut',
+      'stop',
+      'reload',
+      'close',
+    ] as const) {
+      let complete: (value: Buffer) => void = () => {};
+      let capturedSignal: AbortSignal | undefined;
+      const target = { id: 42, owner: 1234, label: 'Janela sintética' };
+      const listVisualWindows = vi.fn().mockResolvedValue([target]);
+      const captureVisualWindow = vi.fn(
+        (_target: SelectableWindow, signal: AbortSignal) => {
+          capturedSignal = signal;
+          return new Promise<Buffer>((resolve) => {
+            complete = resolve;
+          });
+        },
+      );
+      const { call, visualCall, window } = setup(
+        'darwin',
+        undefined,
+        undefined,
+        undefined,
+        { listVisualWindows, captureVisualWindow },
+      );
+      expect(await visualCall({ version: 1, action: 'list' })).toMatchObject({
+        ok: false,
+      });
+      await call({
+        ...appleStart,
+        options: { ...appleStart.options, visualShortcut: true },
+      });
+      const listed = (await visualCall({ version: 1, action: 'list' })) as {
+        ok: true;
+        windows: { token: string }[];
+      };
+      expect(listed.ok).toBe(true);
+      expect(
+        await visualCall({
+          version: 1,
+          action: 'capture',
+          token: '00000000-0000-0000-0000-000000000000',
+        }),
+      ).toMatchObject({ ok: false });
+      const pending = visualCall({
+        version: 1,
+        action: 'capture',
+        token: listed.windows[0]?.token ?? '',
+      });
+      if (action === 'reload') {
+        const reload = window.webContents.on.mock.calls.find(
+          ([name]) => name === 'did-start-loading',
+        )?.[1];
+        reload?.();
+      } else if (action === 'close') {
+        const close = window.once.mock.calls.find(
+          ([name]) => name === 'closed',
+        )?.[1];
+        close?.();
+      } else await call({ version: 15, action });
+      expect(capturedSignal?.aborted).toBe(true);
+      const bytes = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII=',
+        'base64',
+      );
+      complete(bytes);
+      expect(await pending).toMatchObject({ ok: false });
+      expect(bytes.every((byte) => byte === 0)).toBe(true);
+      expect(window.webContents.send).toHaveBeenCalledWith(
+        'meeting-copilot:visual-invalidated',
+      );
+    }
+  });
+
+  it('returns only a chosen window as RGBA and consumes its one-use token', async () => {
+    const bytes = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII=',
+      'base64',
+    );
+    const target = { id: 42, owner: 1234, label: 'Janela sintética' };
+    const captureVisualWindow = vi.fn().mockResolvedValue(bytes);
+    const { call, visualCall } = setup(
+      'darwin',
+      undefined,
+      undefined,
+      undefined,
+      {
+        listVisualWindows: () => Promise.resolve([target]),
+        captureVisualWindow,
+      },
+    );
+    await call(appleStart);
+    const listed = (await visualCall({ version: 1, action: 'list' })) as {
+      windows: { token: string }[];
+    };
+    const token = listed.windows[0]?.token ?? '';
+    expect(
+      await visualCall({ version: 1, action: 'capture', token }),
+    ).toMatchObject({
+      ok: true,
+      kind: 'image',
+      pixels: Buffer.from([1, 2, 3, 255]),
+    });
+    expect(captureVisualWindow).toHaveBeenCalledWith(
+      target,
+      expect.any(AbortSignal),
+    );
+    expect(bytes.every((byte) => byte === 0)).toBe(true);
+    expect(
+      await visualCall({ version: 1, action: 'capture', token }),
+    ).toMatchObject({ ok: false });
+  });
+
   it('cancels a local visual capture on revocation and suppresses its late pixels', async () => {
     let complete: (pixels: Buffer) => void = () => {};
     let signal: AbortSignal | undefined;

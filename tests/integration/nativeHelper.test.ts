@@ -109,6 +109,13 @@ describe.skipIf(!executable)('real Swift helper process (no capture)', () => {
     ['--capture-active-window', 'not-a-pid'],
     ['--capture-active-window', '2147483647'],
     ['--capture-active-window', String(process.pid), 'extra'],
+    ['--list-windows'],
+    ['--list-windows', '0'],
+    ['--list-windows', '2147483647'],
+    ['--capture-window', '0', '1234', '42'],
+    ['--capture-window', String(process.pid), '0', '42'],
+    ['--capture-window', String(process.pid), '1234', '0'],
+    ['--capture-window', String(process.pid), '1234', 'not-a-window'],
   ])(
     'rejects malformed window capture arguments without capturing',
     (...args) => {

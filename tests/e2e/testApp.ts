@@ -14,6 +14,7 @@ export async function createTestApp(
   options: {
     denyNetwork?: boolean;
     denyCapture?: boolean;
+    syntheticVisual?: boolean;
     syntheticNative?:
       | boolean
       | 'reconciliation'
@@ -51,9 +52,19 @@ export async function createTestApp(
                 : options.syntheticNative === 'reconciliation'
                   ? reconciliationHelperFixture
                   : nativeHelperFixture;
-    await writeFile(helper, `#!${process.execPath}\n${fixture}`, {
-      mode: 0o700,
-    });
+    const visualFixture = options.syntheticVisual
+      ? `
+if (process.argv[2] === '--list-windows') { process.stdout.write(JSON.stringify([{id: 42, owner: 1234, label: 'Janela sintética'}])); process.exit(0); }
+if (process.argv[2] === '--capture-window' && process.argv[4] === '1234' && process.argv[5] === '42') { process.stdout.write(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAYAAACddGYaAAAAFElEQVR4nGP4z8DwHwwZ/v9HRv8Bqm8O8smQ8ZMAAAAASUVORK5CYII=', 'base64')); process.exit(0); }
+`
+      : '';
+    await writeFile(
+      helper,
+      `#!${process.execPath}\n${visualFixture}\n${fixture}`,
+      {
+        mode: 0o700,
+      },
+    );
     syntheticHelper = await realpath(helper);
     nativeBootstrap = `require('electron').systemPreferences.askForMediaAccess = async () => true;`;
   }
@@ -65,7 +76,8 @@ const denyCapture = () => { globalThis.captureAttempts += 1; throw new Error('Of
 const childProcess = require('node:child_process');
 const originalSpawn = childProcess.spawn;
 childProcess.spawn = (...args) => ${syntheticHelper ? `args[0] === ${JSON.stringify(syntheticHelper)} ? originalSpawn(...args) : denyCapture()` : 'denyCapture()'};
-require('node:child_process').execFile = denyCapture;
+const originalExecFile = childProcess.execFile;
+childProcess.execFile = (...args) => ${options.syntheticVisual && syntheticHelper ? `args[0] === ${JSON.stringify(syntheticHelper)} && ['--list-windows', '--capture-window'].includes(args[1][0]) ? originalExecFile(...args) : denyCapture()` : 'denyCapture()'};
 require('electron').systemPreferences.askForMediaAccess = ${syntheticHelper ? 'async () => true' : 'denyCapture'};
 require('electron').desktopCapturer.getSources = denyCapture;
 `

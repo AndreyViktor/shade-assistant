@@ -1,6 +1,6 @@
 # Estado atual e handoff
 
-**2026-12-09 · T028 em andamento, incompleta.** Consentimento visual opcional por sessão e revogação estão na UI, com smoke Electron sintético offline; o atalho segue desativado. Ainda implementar seleção de janela externa, IPC da prévia, revisão acessível com recorte/ocultação/cancelamento e limpeza no ciclo completo, testando pelos pontos reais. Investigar e comprovar o candidato de evento de liberação de atalho registrado sem monitoramento privilegiado. A ausência de participante limita apenas o aceite de compartilhamento, não essas implementações; não iniciar T029 nem enviar imagens. [Evidências e limites](evidence/tasks/T028.md).
+**2026-12-09 · T028 bloqueada para aceite.** Seleção nativa e revisão com recorte, ocultação, cancelamento e limpeza estão integradas; testes Electron offline passaram com fonte controlada. O ensaio nativo não encontrou a janela sintética, então falta comprovar seleção e captura reais no app; o atalho segue desativado e a observação do compartilhamento depende de participante. Nenhuma imagem foi enviada. Não iniciar T029. [Evidências e retomada](evidence/tasks/T028.md).
 
 **2026-12-09 · T033 concluída.** Soaks mock e Apple local preservados; recuperação de rede limitada por gesto manual na mesma sessão verificada em testes sintéticos offline. A falha/recuperação de rede real não foi ensaiada. [Evidências e limites](evidence/tasks/T033.md).
 

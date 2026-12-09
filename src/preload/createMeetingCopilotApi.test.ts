@@ -46,6 +46,8 @@ describe('limited preload API', () => {
     const invoke = vi.fn().mockResolvedValue(success);
     const api = createMeetingCopilotApi(invoke);
     expect(Object.keys(api)).toEqual([
+      'onVisualInvalidated',
+      'visualReview',
       'diagnostics',
       'setShortcutEditing',
       'shortcuts',
@@ -412,5 +414,29 @@ describe('session preload boundary', () => {
       });
     }
     expect(invoke).not.toHaveBeenCalled();
+  });
+});
+
+it('restricts visual requests and validates preview dimensions and byte length', async () => {
+  const invoke = vi.fn().mockResolvedValue({
+    version: 1,
+    ok: true,
+    kind: 'image',
+    width: 2,
+    height: 2,
+    pixels: new Uint8Array(3),
+  });
+  const api = createMeetingCopilotApi(invoke);
+  expect(
+    await api.visualReview({ version: 1, action: 'capture', token: 'invalid' }),
+  ).toMatchObject({ ok: false, code: 'INVALID_REQUEST' });
+  expect(invoke).not.toHaveBeenCalled();
+  expect(await api.visualReview({ version: 1, action: 'list' })).toMatchObject({
+    ok: false,
+    code: 'UNAVAILABLE',
+  });
+  expect(invoke).toHaveBeenCalledWith('meeting-copilot:visual-review', {
+    version: 1,
+    action: 'list',
   });
 });

@@ -192,3 +192,24 @@ a {
 [hidden] {
   display: none !important;
 }
+
+.visual-review canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.visual-review fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.visual-review fieldset label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.visual-review input {
+  max-width: 7rem;
+}

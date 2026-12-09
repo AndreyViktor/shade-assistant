@@ -1,3 +1,4 @@
+import { VisualReviewControl } from './VisualReviewControl';
 import type { Preferences } from '../../../contracts/settings/preferences';
 import { SuggestionCards } from '../suggestions/SuggestionCards';
 import { suggestionFailureMessages } from '../suggestions/SuggestionDiagnosticsPanel';
@@ -252,6 +253,10 @@ export function SessionControls({
           )}
         </div>
       </div>
+
+      {localActive && (
+        <VisualReviewControl running={session.phase === 'running'} />
+      )}
 
       {localActive && session.visualShortcut && (
         <div className="workspace-tools">

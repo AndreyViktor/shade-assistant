@@ -19,3 +19,10 @@ func activeWindowID(
     $0.owner == owner && $0.layer == 0 && $0.alpha > 0 && $0.width > 0 && $0.height > 0
   }?.id
 }
+
+func eligibleForSelection(_ candidate: WindowCandidate, excludedOwners: Set<pid_t>) -> Bool {
+  candidate.id > 0 && candidate.owner > 0 && !excludedOwners.contains(candidate.owner)
+    && candidate.layer == 0 && candidate.alpha > 0 && candidate.width > 0 && candidate.height > 0
+    && candidate.width <= 8192 && candidate.height <= 8192
+    && candidate.width * candidate.height <= 32_000_000
+}

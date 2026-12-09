@@ -16,6 +16,23 @@ struct TranscriberCLI {
       }
       await captureActiveWindow(excluding: parent)
     }
+    if CommandLine.arguments.count == 3 && CommandLine.arguments[1] == "--list-windows" {
+      guard let parent = Int32(CommandLine.arguments[2]), parent > 0, parent == getppid() else {
+        exit(64)
+      }
+      do {
+        let windows = try WindowCapture.selectableWindows(excludingProcessIDs: [parent])
+        try FileHandle.standardOutput.write(contentsOf: JSONEncoder().encode(windows))
+        exit(0)
+      } catch WindowCaptureError.permissionRequired { exit(77) } catch { exit(70) }
+    }
+    if CommandLine.arguments.count == 5 && CommandLine.arguments[1] == "--capture-window" {
+      guard let parent = Int32(CommandLine.arguments[2]), parent > 0, parent == getppid(),
+        let owner = Int32(CommandLine.arguments[3]), owner > 0,
+        let id = UInt32(CommandLine.arguments[4]), id > 0
+      else { exit(64) }
+      await captureSelectedWindow(excluding: parent, owner: owner, id: id)
+    }
     // Unknown arguments never start a transcription session.
     guard CommandLine.arguments.count == 1 else { exit(64) }
     signal(SIGPIPE, SIG_IGN)
@@ -96,6 +113,27 @@ struct TranscriberCLI {
     } catch {
       exit(70)
     }
+  }
+
+  @MainActor
+  private static func captureSelectedWindow(excluding parent: pid_t, owner: pid_t, id: UInt32)
+    async -> Never
+  {
+    signal(SIGPIPE, SIG_IGN)
+    do {
+      let data = try await WindowCapture.captureSelected(
+        owner: owner, id: id, excludingProcessIDs: [parent])
+      guard data.count <= 64_000_000 else { exit(75) }
+      try FileHandle.standardOutput.write(contentsOf: data)
+      exit(0)
+    } catch let error as WindowCaptureError {
+      switch error {
+      case .permissionRequired: exit(77)
+      case .windowUnavailable, .windowChanged: exit(69)
+      case .imageTooLarge: exit(75)
+      case .captureFailed: exit(70)
+      }
+    } catch { exit(70) }
   }
 
   private static func writeReadinessAndExit() -> Never {

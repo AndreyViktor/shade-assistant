@@ -25,6 +25,10 @@ import { release } from 'node:os';
 import { createDiagnosticReport } from '../diagnostics/createDiagnosticReport';
 import { registerDiagnosticsIpc } from '../ipc/registerDiagnosticsIpc';
 import { captureActiveWindow } from '../../infrastructure/windowCapture/captureActiveWindow';
+import {
+  listWindows,
+  captureSelectedWindow,
+} from '../../infrastructure/windowCapture/selectWindow';
 
 export async function createMainWindow(): Promise<BrowserWindow> {
   const developmentUrl = getDevelopmentUrl(
@@ -101,6 +105,29 @@ export async function createMainWindow(): Promise<BrowserWindow> {
               appPath: app.getAppPath(),
               resourcesPath: process.resourcesPath,
             }),
+          signal,
+        ),
+      listVisualWindows: (signal) =>
+        listWindows(
+          () =>
+            resolveNativeTranscriberExecutable({
+              platform: process.platform,
+              isPackaged: app.isPackaged,
+              appPath: app.getAppPath(),
+              resourcesPath: process.resourcesPath,
+            }),
+          signal,
+        ),
+      captureVisualWindow: (target, signal) =>
+        captureSelectedWindow(
+          () =>
+            resolveNativeTranscriberExecutable({
+              platform: process.platform,
+              isPackaged: app.isPackaged,
+              appPath: app.getAppPath(),
+              resourcesPath: process.resourcesPath,
+            }),
+          target,
           signal,
         ),
       archiveSessionCopy: (review, replay) =>

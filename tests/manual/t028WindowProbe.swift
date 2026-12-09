@@ -11,8 +11,13 @@ struct Probe {
       let expected = Int32(CommandLine.arguments[2])
     {
       do {
-        let data = try await WindowCapture.capture(
-          excludingProcessIDs: [], requiringProcessID: expected)
+        let windows = try WindowCapture.selectableWindows(excludingProcessIDs: [])
+        guard let selected = windows.first(where: { $0.owner == expected }) else {
+          print("selection=failed")
+          exit(1)
+        }
+        let data = try await WindowCapture.captureSelected(
+          owner: selected.owner, id: selected.id, excludingProcessIDs: [])
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
           let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
           let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)
@@ -59,10 +64,7 @@ struct Probe {
     app.activate(ignoringOtherApps: true)
     DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
       let pid = ProcessInfo.processInfo.processIdentifier
-      guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else {
-        print("probe=failed reason=synthetic-window-not-frontmost")
-        exit(1)
-      }
+      let focused = NSWorkspace.shared.frontmostApplication?.processIdentifier
       let child = Process()
       child.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
       child.arguments = ["capture", String(pid)]
@@ -74,7 +76,7 @@ struct Probe {
           decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
         DispatchQueue.main.async {
           print(result.trimmingCharacters(in: .whitespacesAndNewlines))
-          let preserved = NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
+          let preserved = NSWorkspace.shared.frontmostApplication?.processIdentifier == focused
           print("focus-preserved=\(preserved)")
           exit(process.terminationStatus == 0 && preserved ? 0 : 1)
         }

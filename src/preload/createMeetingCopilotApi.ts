@@ -1,4 +1,10 @@
 import {
+  VISUAL_CHANNEL,
+  parseVisualRequest,
+  parseVisualResult,
+} from '../contracts/ipc/visualReview';
+import type { VisualRequest } from '../contracts/ipc/visualReview';
+import {
   SHORTCUTS_CHANNEL,
   parseShortcutRequest,
   parseShortcutResult,
@@ -49,6 +55,7 @@ import type { DiagnosticRequest } from '../contracts/ipc/diagnostics';
 
 type Invoke = (
   channel:
+    | typeof VISUAL_CHANNEL
     | typeof SHORTCUTS_CHANNEL
     | typeof DIAGNOSTICS_CHANNEL
     | typeof APP_STATUS_CHANNEL
@@ -57,6 +64,7 @@ type Invoke = (
     | typeof SESSION_CHANNEL,
   request:
     | { version: 1 }
+    | VisualRequest
     | ReadinessRequest
     | SettingsRequest
     | SessionRequest
@@ -64,9 +72,13 @@ type Invoke = (
     | DiagnosticRequest,
 ) => Promise<unknown>;
 
-export function createMeetingCopilotApi(invoke: Invoke): MeetingCopilotApi {
+export function createMeetingCopilotApi(
+  invoke: Invoke,
+  subscribe: (callback: () => void) => () => void = () => () => {},
+): MeetingCopilotApi {
   async function call(
     channel:
+      | typeof VISUAL_CHANNEL
       | typeof SHORTCUTS_CHANNEL
       | typeof DIAGNOSTICS_CHANNEL
       | typeof APP_STATUS_CHANNEL
@@ -75,6 +87,7 @@ export function createMeetingCopilotApi(invoke: Invoke): MeetingCopilotApi {
       | typeof SESSION_CHANNEL,
     request:
       | { version: 1 }
+      | VisualRequest
       | ReadinessRequest
       | SettingsRequest
       | SessionRequest
@@ -121,6 +134,20 @@ export function createMeetingCopilotApi(invoke: Invoke): MeetingCopilotApi {
   }
 
   return Object.freeze({
+    onVisualInvalidated(callback: () => void) {
+      if (typeof callback !== 'function') return () => {};
+      return subscribe(callback);
+    },
+    async visualReview(...args: unknown[]) {
+      const request = args.length === 1 ? parseVisualRequest(args[0]) : null;
+      if (!request)
+        return {
+          version: 1 as const,
+          ok: false as const,
+          code: 'INVALID_REQUEST' as const,
+        };
+      return parseVisualResult(await call(VISUAL_CHANNEL, request, 20000));
+    },
     async diagnostics(...args: unknown[]) {
       const request =
         args.length === 1

@@ -1,3 +1,4 @@
+import type { VisualRequest, VisualResult } from './visualReview';
 import type { ShortcutConfiguration } from '../shortcuts/configuration';
 import type { ShortcutResult } from './shortcuts';
 import type { SessionRequest, SessionResult } from './session';
@@ -40,6 +41,8 @@ export type AppStatusResult =
   | { version: typeof IPC_VERSION; ok: false; code: IpcErrorCode };
 
 export interface MeetingCopilotApi {
+  readonly visualReview: (request: VisualRequest) => Promise<VisualResult>;
+  readonly onVisualInvalidated: (callback: () => void) => () => void;
   readonly diagnostics: (
     action: DiagnosticRequest['action'],
   ) => Promise<DiagnosticResult>;

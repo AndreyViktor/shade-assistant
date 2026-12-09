@@ -3,7 +3,18 @@ import { MeetingSuggestions } from '../../core/meeting/MeetingSuggestions';
 import type { SuggestionProviderFactory } from '../../core/meeting/MeetingSuggestions';
 import { LocalTranscript } from '../../core/transcription/LocalTranscript';
 import { randomUUID } from 'node:crypto';
-import { ipcMain } from 'electron';
+import { ipcMain, nativeImage } from 'electron';
+import {
+  VISUAL_CHANNEL,
+  VISUAL_INVALIDATED,
+  parseVisualRequest,
+} from '../../contracts/ipc/visualReview';
+import type { VisualResult } from '../../contracts/ipc/visualReview';
+import type { SelectableWindow } from '../../infrastructure/windowCapture/selectWindow';
+import {
+  WindowCaptureError,
+  isBoundedPng,
+} from '../../infrastructure/windowCapture/captureActiveWindow';
 import type { BrowserWindow } from 'electron';
 import {
   SESSION_CHANNEL,
@@ -48,6 +59,11 @@ type SessionIpcDependencies = {
   ) => Promise<boolean>;
   openCitation?: (url: string) => Promise<void>;
   captureWindow?: (signal: AbortSignal) => Promise<Buffer>;
+  listVisualWindows?: (signal: AbortSignal) => Promise<SelectableWindow[]>;
+  captureVisualWindow?: (
+    target: SelectableWindow,
+    signal: AbortSignal,
+  ) => Promise<Buffer>;
 };
 
 export function registerSessionIpc(
@@ -95,6 +111,30 @@ export function registerSessionIpc(
   let transitionBusy = false;
   let savingCopy = false;
   let lastError: IpcErrorCode | null = null;
+  let visualEpoch = 0;
+  let visualPending: AbortController | undefined;
+  let visualWindows = new Map<string, SelectableWindow>();
+
+  function invalidateVisual(notify = true): void {
+    visualEpoch += 1;
+    visualPending?.abort();
+    visualPending = undefined;
+    visualWindows.clear();
+    if (notify && !window.isDestroyed())
+      window.webContents.send(VISUAL_INVALIDATED);
+  }
+
+  function visualAllowed(): boolean {
+    const current = session.snapshot();
+    return (
+      !closing &&
+      !initializing &&
+      !transitionBusy &&
+      Boolean(activeSessionId) &&
+      current.mode === 'apple-local' &&
+      current.phase === 'running'
+    );
+  }
 
   const success = (): SessionResult => {
     const currentCopy = copy.snapshot();
@@ -130,6 +170,7 @@ export function registerSessionIpc(
   }
 
   async function stopSession(reviewCopy = false): Promise<void> {
+    invalidateVisual();
     lifecycle += 1;
     activeSessionId = undefined;
     // Freeze the last reviewed revision before clearing live results. Both reads
@@ -211,6 +252,7 @@ export function registerSessionIpc(
     if (action === 'pause') {
       const accepted = session.pause();
       if (!accepted) return failure('INVALID_REQUEST');
+      invalidateVisual();
       suggestions.pause();
       if (session.snapshot().mode === 'apple-local') {
         try {
@@ -258,6 +300,123 @@ export function registerSessionIpc(
 
     return success();
   }
+
+  ipcMain.handle(
+    VISUAL_CHANNEL,
+    async (event, ...args: unknown[]): Promise<VisualResult> => {
+      const fail = (
+        code:
+          | 'INVALID_REQUEST'
+          | 'FORBIDDEN'
+          | 'UNAVAILABLE'
+          | 'CAPTURE_PERMISSION_REQUIRED',
+      ): VisualResult => ({ version: 1, ok: false, code });
+      if (!isAuthorizedRenderer(window, rendererUrl, event))
+        return fail('FORBIDDEN');
+      const request = args.length === 1 ? parseVisualRequest(args[0]) : null;
+      if (!request) return fail('INVALID_REQUEST');
+      if (request.action === 'cancel') {
+        invalidateVisual(false);
+        return { version: 1, ok: true, kind: 'cancelled' };
+      }
+      if (!visualAllowed() || visualPending) return fail('INVALID_REQUEST');
+      if (request.action === 'list') {
+        invalidateVisual(false);
+        if (!dependencies.listVisualWindows) return fail('UNAVAILABLE');
+      }
+      const target =
+        request.action === 'capture'
+          ? visualWindows.get(request.token)
+          : undefined;
+      if (
+        request.action === 'capture' &&
+        (!target || !dependencies.captureVisualWindow)
+      )
+        return fail('INVALID_REQUEST');
+      const generation = visualEpoch;
+      const controller = new AbortController();
+      visualPending = controller;
+      try {
+        if (request.action === 'list') {
+          const list = dependencies.listVisualWindows;
+          if (!list) return fail('UNAVAILABLE');
+          const items = await list(controller.signal);
+          if (
+            controller.signal.aborted ||
+            generation !== visualEpoch ||
+            !visualAllowed() ||
+            !isAuthorizedRenderer(window, rendererUrl, event)
+          )
+            return fail('INVALID_REQUEST');
+          visualWindows = new Map(items.map((item) => [randomUUID(), item]));
+          return {
+            version: 1,
+            ok: true,
+            kind: 'windows',
+            windows: [...visualWindows].map(([token, item]) => ({
+              token,
+              label: item.label,
+            })),
+          };
+        }
+        visualWindows.clear();
+        const capture = dependencies.captureVisualWindow;
+        if (!capture || !target) return fail('INVALID_REQUEST');
+        const bytes = await capture(target, controller.signal);
+        try {
+          if (
+            controller.signal.aborted ||
+            generation !== visualEpoch ||
+            !visualAllowed() ||
+            !isAuthorizedRenderer(window, rendererUrl, event)
+          )
+            return fail('INVALID_REQUEST');
+          if (!isBoundedPng(bytes)) return fail('UNAVAILABLE');
+          const image = nativeImage.createFromBuffer(bytes);
+          const { width, height } = image.getSize();
+          if (
+            image.isEmpty() ||
+            !width ||
+            !height ||
+            width > 8192 ||
+            height > 8192 ||
+            width * height > 32_000_000
+          )
+            return fail('UNAVAILABLE');
+          const bitmap = image.toBitmap();
+          if (bitmap.length !== width * height * 4) {
+            bitmap.fill(0);
+            return fail('UNAVAILABLE');
+          }
+          // Electron returns native BGRA; expose explicit RGBA to the review canvas.
+          for (let i = 0; i < bitmap.length; i += 4) {
+            const blue = bitmap.readUInt8(i);
+            bitmap.writeUInt8(bitmap.readUInt8(i + 2), i);
+            bitmap.writeUInt8(blue, i + 2);
+          }
+          return {
+            version: 1,
+            ok: true,
+            kind: 'image',
+            width,
+            height,
+            pixels: bitmap,
+          };
+        } finally {
+          bytes.fill(0);
+        }
+      } catch (error) {
+        return fail(
+          error instanceof WindowCaptureError &&
+            error.code === 'permission-required'
+            ? 'CAPTURE_PERMISSION_REQUIRED'
+            : 'UNAVAILABLE',
+        );
+      } finally {
+        if (visualPending === controller) visualPending = undefined;
+      }
+    },
+  );
 
   ipcMain.handle(
     SESSION_CHANNEL,
@@ -497,6 +656,7 @@ export function registerSessionIpc(
       if (request.action === 'revoke-visual-shortcut') {
         session.revokeVisualShortcut();
         visualCapture.cancel();
+        invalidateVisual();
       }
       if (request.action === 'export-suggestion-feedback') {
         try {
@@ -537,6 +697,7 @@ export function registerSessionIpc(
       .catch(() => undefined)
       .finally(untrack);
     ipcMain.removeHandler(SESSION_CHANNEL);
+    ipcMain.removeHandler(VISUAL_CHANNEL);
   });
   return {
     captureForShortcut: () =>
