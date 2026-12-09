@@ -94,6 +94,7 @@ export function SessionControls({
     authorization: SuggestionAuthorization | undefined,
     prepareCopy: boolean,
     prepareReplay?: true,
+    visualShortcut?: true,
   ): void {
     setConfirming(false);
     void command({
@@ -107,6 +108,7 @@ export function SessionControls({
           remoteAudio: false,
         },
         ...(authorization ? { suggestions: authorization } : {}),
+        ...(visualShortcut ? { visualShortcut: true } : {}),
         ...(prepareCopy ? { prepareCopy: true } : {}),
         ...(prepareReplay && prepareCopy && authorization
           ? { prepareReplay: true }
@@ -250,6 +252,26 @@ export function SessionControls({
           )}
         </div>
       </div>
+
+      {localActive && session.visualShortcut && (
+        <div className="workspace-tools">
+          <p role="status">
+            Autorização visual nesta sessão ativa; atalho indisponível enquanto
+            a liberação segura da tecla é validada. Nenhuma imagem é enviada.
+          </p>
+          <button
+            disabled={busy}
+            onClick={() => {
+              void command({
+                version: SESSION_IPC_VERSION,
+                action: 'revoke-visual-shortcut',
+              });
+            }}
+          >
+            Revogar autorização visual
+          </button>
+        </div>
+      )}
 
       <div className="workspace-tools" hidden={copy?.phase === 'review'}>
         <OverlayViewPicker

@@ -29,6 +29,7 @@ type Props = {
     authorization: SuggestionAuthorization | undefined,
     prepareCopy: boolean,
     prepareReplay?: true,
+    visualShortcut?: true,
   ) => void;
 };
 
@@ -42,6 +43,7 @@ export function StartSessionDialog({
   const [withSuggestions, setWithSuggestions] = useState(false);
   const [prepareCopy, setPrepareCopy] = useState(true);
   const [prepareReplay, setPrepareReplay] = useState(false);
+  const [visualShortcut, setVisualShortcut] = useState(false);
   const [model, setModel] = useState<string>(DEFAULT_SUGGESTION_MODEL);
   const [maxRequests, setMaxRequests] = useState(10);
   const [userContext, setUserContext] = useState('');
@@ -196,6 +198,23 @@ export function StartSessionDialog({
             Ao iniciar, você permite a captura até pausar ou parar. O macOS pode
             pedir permissão para as fontes escolhidas.
           </p>
+          <label className="suggestion-toggle suggestion-setup">
+            <input
+              type="checkbox"
+              checked={visualShortcut}
+              onChange={(event) => setVisualShortcut(event.target.checked)}
+            />
+            <span>
+              Autorizar análise visual por atalho nesta sessão
+              <span className="optional-label">
+                Quando disponível, cada acionamento poderá enviar a imagem
+                inteira da janela à OpenAI e, se autorizado, contexto textual. O
+                atalho está desativado enquanto a liberação segura da tecla é
+                validada; nenhuma imagem será enviada agora. A autorização pode
+                ser revogada.
+              </span>
+            </span>
+          </label>
           <div className="suggestion-setup">
             <label className="suggestion-toggle">
               <input
@@ -445,7 +464,14 @@ export function StartSessionDialog({
               const selected = withSuggestions
                 ? (authorization ?? undefined)
                 : undefined;
-              if (selected && prepareCopy && prepareReplay)
+              if (visualShortcut)
+                onStart(
+                  selected,
+                  prepareCopy,
+                  selected && prepareCopy && prepareReplay ? true : undefined,
+                  true,
+                );
+              else if (selected && prepareCopy && prepareReplay)
                 onStart(selected, true, true);
               else onStart(selected, prepareCopy);
             }}
@@ -454,7 +480,13 @@ export function StartSessionDialog({
             {withSuggestions ? 'Iniciar com sugestões' : 'Iniciar transcrição'}
           </button>
           {withSuggestions && (
-            <button onClick={() => onStart(undefined, prepareCopy)}>
+            <button
+              onClick={() =>
+                visualShortcut
+                  ? onStart(undefined, prepareCopy, undefined, true)
+                  : onStart(undefined, prepareCopy)
+              }
+            >
               Iniciar apenas a transcrição
             </button>
           )}

@@ -40,6 +40,67 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe('session controls', () => {
+  it('passes visual consent from the dialog and revokes it during the session', async () => {
+    const idle = reply('idle');
+    const active = {
+      ...reply('running'),
+      session: {
+        phase: 'running',
+        mode: 'apple-local',
+        consent: { capture: true, context: false, remoteAudio: false },
+        visualShortcut: true,
+      },
+    };
+    const session = vi.fn().mockResolvedValue(idle);
+    vi.stubGlobal('meetingCopilot', { session });
+    render(<SessionControls />);
+    await screen.findByText('Pronta para iniciar');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Iniciar transcrição local' }),
+    );
+    fireEvent.click(
+      screen.getByRole('checkbox', {
+        name: /Autorizar análise visual por atalho/,
+      }),
+    );
+    session.mockResolvedValue(active);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Iniciar transcrição' }),
+    );
+    const revoke = await screen.findByRole('button', {
+      name: 'Revogar autorização visual',
+    });
+    expect(session).toHaveBeenLastCalledWith({
+      version: 15,
+      action: 'start',
+      options: {
+        mode: 'apple-local',
+        consent: { capture: true, context: false, remoteAudio: false },
+        visualShortcut: true,
+        prepareCopy: true,
+        locale: 'pt-BR',
+        sources: ['mic', 'system'],
+      },
+    });
+    expect(screen.getByText(/atalho indisponível enquanto/)).toBeVisible();
+    const revoked = {
+      ...active,
+      session: { ...active.session, visualShortcut: undefined },
+    };
+    session.mockResolvedValue(revoked);
+    fireEvent.click(revoke);
+    await waitFor(() =>
+      expect(session).toHaveBeenLastCalledWith({
+        version: 15,
+        action: 'revoke-visual-shortcut',
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Revogar autorização visual' }),
+      ).not.toBeInTheDocument(),
+    );
+  });
   it('shows consent at start, then sends local source and locale settings', async () => {
     const session = vi.fn().mockResolvedValue(reply('idle'));
     vi.stubGlobal('meetingCopilot', { session });

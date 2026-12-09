@@ -32,6 +32,23 @@ function setup(credential = 'missing', suggestionModel = 'gpt-5.4-mini') {
 }
 afterEach(() => vi.unstubAllGlobals());
 
+it('requires a fresh visual authorization and identifies the disabled shortcut', () => {
+  const { onStart } = setup();
+  const visual = screen.getByRole('checkbox', {
+    name: /Autorizar análise visual por atalho/,
+  });
+  expect(visual).not.toBeChecked();
+  expect(screen.getByText(/O atalho está desativado/)).toBeVisible();
+  fireEvent.click(visual);
+  fireEvent.click(screen.getByRole('button', { name: 'Iniciar transcrição' }));
+  expect(onStart).toHaveBeenCalledExactlyOnceWith(
+    undefined,
+    true,
+    undefined,
+    true,
+  );
+});
+
 it('allows local transcription even while key metadata is unavailable', async () => {
   const { onStart, importSecret, getSettings } = setup();
   getSettings.mockRejectedValue(new Error('private details'));
