@@ -203,7 +203,7 @@ export function SettingsPanel({
     {
       id: 'shortcuts',
       title: 'Atalhos globais',
-      description: 'Combinações para janela e sessão',
+      description: 'Janela, sessão e compartilhamento de tela',
       summary: 'Configurar',
       detail: 'Atalhos de teclado',
       icon: 'keyboard',

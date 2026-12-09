@@ -75,7 +75,12 @@ export function ShortcutsPanel() {
       <p>
         As combinações usam teclas de função com modificadores, evitando
         interceptar texto. Elas funcionam mesmo quando o painel não está em
-        foco. Ocultar a janela não garante invisibilidade em compartilhamentos.
+        foco.
+      </p>
+      <p>
+        No app da reunião, selecione a aba ou a janela que você quer apresentar
+        e confira a prévia antes de confirmar. Se compartilhar a tela inteira
+        com o painel visível, os participantes poderão vê-lo.
       </p>
       <p role="status">{message}</p>
       {draft && (

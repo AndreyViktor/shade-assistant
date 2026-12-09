@@ -12,6 +12,7 @@ type PermissionRequestHandler = (
 type NavigationListener = (event: { preventDefault(): void }) => void;
 
 const mocks = vi.hoisted(() => ({
+  contentProtection: vi.fn(),
   workspaces: vi.fn(),
   options: vi.fn<(options: BrowserWindowConstructorOptions) => void>(),
   loadURL: vi.fn(),
@@ -46,6 +47,7 @@ vi.mock('electron', () => ({
       on: mocks.webContentsOn,
     };
     once = vi.fn();
+    setContentProtection = mocks.contentProtection;
     setVisibleOnAllWorkspaces = mocks.workspaces;
     loadURL = mocks.loadURL;
     loadFile = mocks.loadFile;
@@ -61,18 +63,23 @@ describe('secure window composition', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it.each(['darwin', 'linux', 'win32'])(
-    'configures Spaces only on macOS (%s)',
+    'configures content protection and Spaces before loading the macOS panel (%s)',
     async (platform) => {
       vi.stubGlobal('process', { ...process, platform });
       await createMainWindow();
       if (platform === 'darwin') {
+        expect(mocks.contentProtection).toHaveBeenCalledExactlyOnceWith(true);
+        expect(mocks.contentProtection).toHaveBeenCalledBefore(mocks.loadFile);
         expect(mocks.workspaces).toHaveBeenCalledExactlyOnceWith(true, {
           visibleOnFullScreen: true,
         });
         expect(mocks.workspaces.mock.invocationCallOrder[0]).toBeLessThan(
           mocks.loadFile.mock.invocationCallOrder[0] ?? 0,
         );
-      } else expect(mocks.workspaces).not.toHaveBeenCalled();
+      } else {
+        expect(mocks.contentProtection).not.toHaveBeenCalled();
+        expect(mocks.workspaces).not.toHaveBeenCalled();
+      }
     },
   );
 
@@ -85,6 +92,7 @@ describe('secure window composition', () => {
         minWidth: 640,
         minHeight: 480,
         alwaysOnTop: true,
+        show: false,
       }),
     );
     const preferences = mocks.options.mock.calls[0]?.[0].webPreferences;

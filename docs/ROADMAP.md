@@ -25,9 +25,9 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
-| Segurança, privacidade e distribuição | **25%** | 3 | 9 | 1 |
+| Segurança, privacidade e distribuição | **33%** | 4 | 8 | 1 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **81%** | **70** | **16** | **13** |
+| **Total ativo** | **83%** | **71** | **15** | **13** |
 
 ## Fase atual e sequência protegida
 
@@ -115,7 +115,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 
 A T092 grava transcrição final e cartões localmente ao parar uma sessão Apple Local com a cópia habilitada. A opção vem marcada e pode ser desativada por sessão. A avaliação tem finalidade e autorização próprias.
 
-## 7. Segurança, privacidade e distribuição — 25%
+## 7. Segurança, privacidade e distribuição — 33%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -129,7 +129,7 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 | Revisão de distribuição | T035 | TODO | 0% | Aceite macOS baseado no pacote endurecido, com evidências da assistência visual registradas em T028 e T029. |
 | Atualizações seguras | T071 | TODO | 0% | Atualização assinada, adiável e compatível com reunião/TCC; hospedagem é decisão separada. |
 | Captura manual e análise de tela | T028, T029 | TODO | 0% | Após autorização na sessão, analisar a janela ativa com um gesto e manter o painel oculto quando escolhido. A revisão da imagem é opcional. Exercícios técnicos recebem explicação e código copiável. |
-| Proteção do overlay | T030 | TODO | 0% | Ensaiar a proteção nativa e orientar o compartilhamento de aba ou janela com o painel visível. |
+| Proteção do overlay | T030 | DONE | 100% | Proteção ativa no painel macOS e orientação de compartilhamento seletivo. [Ensaio e limites](evidence/tasks/T030.md). |
 | Matriz de compartilhamento | T031 | DEFERRED | — | Ensaios de compartilhamento por tela e por janela em Meet, Teams e Zoom. |
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.

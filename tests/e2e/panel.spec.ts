@@ -3,6 +3,20 @@ import type { BrowserWindow } from 'electron';
 import { expect, test } from '@playwright/test';
 import { createTestApp } from './testApp';
 
+function readPanelProtection(win: BrowserWindow) {
+  return {
+    visible: win.isVisible(),
+    minimized: win.isMinimized(),
+    protected: win.isContentProtected(),
+  };
+}
+
+const visibleProtectedPanel = {
+  visible: true,
+  minimized: false,
+  protected: true,
+};
+
 test('floating panel supports keyboard controls, resize, zoom and restoration', async () => {
   const fixture = await createTestApp();
   const app = await fixture.launch();
@@ -12,6 +26,11 @@ test('floating panel supports keyboard controls, resize, zoom and restoration', 
       page.getByRole('button', { name: 'Iniciar transcrição local' }),
     ).toBeVisible();
     const nativeWindow = await app.browserWindow(page);
+    if (process.platform === 'darwin') {
+      await expect
+        .poll(() => nativeWindow.evaluate(readPanelProtection))
+        .toEqual(visibleProtectedPanel);
+    }
     expect(
       await nativeWindow.evaluate((win: BrowserWindow) => ({
         floating: win.isAlwaysOnTop(),
@@ -177,6 +196,10 @@ test('floating panel supports keyboard controls, resize, zoom and restoration', 
       await expect(
         reopened.getByRole('button', { name: 'Iniciar transcrição local' }),
       ).toBeVisible();
+      const reopenedWindow = await app.browserWindow(reopened);
+      await expect
+        .poll(() => reopenedWindow.evaluate(readPanelProtection))
+        .toEqual(visibleProtectedPanel);
       expect(app.windows()).toHaveLength(1);
     }
   } finally {

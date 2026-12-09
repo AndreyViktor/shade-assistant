@@ -39,6 +39,21 @@ async function open(name: string) {
 }
 
 describe('settings areas', () => {
+  it('guides the presenter from the settings index to selective sharing', async () => {
+    vi.stubGlobal('meetingCopilot', {
+      ...api,
+      shortcuts: vi.fn().mockResolvedValue({ ok: false }),
+    });
+    render(<SettingsPanel />);
+    await open('Atalhos globais.*compartilhamento de tela');
+    const guide = screen.getByText(/selecione a aba ou a janela/);
+    expect(guide).toBeVisible();
+    expect(guide).toHaveTextContent(/confira a prévia antes de confirmar/);
+    expect(guide).toHaveTextContent(
+      /tela inteira com o painel visível, os participantes poderão vê-lo/,
+    );
+  });
+
   it('keeps the next control focused when navigating immediately after entering an area', async () => {
     render(<SettingsPanel diagnostics={<button>Abrir roteiro</button>} />);
     await open('Diagnóstico');

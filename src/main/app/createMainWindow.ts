@@ -64,6 +64,7 @@ export async function createMainWindow(): Promise<BrowserWindow> {
 
   // Configure once before showing; repeating this can briefly hide the Dock/window.
   if (process.platform === 'darwin') {
+    window.setContentProtection(true);
     window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   }
 
