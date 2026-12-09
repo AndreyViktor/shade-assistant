@@ -34,13 +34,14 @@ struct EvaluationOptions: Equatable {
   let locale: String
   let preset: EvaluationPreset
   let showText: Bool
+  let suppressInitialSilence: Bool
   let criticalTerms: [[String]]
 
   static func parse(_ arguments: [String]) throws -> EvaluationOptions {
     if arguments.isEmpty || arguments == ["--help"] {
       return EvaluationOptions(
         mode: .help, mediaPath: nil, referencePath: nil, locale: "pt-BR",
-        preset: .production, showText: false, criticalTerms: [])
+        preset: .production, showText: false, suppressInitialSilence: false, criticalTerms: [])
     }
 
     var mediaPath: String?
@@ -48,6 +49,7 @@ struct EvaluationOptions: Equatable {
     var locale = "pt-BR"
     var preset = EvaluationPreset.production
     var showText = false
+    var suppressInitialSilence = false
     var criticalTerms: [[String]] = []
     var index = 0
     var evaluate = false
@@ -74,6 +76,9 @@ struct EvaluationOptions: Equatable {
       case "--show-text":
         guard !showText else { throw EvaluationFailure.invalidArguments }
         showText = true
+      case "--suppress-initial-silence":
+        guard !suppressInitialSilence else { throw EvaluationFailure.invalidArguments }
+        suppressInitialSilence = true
       case "--critical-term":
         let term = WordErrorMetric.normalizedWords(try value(arguments, index: &index))
         guard !term.isEmpty, !criticalTerms.contains(term) else {
@@ -90,7 +95,8 @@ struct EvaluationOptions: Equatable {
     }
     return EvaluationOptions(
       mode: .evaluate, mediaPath: mediaPath, referencePath: referencePath, locale: locale,
-      preset: preset, showText: showText, criticalTerms: criticalTerms)
+      preset: preset, showText: showText, suppressInitialSilence: suppressInitialSilence,
+      criticalTerms: criticalTerms)
   }
 
   private static func uniqueValue(

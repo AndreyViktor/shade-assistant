@@ -1,6 +1,7 @@
 import AVFoundation
 import CoreMedia
 import Foundation
+import MeetingCopilotAudio
 import Speech
 
 @available(macOS 26.0, *)
@@ -42,12 +43,27 @@ enum SpeechFileEvaluator {
       throw EvaluationFailure.assetsUnavailable
     }
 
+    let gate = InitialSilenceGate()
+    if options.suppressInitialSilence {
+      guard
+        let buffer = AVAudioPCMBuffer(pcmFormat: audioFile.processingFormat, frameCapacity: 4096)
+      else { throw EvaluationFailure.mediaUnreadable }
+      while audioFile.framePosition < audioFile.length {
+        let start = Double(audioFile.framePosition) / audioFile.processingFormat.sampleRate
+        try audioFile.read(into: buffer)
+        if buffer.frameLength == 0 { break }
+        gate.observe(buffer, start: start)
+      }
+      audioFile.framePosition = 0
+    }
+    let filter = options.suppressInitialSilence
     let clock = ContinuousClock()
     let started = clock.now
     let analyzer = SpeechAnalyzer(modules: [transcriber])
     let resultsTask = Task<[Result], any Error> {
       var results: [Result] = []
       for try await value in transcriber.results {
+        if filter && !gate.allows(end: CMTimeRangeGetEnd(value.range).seconds) { continue }
         results.append(
           Result(
             text: String(value.text.characters), start: value.range.start.seconds,

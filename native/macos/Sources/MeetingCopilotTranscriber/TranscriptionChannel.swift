@@ -123,6 +123,8 @@ final class AppleTranscriptionChannel: TranscriptionChannel {
       do {
         for try await value in module.results {
           guard let self, self.accepting, !Task.isCancelled else { continue }
+          guard ingress.initialSilenceGate.allows(end: CMTimeRangeGetEnd(value.range).seconds)
+          else { continue }
           self.result(
             SpeechResult(
               text: String(value.text.characters), start: value.range.start.seconds,

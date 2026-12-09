@@ -20,7 +20,7 @@ let package = Package(
     .executableTarget(name: "MeetingCopilotCapabilities"),
     .target(name: "MeetingCopilotAudio"),
     .executableTarget(name: "MeetingCopilotAudioPOC", dependencies: ["MeetingCopilotAudio"]),
-    .executableTarget(name: "MeetingCopilotSTTEvaluator"),
+    .executableTarget(name: "MeetingCopilotSTTEvaluator", dependencies: ["MeetingCopilotAudio"]),
     .executableTarget(
       name: "MeetingCopilotTranscriber",
       dependencies: ["MeetingCopilotAudio", "MeetingCopilotProtocol"]),

@@ -130,3 +130,26 @@ func invalidBufferFailsOnceAndRejectsSubsequentInput() throws {
   #expect(errors.withLock { $0 } == [.audioFormat])
   #expect(ingress.statistics().buffers == 0)
 }
+
+@Test @available(macOS 26.0, *)
+func ingressTracksConvertedSignalWithoutChangingClockOrSource() async throws {
+  let input = try silence(sampleRate: 16_000)
+  let first = AudioIngress(format: input.format) { _ in Issue.record("Unexpected conversion error")
+  }
+  let second = AudioIngress(format: input.format) { _ in Issue.record("Unexpected conversion error")
+  }
+  first.receive(input)
+  #expect(!first.initialSilenceGate.allows(end: 0.064))
+  let samples = try #require(input.floatChannelData)
+  samples[0][512] = 0.5
+  first.receive(input)
+  second.receive(try silence(sampleRate: 16_000))
+  #expect(!first.initialSilenceGate.allows(end: 0.064))
+  #expect(first.initialSilenceGate.allows(end: 0.128))
+  #expect(!second.initialSilenceGate.allows(end: 0.128))
+  first.finish()
+  var times: [Double] = []
+  for await item in first.inputs { times.append(try #require(item.bufferStartTime).seconds) }
+  #expect(times == [0, 0.064])
+  second.finish()
+}

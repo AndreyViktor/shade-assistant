@@ -7,6 +7,7 @@ import Speech
 @available(macOS 26.0, *)
 public final class AudioIngress: @unchecked Sendable {
   public let inputs: AsyncStream<AnalyzerInput>
+  public let initialSilenceGate = InitialSilenceGate()
   private let continuation: AsyncStream<AnalyzerInput>.Continuation
   private let format: AVAudioFormat
   private let lock = NSLock()
@@ -51,6 +52,7 @@ public final class AudioIngress: @unchecked Sendable {
         guard status != .error, conversionError == nil else { throw AudioFailure.audioFormat }
         guard converted.frameLength > 0 else { return nil }
         let time = CMTime(value: frames, timescale: CMTimeScale(format.sampleRate))
+        initialSilenceGate.observe(converted, start: time.seconds)
         frames += Int64(converted.frameLength)
         buffers += 1
         switch continuation.yield(AnalyzerInput(buffer: converted, bufferStartTime: time)) {

@@ -14,12 +14,16 @@ import Testing
 @Test func argumentsSelectPresetWithoutExposingTextByDefault() throws {
   let options = try EvaluationOptions.parse([
     "--evaluate", "--media", "/tmp/sample.aiff", "--reference", "/tmp/sample.txt",
-    "--preset", "quality",
+    "--preset", "quality", "--suppress-initial-silence",
   ])
   #expect(options.mode == .evaluate)
   #expect(options.preset == .quality)
   #expect(options.locale == "pt-BR")
   #expect(!options.showText)
+  #expect(options.suppressInitialSilence)
+  #expect(
+    !(try EvaluationOptions.parse(["--evaluate", "--media", "a", "--reference", "b"]))
+      .suppressInitialSilence)
   #expect(options.criticalTerms.isEmpty)
 }
 
@@ -29,6 +33,10 @@ import Testing
   ["--evaluate", "--media", "a", "--reference", "b", "--preset", "fast"],
   ["--evaluate", "--media", "a", "--media", "b", "--reference", "c"],
   ["--evaluate", "--media", "a", "--reference", "b", "--show-text", "--show-text"],
+  [
+    "--evaluate", "--media", "a", "--reference", "b", "--suppress-initial-silence",
+    "--suppress-initial-silence",
+  ],
   ["--evaluate", "--media", "a", "--reference", "b", "--critical-term"],
   ["--evaluate", "--media", "a", "--reference", "b", "--critical-term", "..."],
   [

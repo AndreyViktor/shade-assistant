@@ -21,17 +21,17 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
 | Ferramentas e documentação | **100%** | 10 | 0 | 0 |
-| Transcrição e áudio | **69%** | 11 | 5 | 3 |
+| Transcrição e áudio | **75%** | 12 | 4 | 3 |
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **33%** | 4 | 8 | 1 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **83%** | **71** | **15** | **13** |
+| **Total ativo** | **84%** | **72** | **14** | **13** |
 
 ## Fase atual e sequência protegida
 
-A pedido do usuário, a próxima tarefa é a T030, sobre visibilidade do painel no compartilhamento. A jornada de análise visual começa na T028 (captura com um gesto e revisão opcional), seguida de T029 (análise da imagem e resposta com código quando pertinente). Ambas usam o app Electron e podem avançar enquanto a avaliação retrospectiva com Opik aguarda reuniões reais.
+A T030 sobre visibilidade do painel no compartilhamento está concluída. A jornada de análise visual começa na T028 (captura com um gesto e revisão opcional), seguida de T029 (análise da imagem e resposta com código quando pertinente). Ambas usam o app Electron e podem avançar enquanto a avaliação retrospectiva com Opik aguarda reuniões reais.
 
 A sequência T058 → T056 → T057 → T027 → T060 → T061 foi concluída. Também estão concluídas a reformulação de Preferências, a escolha de foco por sessão, a simplificação do overlay e os atalhos globais (T074–T077 e T068). A T065 foi aceita para uso local. Os ensaios de prontidão em Mac limpo e após mudança de assinatura seguem em T034. Os critérios e limites de cada entrega estão em [TASKS.md](TASKS.md).
 
@@ -57,7 +57,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Higiene documental | T098 | DONE | 100% | Fontes alinhadas, detalhes operacionais consolidados e evidências históricas preservadas. |
 | Especificação da assistência visual | T099 | DONE | 100% | Jornada de captura e critérios para explicação e código em [Assistência a partir de uma captura](PRD.md#45-assistência-a-partir-de-uma-captura). |
 
-## 3. Transcrição e áudio — 69%
+## 3. Transcrição e áudio — 75%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -66,7 +66,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Remover eco/duplicação | T056 | DONE | 100% | Supressão textual validada no cenário registrado, sem alegar cancelamento acústico universal. |
 | Avaliar e melhorar STT | T057 | DONE | 100% | Avaliação offline e ensaio físico registrados, com limites do corpus. |
 | Corpus multivoz e medição do STT | T082 | DONE | 100% | 12 casos sintéticos. Duas execuções produziram as mesmas contagens por fonte e condição. [Evidências](evidence/tasks/T082.md). |
-| Comparação com Perssua e ajuste do STT | T083, T091 | TODO | 0% | Comparar os mesmos trechos, priorizar uma correção e testá-la em trechos reservados. |
+| Comparação com Perssua e ajuste do STT | T083, T091 | TODO/DONE | 50% | Filtro para silêncio digital validado na T091; falta comparar os mesmos trechos com Perssua na T083. |
 | Eco com alto-falantes | T084, T085 | TODO | 0% | Comparar bloqueio durante reprodução e cancelamento acústico no Mac. Oferecer controle nas rotas validadas. |
 | Distinguir vozes do sistema | T086 | TODO | 0% | Medir a atribuição local, sobreposição, latência e recursos antes da integração. |
 | Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar viabilidade e termos de distribuição da T086. |

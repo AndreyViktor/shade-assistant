@@ -28,6 +28,7 @@ enum EvaluatorCLI {
 
     --evaluate --media PATH --reference PATH [--locale pt-BR]
       [--preset production|quality] [--critical-term TERM]... [--show-text]
+      [--suppress-initial-silence]
 
     production = time-indexed progressive preset used by the app
     quality    = non-progressive transcription preset
