@@ -1,0 +1,339 @@
+{
+  "startedAt": "2026-12-09T13:10:11.813Z",
+  "elapsedSeconds": 1812,
+  "pid": 74063,
+  "finals": {
+    "mic": 58,
+    "system": 18
+  },
+  "matched": {
+    "mic": 18,
+    "system": 18
+  },
+  "samples": [
+    {
+      "elapsedSeconds": 0,
+      "rssKiB": 37568,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 30,
+      "rssKiB": 34160,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 60,
+      "rssKiB": 32640,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 90,
+      "rssKiB": 32032,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 120,
+      "rssKiB": 32336,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 150,
+      "rssKiB": 31760,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 180,
+      "rssKiB": 31808,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 210,
+      "rssKiB": 30464,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 240,
+      "rssKiB": 27648,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 270,
+      "rssKiB": 28800,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 300,
+      "rssKiB": 26064,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 330,
+      "rssKiB": 30368,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 360,
+      "rssKiB": 29856,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 390,
+      "rssKiB": 27488,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 420,
+      "rssKiB": 27120,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 450,
+      "rssKiB": 27312,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 480,
+      "rssKiB": 27920,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 510,
+      "rssKiB": 28352,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 540,
+      "rssKiB": 28368,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 570,
+      "rssKiB": 28240,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 600,
+      "rssKiB": 28368,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 630,
+      "rssKiB": 28368,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 660,
+      "rssKiB": 28432,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 690,
+      "rssKiB": 28416,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 720,
+      "rssKiB": 27824,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 750,
+      "rssKiB": 28896,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 780,
+      "rssKiB": 28368,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 810,
+      "rssKiB": 28320,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 840,
+      "rssKiB": 26656,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 870,
+      "rssKiB": 27920,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 900,
+      "rssKiB": 27888,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 930,
+      "rssKiB": 29952,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 960,
+      "rssKiB": 28832,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 990,
+      "rssKiB": 28720,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1020,
+      "rssKiB": 28016,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1050,
+      "rssKiB": 28128,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1080,
+      "rssKiB": 27872,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1110,
+      "rssKiB": 27984,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1140,
+      "rssKiB": 27408,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1170,
+      "rssKiB": 27120,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1200,
+      "rssKiB": 27136,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1230,
+      "rssKiB": 28096,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1260,
+      "rssKiB": 28064,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1290,
+      "rssKiB": 28032,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1320,
+      "rssKiB": 26864,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1350,
+      "rssKiB": 29008,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1380,
+      "rssKiB": 28496,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1410,
+      "rssKiB": 28528,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1440,
+      "rssKiB": 26864,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1470,
+      "rssKiB": 28048,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1500,
+      "rssKiB": 26784,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1530,
+      "rssKiB": 29840,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1560,
+      "rssKiB": 28224,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1590,
+      "rssKiB": 27696,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1620,
+      "rssKiB": 27024,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1650,
+      "rssKiB": 27040,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1680,
+      "rssKiB": 26992,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1710,
+      "rssKiB": 28064,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1740,
+      "rssKiB": 28768,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1770,
+      "rssKiB": 28864,
+      "pid": 74063
+    },
+    {
+      "elapsedSeconds": 1800,
+      "rssKiB": 28432,
+      "pid": 74063
+    }
+  ],
+  "pauses": [
+    {
+      "elapsedSeconds": 300,
+      "eventsDuringPause": 0
+    },
+    {
+      "elapsedSeconds": 900,
+      "eventsDuringPause": 0
+    },
+    {
+      "elapsedSeconds": 1500,
+      "eventsDuringPause": 0
+    }
+  ],
+  "failed": false,
+  "stopped": true,
+  "afterStopEvents": 0,
+  "helperAliveAfterStop": false,
+  "errorCode": ""
+}
