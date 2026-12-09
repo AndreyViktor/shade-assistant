@@ -14,9 +14,7 @@ it('requires confirmation, rejects duplicate choices and offers restoration', as
   vi.stubGlobal('meetingCopilot', { shortcuts });
   render(<ShortcutsPanel />);
   const help = await screen.findByLabelText('Pedir ajuda');
-  expect(screen.getByText(/Quatro atalhos ativos/)).toHaveTextContent(
-    'Captura por atalho ainda indisponível.',
-  );
+  expect(screen.getByText('Atalhos ativos.')).toBeVisible();
   fireEvent.change(help, { target: { value: DEFAULT_SHORTCUTS.stop } });
   expect(screen.getByRole('alert')).toHaveTextContent('diferentes');
   expect(

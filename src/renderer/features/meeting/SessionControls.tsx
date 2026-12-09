@@ -261,8 +261,8 @@ export function SessionControls({
       {localActive && session.visualShortcut && (
         <div className="workspace-tools">
           <p role="status">
-            Autorização visual nesta sessão ativa; atalho indisponível enquanto
-            a liberação segura da tecla é validada. Nenhuma imagem é enviada.
+            Autorização visual nesta sessão ativa. A captura permanece local e
+            nenhuma imagem é enviada.
           </p>
           <button
             disabled={busy}

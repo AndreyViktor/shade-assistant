@@ -10,7 +10,7 @@ const labels: Record<ShortcutAction, string> = {
   pause: 'Pausar ou retomar',
   stop: 'Parar sessão',
   help: 'Pedir ajuda',
-  capture: 'Capturar janela (em desenvolvimento)',
+  capture: 'Capturar janela',
 };
 const choices = Array.from(
   { length: 12 },
@@ -34,7 +34,7 @@ export function ShortcutsPanel() {
       setSaved(result.shortcuts);
       setMessage(
         result.registered
-          ? 'Quatro atalhos ativos. Captura por atalho ainda indisponível.'
+          ? 'Atalhos ativos.'
           : 'Um ou mais atalhos não puderam ser registrados. Escolha outras combinações.',
       );
     } else
@@ -56,7 +56,7 @@ export function ShortcutsPanel() {
           setSaved(result.shortcuts);
           setMessage(
             result.registered
-              ? 'Quatro atalhos ativos. Captura por atalho ainda indisponível.'
+              ? 'Atalhos ativos.'
               : 'Um ou mais atalhos não puderam ser registrados. Escolha outras combinações.',
           );
         } else setMessage('Não foi possível carregar os atalhos.');

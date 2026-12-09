@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import MeetingCopilotHotkey
 import MeetingCopilotProtocol
 import MeetingCopilotWindowCapture
 
@@ -7,6 +8,12 @@ import MeetingCopilotWindowCapture
 struct TranscriberCLI {
   @MainActor
   static func main() async {
+    if CommandLine.arguments.count == 4 && CommandLine.arguments[1] == "--capture-hotkey" {
+      guard let parent = Int32(CommandLine.arguments[2]), parent > 0, parent == getppid(),
+        let key = Int32(CommandLine.arguments[3]), (1...12).contains(key)
+      else { exit(64) }
+      exit(run_capture_hotkey(key))
+    }
     if CommandLine.arguments == [CommandLine.arguments[0], "--readiness"] {
       writeReadinessAndExit()
     }

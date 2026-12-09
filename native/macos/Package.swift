@@ -14,6 +14,9 @@ let package = Package(
   ],
   targets: [
     .target(name: "MeetingCopilotProtocol"),
+    .target(
+      name: "MeetingCopilotHotkey",
+      linkerSettings: [.linkedFramework("Carbon"), .linkedFramework("CoreGraphics")]),
     .target(name: "MeetingCopilotWindowCapture"),
     .testTarget(
       name: "MeetingCopilotWindowCaptureTests", dependencies: ["MeetingCopilotWindowCapture"]),
@@ -29,6 +32,7 @@ let package = Package(
       name: "MeetingCopilotTranscriber",
       dependencies: [
         "MeetingCopilotAudio", "MeetingCopilotProtocol", "MeetingCopilotWindowCapture",
+        "MeetingCopilotHotkey",
       ]),
     .testTarget(
       name: "MeetingCopilotTranscriberTests", dependencies: ["MeetingCopilotTranscriber"]),

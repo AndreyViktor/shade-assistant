@@ -82,7 +82,7 @@ describe('session controls', () => {
         sources: ['mic', 'system'],
       },
     });
-    expect(screen.getByText(/atalho indisponível enquanto/)).toBeVisible();
+    expect(screen.getByText(/A captura permanece local/)).toBeVisible();
     const revoked = {
       ...active,
       session: { ...active.session, visualShortcut: undefined },

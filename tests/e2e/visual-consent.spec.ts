@@ -24,7 +24,9 @@ test('visual authorization is per session and can be revoked offline', async () 
       name: /Autorizar análise visual por atalho/,
     });
     await expect(option).not.toBeChecked();
-    await expect(page.getByText(/O atalho está desativado/)).toBeVisible();
+    await expect(
+      page.getByText(/captura permanece local nesta versão/),
+    ).toBeVisible();
     await option.check();
     await page
       .getByRole('button', { name: 'Iniciar transcrição', exact: true })

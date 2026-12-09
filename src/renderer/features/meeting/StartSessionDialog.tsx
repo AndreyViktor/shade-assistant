@@ -208,10 +208,9 @@ export function StartSessionDialog({
               Autorizar análise visual por atalho nesta sessão
               <span className="optional-label">
                 Quando disponível, cada acionamento poderá enviar a imagem
-                inteira da janela à OpenAI e, se autorizado, contexto textual. O
-                atalho está desativado enquanto a liberação segura da tecla é
-                validada; nenhuma imagem será enviada agora. A autorização pode
-                ser revogada.
+                inteira da janela à OpenAI e, se autorizado, contexto textual. A
+                captura permanece local nesta versão; nenhuma imagem será
+                enviada agora. A autorização pode ser revogada.
               </span>
             </span>
           </label>

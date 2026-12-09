@@ -15,7 +15,9 @@ export async function createTestApp(
     denyNetwork?: boolean;
     denyCapture?: boolean;
     syntheticVisual?: boolean;
+    syntheticHotkey?: boolean;
     nativeVisualHelper?: string;
+    nativeHotkeyHelper?: string;
     syntheticNative?:
       | boolean
       | 'reconciliation'
@@ -61,7 +63,7 @@ if (process.argv[2] === '--capture-window' && process.argv[4] === '1234' && proc
       : '';
     await writeFile(
       helper,
-      `#!${process.execPath}\n${visualFixture}\n${fixture}`,
+      `#!${process.execPath}\n${visualFixture}\n${options.syntheticHotkey ? `if (process.argv[2] === '--capture-hotkey') { process.stdout.write('ready\\n'); process.on('SIGUSR1', () => process.stdout.write('press\\n')); process.stdin.resume(); } else { ${fixture} }` : `if (process.argv[2] === '--capture-hotkey') process.exit(69); ${fixture}`}`,
       {
         mode: 0o700,
       },
@@ -70,6 +72,13 @@ if (process.argv[2] === '--capture-window' && process.argv[4] === '1234' && proc
     nativeBootstrap = `require('electron').systemPreferences.askForMediaAccess = async () => true;`;
   }
 
+  const nativeHotkeyBootstrap = options.nativeHotkeyHelper
+    ? `
+const nativeHotkeyChildProcess = require('node:child_process');
+const nativeHotkeySpawn = nativeHotkeyChildProcess.spawn;
+nativeHotkeyChildProcess.spawn = (file, args, ...rest) => nativeHotkeySpawn(args[0] === '--capture-hotkey' ? ${JSON.stringify(options.nativeHotkeyHelper)} : file, args, ...rest);
+`
+    : '';
   const visualBootstrap = options.nativeVisualHelper
     ? `
 const childProcessVisual = require('node:child_process');
@@ -167,6 +176,22 @@ app.on('session-created', (session) => {
     };
   `
     : '';
+  const hotkeyBootstrap = options.syntheticHotkey
+    ? `
+const hotkeyChildProcess = require('node:child_process');
+const hotkeySpawn = hotkeyChildProcess.spawn;
+const hotkeyExec = hotkeyChildProcess.execFile;
+globalThis.syntheticHotkeyPid = 0;
+globalThis.syntheticCaptureCount = 0;
+hotkeyChildProcess.spawn = (...args) => { const child = hotkeySpawn(...args); if (args[1][0] === '--capture-hotkey') globalThis.syntheticHotkeyPid = child.pid; return child; };
+hotkeyChildProcess.execFile = (file, args, options, callback) => {
+  if (args[0] !== '--capture-active-window') return hotkeyExec(file, args, options, callback);
+  globalThis.syntheticCaptureCount += 1;
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII=', 'base64');
+  setImmediate(() => callback(null, png, Buffer.alloc(0)));
+};
+`
+    : '';
   const shortcutBootstrap =
     options.syntheticSuggestionOutcome === 'network-once'
       ? `const shortcut = require('electron').globalShortcut; const register = shortcut.register.bind(shortcut); globalThis.testShortcuts = {}; shortcut.register = (key, callback) => { globalThis.testShortcuts[key] = callback; return register(key, callback); };`
@@ -174,7 +199,7 @@ app.on('session-created', (session) => {
   // Test-only bootstrap keeps preferences and ciphertext out of the user's profile.
   await writeFile(
     entry,
-    `const { app } = require('electron');\napp.getAppPath = () => ${JSON.stringify(directory)};\n${shortcutBootstrap}\n${offlineBootstrap}\n${visualBootstrap}\n${captureBootstrap}\n${suggestionBootstrap}\n${nativeBootstrap}\napp.setPath('userData', ${JSON.stringify(profile)});\nrequire(${JSON.stringify(resolve('dist/main/index.js'))});\n`,
+    `const { app } = require('electron');\napp.getAppPath = () => ${JSON.stringify(directory)};\n${shortcutBootstrap}\n${hotkeyBootstrap}\n${offlineBootstrap}\n${nativeHotkeyBootstrap}\n${visualBootstrap}\n${captureBootstrap}\n${suggestionBootstrap}\n${nativeBootstrap}\napp.setPath('userData', ${JSON.stringify(profile)});\nrequire(${JSON.stringify(resolve('dist/main/index.js'))});\n`,
   );
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {

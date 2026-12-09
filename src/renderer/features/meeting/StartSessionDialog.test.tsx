@@ -38,7 +38,9 @@ it('requires a fresh visual authorization and identifies the disabled shortcut',
     name: /Autorizar análise visual por atalho/,
   });
   expect(visual).not.toBeChecked();
-  expect(screen.getByText(/O atalho está desativado/)).toBeVisible();
+  expect(
+    screen.getByText(/captura permanece local nesta versão/),
+  ).toBeVisible();
   fireEvent.click(visual);
   fireEvent.click(screen.getByRole('button', { name: 'Iniciar transcrição' }));
   expect(onStart).toHaveBeenCalledExactlyOnceWith(

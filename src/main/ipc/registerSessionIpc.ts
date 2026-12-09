@@ -114,11 +114,13 @@ export function registerSessionIpc(
   let visualEpoch = 0;
   let visualPending: AbortController | undefined;
   let visualWindows = new Map<string, SelectableWindow>();
+  let visualReviewOpen = false;
 
   function invalidateVisual(notify = true): void {
     visualEpoch += 1;
     visualPending?.abort();
     visualWindows.clear();
+    visualReviewOpen = false;
     if (notify && !window.isDestroyed())
       window.webContents.send(VISUAL_INVALIDATED);
   }
@@ -348,6 +350,7 @@ export function registerSessionIpc(
             !isAuthorizedRenderer(window, rendererUrl, event)
           )
             return fail('INVALID_REQUEST');
+          visualReviewOpen = true;
           visualWindows = new Map(items.map((item) => [randomUUID(), item]));
           return {
             version: 1,
@@ -706,7 +709,7 @@ export function registerSessionIpc(
       transitionBusy ||
       !activeSessionId ||
       visualPending ||
-      visualWindows.size > 0
+      visualReviewOpen
         ? Promise.resolve(undefined)
         : visualCapture.captureForShortcut(),
     diagnosticLifecycle() {

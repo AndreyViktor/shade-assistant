@@ -13,11 +13,21 @@ const mocks = vi.hoisted(() => ({
   removeHandler: vi.fn(),
   register: vi.fn(),
   unregister: vi.fn(),
+  nativeRegister: vi.fn(),
+  nativeClear: vi.fn(),
+  nativeActive: vi.fn(),
 }));
 vi.mock('electron', () => ({
   app: { getPath: () => mocks.directory },
   globalShortcut: { register: mocks.register, unregister: mocks.unregister },
   ipcMain: { handle: mocks.handle, removeHandler: mocks.removeHandler },
+}));
+vi.mock('./nativeCaptureShortcut', () => ({
+  createNativeCaptureShortcut: () => ({
+    register: mocks.nativeRegister,
+    clear: mocks.nativeClear,
+    isActive: mocks.nativeActive,
+  }),
 }));
 let directory = '';
 afterEach(async () => {
@@ -35,6 +45,8 @@ it('loads a valid legacy file without changing the four saved choices', async ()
   };
   await writeFile(join(directory, 'shortcuts.v1.json'), JSON.stringify(legacy));
   mocks.register.mockReturnValue(true);
+  mocks.nativeRegister.mockResolvedValue(true);
+  mocks.nativeActive.mockReturnValue(true);
   const frame = { url: 'file:///test' };
   const contents = { mainFrame: frame };
   const window = {
@@ -63,6 +75,8 @@ it('loads a valid legacy file without changing the four saved choices', async ()
 it('persists confirmed changes, reloads them on restart and releases registrations on close', async () => {
   directory = await mkdtemp(join(tmpdir(), 't068-'));
   mocks.directory = directory;
+  mocks.nativeRegister.mockResolvedValue(true);
+  mocks.nativeActive.mockReturnValue(true);
   const keys = new Set<string>();
   mocks.register.mockImplementation((key: string) => {
     if (keys.has(key)) return false;
@@ -113,9 +127,63 @@ it('persists confirmed changes, reloads them on restart and releases registratio
     ([name]) => name === 'closed',
   )?.[1] as () => void;
   closed();
-  expect(keys.size).toBe(0);
+  await vi.waitFor(() => expect(keys.size).toBe(0));
   await registerGlobalShortcuts(window, frame.url, vi.fn());
   expect(keys.has(next.help)).toBe(true);
   expect(keys.has(DEFAULT_SHORTCUTS.help)).toBe(false);
   closed();
+});
+it('routes capture only through the native registry and rolls back a conflicting change', async () => {
+  directory = await mkdtemp(join(tmpdir(), 't028-routing-'));
+  mocks.directory = directory;
+  mocks.register.mockReturnValue(true);
+  mocks.nativeActive.mockReturnValue(true);
+  let callback: (() => void) | undefined;
+  mocks.nativeRegister.mockImplementation((_key: string, cb: () => void) => {
+    callback = cb;
+    return Promise.resolve(true);
+  });
+  const dispatch = vi.fn();
+  const frame = { url: 'file:///test' };
+  const contents = { mainFrame: frame };
+  const window = {
+    isDestroyed: () => false,
+    webContents: contents,
+    once: vi.fn(),
+  } as unknown as BrowserWindow;
+  await registerGlobalShortcuts(window, frame.url, dispatch);
+  expect(
+    mocks.register.mock.calls.map((call: unknown[]) => call[0]),
+  ).not.toContain(DEFAULT_SHORTCUTS.capture);
+  expect(mocks.nativeRegister).toHaveBeenCalledWith(
+    DEFAULT_SHORTCUTS.capture,
+    expect.any(Function),
+  );
+  callback?.();
+  expect(dispatch).toHaveBeenCalledWith('capture');
+  const handler = mocks.handle.mock.calls[0]?.[1] as (
+    event: unknown,
+    request: unknown,
+  ) => Promise<unknown>;
+  mocks.nativeRegister.mockResolvedValueOnce(false);
+  const next = {
+    ...DEFAULT_SHORTCUTS,
+    capture: 'CommandOrControl+Alt+Shift+F7',
+  };
+  expect(
+    await handler(
+      { sender: contents, senderFrame: frame },
+      { version: 1, action: 'save', shortcuts: next },
+    ),
+  ).toMatchObject({ ok: false, code: 'CONFLICT' });
+  expect(mocks.nativeRegister).toHaveBeenLastCalledWith(
+    DEFAULT_SHORTCUTS.capture,
+    expect.any(Function),
+  );
+  expect(
+    await handler(
+      { sender: contents, senderFrame: frame },
+      { version: 1, action: 'read' },
+    ),
+  ).toMatchObject({ ok: true, shortcuts: DEFAULT_SHORTCUTS });
 });

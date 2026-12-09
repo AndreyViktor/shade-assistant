@@ -180,7 +180,12 @@ export async function createMainWindow(): Promise<BrowserWindow> {
         window.show();
         window.focus();
       }
-    } else if (action !== 'capture') {
+    } else if (action === 'capture') {
+      void sessionControls
+        .captureForShortcut()
+        .then((image) => image?.fill(0))
+        .catch(() => undefined);
+    } else {
       void sessionControls.shortcut(action).catch(() => undefined);
     }
   });

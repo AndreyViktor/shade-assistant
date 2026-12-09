@@ -299,17 +299,21 @@ describe('session main boundary and provider selection', () => {
     );
     const target = { id: 42, owner: 1234, label: 'Janela sintética' };
     const captureVisualWindow = vi.fn().mockResolvedValue(bytes);
-    const { call, visualCall } = setup(
+    const shortcutCapture = vi.fn().mockResolvedValue(Buffer.from([1]));
+    const { call, visualCall, controls } = setup(
       'darwin',
       undefined,
       undefined,
-      undefined,
+      shortcutCapture,
       {
         listVisualWindows: () => Promise.resolve([target]),
         captureVisualWindow,
       },
     );
-    await call(appleStart);
+    await call({
+      ...appleStart,
+      options: { ...appleStart.options, visualShortcut: true },
+    });
     const listed = (await visualCall({ version: 1, action: 'list' })) as {
       windows: { token: string }[];
     };
@@ -326,6 +330,12 @@ describe('session main boundary and provider selection', () => {
       expect.any(AbortSignal),
     );
     expect(bytes.every((byte) => byte === 0)).toBe(true);
+    expect(await controls.captureForShortcut()).toBeUndefined();
+    expect(shortcutCapture).not.toHaveBeenCalled();
+    await visualCall({ version: 1, action: 'cancel' });
+    const shortcutImage = await controls.captureForShortcut();
+    expect(shortcutCapture).toHaveBeenCalledOnce();
+    shortcutImage?.fill(0);
     expect(
       await visualCall({ version: 1, action: 'capture', token }),
     ).toMatchObject({ ok: false });

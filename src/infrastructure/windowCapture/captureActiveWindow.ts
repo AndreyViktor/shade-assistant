@@ -51,8 +51,12 @@ export async function captureActiveWindow(
         signal,
       },
       (error, stdout) => {
-        if (signal.aborted) return reject(new WindowCaptureError('aborted'));
+        if (signal.aborted) {
+          stdout.fill(0);
+          return reject(new WindowCaptureError('aborted'));
+        }
         if (error) {
+          stdout.fill(0);
           const code = typeof error.code === 'number' ? error.code : null;
           return reject(
             new WindowCaptureError(
@@ -70,8 +74,14 @@ export async function captureActiveWindow(
       },
     );
   });
-  if (signal.aborted) throw new WindowCaptureError('aborted');
-  if (!isBoundedPng(output)) throw new WindowCaptureError('capture-failed');
+  if (signal.aborted) {
+    output.fill(0);
+    throw new WindowCaptureError('aborted');
+  }
+  if (!isBoundedPng(output)) {
+    output.fill(0);
+    throw new WindowCaptureError('capture-failed');
+  }
   return output;
 }
 

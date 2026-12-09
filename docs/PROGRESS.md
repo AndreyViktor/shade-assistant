@@ -1,6 +1,6 @@
 # Estado atual e handoff
 
-**2026-12-09 · T028 bloqueada para aceite.** Revisão Electron capturou janela sintética com helper real e rede bloqueada; serialização e status melhorados. Notificações Carbon locais foram ensaiadas sem permissão de entrada, mas a liberação física e a integração do atalho continuam sem prova; não se demonstrou impossibilidade da plataforma. Compartilhamento com participante permanece sem ensaio. Não iniciar T029. [Evidências e retomada](evidence/tasks/T028.md).
+**2026-12-09 · T028 implementada, aceite bloqueado.** O atalho Carbon exclusivo está integrado ao consentimento e ao lifecycle; callbacks sintéticos, registro do helper real e Electron offline passaram. A imagem é descartada localmente; T029 não foi iniciada. Faltam ensaios de teclas físicas e perspectiva de participante para o aceite, além de confirmar a janela de teclado em apps com múltiplas janelas. [Evidências e retomada](evidence/tasks/T028.md).
 
 **2026-12-09 · T033 concluída.** Soaks mock e Apple local preservados; recuperação de rede limitada por gesto manual na mesma sessão verificada em testes sintéticos offline. A falha/recuperação de rede real não foi ensaiada. [Evidências e limites](evidence/tasks/T033.md).
 

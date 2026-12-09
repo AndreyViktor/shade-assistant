@@ -18,23 +18,35 @@ function setup() {
 }
 
 describe('global shortcuts', () => {
-  it('registers, dispatches and releases every action', () => {
+  it('registers, dispatches and releases every action', async () => {
     const { callbacks, shortcuts, dispatch } = setup();
-    expect(shortcuts.apply(DEFAULT_SHORTCUTS)).toBe(true);
+    expect(await shortcuts.apply(DEFAULT_SHORTCUTS)).toBe(true);
     callbacks.get(DEFAULT_SHORTCUTS.help)?.();
     expect(dispatch).toHaveBeenCalledWith('help');
-    shortcuts.clear();
+    await shortcuts.clear();
     expect(callbacks.size).toBe(0);
   });
 
-  it('keeps existing actions on startup if the new capture key is unavailable', () => {
+  it('ignores stale callbacks after release and re-registration', async () => {
+    const { callbacks, shortcuts, dispatch } = setup();
+    await shortcuts.apply(DEFAULT_SHORTCUTS);
+    const old = callbacks.get(DEFAULT_SHORTCUTS.capture);
+    await shortcuts.clear();
+    await shortcuts.apply(DEFAULT_SHORTCUTS);
+    old?.();
+    expect(dispatch).not.toHaveBeenCalled();
+    callbacks.get(DEFAULT_SHORTCUTS.capture)?.();
+    expect(dispatch).toHaveBeenCalledOnce();
+  });
+
+  it('keeps existing actions on startup if the new capture key is unavailable', async () => {
     const { shortcuts, register, callbacks } = setup();
     register.mockImplementation((key, callback) => {
       if (key === DEFAULT_SHORTCUTS.capture || callbacks.has(key)) return false;
       callbacks.set(key, callback);
       return true;
     });
-    expect(shortcuts.apply(DEFAULT_SHORTCUTS, true)).toBe(false);
+    expect(await shortcuts.apply(DEFAULT_SHORTCUTS, true)).toBe(false);
     expect(Object.keys(shortcuts.snapshot())).toEqual([
       'window',
       'pause',
@@ -43,22 +55,27 @@ describe('global shortcuts', () => {
     ]);
   });
 
-  it('rejects duplicate and text-compatible shortcuts without changing active ones', () => {
+  it('rejects duplicate and text-compatible shortcuts without changing active ones', async () => {
     const { shortcuts } = setup();
-    shortcuts.apply(DEFAULT_SHORTCUTS);
+    await shortcuts.apply(DEFAULT_SHORTCUTS);
     expect(
-      shortcuts.apply({ ...DEFAULT_SHORTCUTS, help: DEFAULT_SHORTCUTS.stop }),
+      await shortcuts.apply({
+        ...DEFAULT_SHORTCUTS,
+        help: DEFAULT_SHORTCUTS.stop,
+      }),
     ).toBe(false);
-    expect(shortcuts.apply({ ...DEFAULT_SHORTCUTS, help: 'A' })).toBe(false);
+    expect(await shortcuts.apply({ ...DEFAULT_SHORTCUTS, help: 'A' })).toBe(
+      false,
+    );
     expect(shortcuts.snapshot()).toEqual(DEFAULT_SHORTCUTS);
   });
 
-  it('restores the previous configuration when the OS refuses a new registration', () => {
+  it('restores the previous configuration when the OS refuses a new registration', async () => {
     const { shortcuts, register } = setup();
-    shortcuts.apply(DEFAULT_SHORTCUTS);
+    await shortcuts.apply(DEFAULT_SHORTCUTS);
     register.mockReturnValueOnce(false);
     expect(
-      shortcuts.apply({
+      await shortcuts.apply({
         ...DEFAULT_SHORTCUTS,
         help: 'CommandOrControl+Alt+Shift+F7',
       }),

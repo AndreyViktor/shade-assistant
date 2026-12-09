@@ -17,3 +17,9 @@ Pausar, retomar e parar reutilizam a lógica da sessão no main. Ajuda manual al
 ## Alternativas e consequências
 
 Capturar uma combinação digitada ou observar edição em outros aplicativos ampliaria o acesso a entrada e poderia exigir permissões adicionais; não é necessário para as opções restritas desta entrega. A seleção é menos livre, e um atalho de outro aplicativo não registrado globalmente ainda pode disputar a mesma combinação. Nenhuma permissão de Acessibilidade é solicitada. Ao fechar a janela os atalhos deixam de funcionar até ela ser recriada; falhas no registro são explícitas e não alteram autorizações da sessão.
+
+## Adendo T028 — atalho visual no macOS
+
+A captura usa um registro Carbon exclusivo no helper nativo assinado, separado dos quatro registros Electron. O processo principal aguarda confirmação limitada por prazo, trata recusa como conflito e preserva a tentativa de restauração da configuração anterior. A edição e o fechamento liberam os registros; a saída do processo pai encerra o helper. Uma liberação Carbon e a consulta de que a tecla de função está fisicamente solta são necessárias para rearmar o gesto. Não se monitoram caracteres ou teclas arbitrárias, nem se solicita permissão de monitoramento de entrada. A consulta por amostragem pode deixar de reconhecer um novo gesto muito rápido; falha fechada é preferível a duplicar uma captura.
+
+O gesto só inicia captura local durante sessão Apple ativa com autorização visual específica; pausa, parada e revogação invalidam o trabalho, e a revisão aberta impede captura concorrente. Nesta etapa a imagem é descartada, sem transmissão ou mudança de foco/visibilidade. A evidência sintética e os limites dos ensaios físicos estão em [T028](../evidence/tasks/T028.md); análise e envio pertencem à T029.

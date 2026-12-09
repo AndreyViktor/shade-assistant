@@ -8,8 +8,12 @@ import type {
 } from '../../contracts/shortcuts/configuration';
 
 export interface ShortcutRegistry {
-  register(accelerator: string, callback: () => void): boolean;
-  unregister(accelerator: string): void;
+  register(
+    accelerator: string,
+    callback: () => void,
+    action: ShortcutAction,
+  ): boolean | Promise<boolean>;
+  unregister(accelerator: string, action: ShortcutAction): void | Promise<void>;
 }
 
 export function createGlobalShortcuts(
@@ -18,55 +22,74 @@ export function createGlobalShortcuts(
   actions: readonly ShortcutAction[] = SHORTCUT_ACTIONS,
 ) {
   let active: Partial<ShortcutConfiguration> = {};
-  function clear() {
-    for (const value of Object.values(active)) registry.unregister(value);
+  let generation = 0;
+  async function clear() {
+    generation += 1;
+    const old = active;
     active = {};
+    for (const action of actions) {
+      const value = old[action];
+      if (value) await registry.unregister(value, action);
+    }
   }
-  function apply(
+  async function apply(
     configuration: ShortcutConfiguration,
     allowPartial = false,
-  ): boolean {
+  ): Promise<boolean> {
     if (!parseShortcuts(configuration)) return false;
     const previous = { ...active };
     let failedAction: ShortcutAction | undefined;
-    clear();
+    await clear();
+    const token = generation;
+    const callback = (action: ShortcutAction, accelerator: string) => () => {
+      if (token === generation && active[action] === accelerator)
+        dispatch(action);
+    };
     try {
       for (const action of actions) {
         const accelerator = configuration[action];
         failedAction = action;
-        if (!registry.register(accelerator, () => dispatch(action)))
+        if (
+          !(await registry.register(
+            accelerator,
+            callback(action, accelerator),
+            action,
+          ))
+        )
           throw new Error('SHORTCUT_UNAVAILABLE');
         active[action] = accelerator;
       }
       return true;
     } catch {
-      clear();
-      // A new capture conflict must not disable the four existing shortcuts on startup.
-      if (
+      await clear();
+      const restoreToken = generation;
+      const restore =
         allowPartial &&
         failedAction === 'capture' &&
         Object.keys(previous).length === 0
-      ) {
-        for (const action of actions) {
-          if (action === 'capture') continue;
-          const accelerator = configuration[action];
-          try {
-            if (registry.register(accelerator, () => dispatch(action)))
-              active[action] = accelerator;
-          } catch {
-            // Report partial registration to the settings panel.
-          }
-        }
-        return false;
-      }
+          ? configuration
+          : previous;
       for (const action of actions) {
-        const accelerator = previous[action];
+        if (restore === configuration && action === 'capture') continue;
+        const accelerator = restore[action];
         if (!accelerator) continue;
         try {
-          if (registry.register(accelerator, () => dispatch(action)))
+          if (
+            await registry.register(
+              accelerator,
+              () => {
+                if (
+                  restoreToken === generation &&
+                  active[action] === accelerator
+                )
+                  dispatch(action);
+              },
+              action,
+            )
+          )
             active[action] = accelerator;
         } catch {
-          // A competing application can claim an accelerator during rollback.
+          /* A competing application can claim a key during rollback. */
         }
       }
       return false;
