@@ -104,6 +104,21 @@ describe.skipIf(!executable)('real Swift helper process (no capture)', () => {
   });
 
   it.each([
+    ['--capture-active-window'],
+    ['--capture-active-window', '0'],
+    ['--capture-active-window', 'not-a-pid'],
+    ['--capture-active-window', '2147483647'],
+    ['--capture-active-window', String(process.pid), 'extra'],
+  ])(
+    'rejects malformed window capture arguments without capturing',
+    (...args) => {
+      const result = run('', args);
+      expect(result.status).toBe(64);
+      expect(result.stdout.length).toBe(0);
+    },
+  );
+
+  it.each([
     '{}\n',
     '\n',
     '{"version":99,"type":"stop","sessionId":"private-input"}\n',

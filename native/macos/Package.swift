@@ -27,7 +27,9 @@ let package = Package(
     .executableTarget(name: "MeetingCopilotSTTEvaluator", dependencies: ["MeetingCopilotAudio"]),
     .executableTarget(
       name: "MeetingCopilotTranscriber",
-      dependencies: ["MeetingCopilotAudio", "MeetingCopilotProtocol"]),
+      dependencies: [
+        "MeetingCopilotAudio", "MeetingCopilotProtocol", "MeetingCopilotWindowCapture",
+      ]),
     .testTarget(
       name: "MeetingCopilotTranscriberTests", dependencies: ["MeetingCopilotTranscriber"]),
     .testTarget(

@@ -23,7 +23,7 @@
   <key>NSAudioCaptureUsageDescription</key>
   <string>Transcrever localmente o áudio do sistema durante uma sessão autorizada do Meeting Copilot, sem capturar imagens.</string>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>Acessar o áudio do sistema selecionado para transcrição local, sem capturar imagens da tela.</string>
+  <string>Acessar o áudio do sistema selecionado e, somente por ação autorizada, capturar uma janela para revisão ou análise.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
   <string>Transcrever áudio localmente usando o reconhecimento de fala da Apple durante uma sessão autorizada.</string>
 </dict>

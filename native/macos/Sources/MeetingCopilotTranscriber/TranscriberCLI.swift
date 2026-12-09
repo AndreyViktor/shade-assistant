@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import MeetingCopilotProtocol
+import MeetingCopilotWindowCapture
 
 @main
 struct TranscriberCLI {
@@ -9,7 +10,13 @@ struct TranscriberCLI {
     if CommandLine.arguments == [CommandLine.arguments[0], "--readiness"] {
       writeReadinessAndExit()
     }
-    // No developer/test switches and no automatic capture from other arguments.
+    if CommandLine.arguments.count == 3 && CommandLine.arguments[1] == "--capture-active-window" {
+      guard let parent = Int32(CommandLine.arguments[2]), parent > 0, parent == getppid() else {
+        exit(64)
+      }
+      await captureActiveWindow(excluding: parent)
+    }
+    // Unknown arguments never start a transcription session.
     guard CommandLine.arguments.count == 1 else { exit(64) }
     signal(SIGPIPE, SIG_IGN)
     let output: ProcessOutput
@@ -69,6 +76,26 @@ struct TranscriberCLI {
     await session.finish(reason: .cancelled)
     for source in signals { source.cancel() }
     exit(failed || session.failed || input.overflowed ? 2 : 0)
+  }
+
+  @MainActor
+  private static func captureActiveWindow(excluding parent: pid_t) async -> Never {
+    signal(SIGPIPE, SIG_IGN)
+    do {
+      let data = try await WindowCapture.capture(excludingProcessIDs: [parent])
+      guard data.count <= 64_000_000 else { exit(75) }
+      try FileHandle.standardOutput.write(contentsOf: data)
+      exit(0)
+    } catch let error as WindowCaptureError {
+      switch error {
+      case .permissionRequired: exit(77)
+      case .windowUnavailable, .windowChanged: exit(69)
+      case .imageTooLarge: exit(75)
+      case .captureFailed: exit(70)
+      }
+    } catch {
+      exit(70)
+    }
   }
 
   private static func writeReadinessAndExit() -> Never {
