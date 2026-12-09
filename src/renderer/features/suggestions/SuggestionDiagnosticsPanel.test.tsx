@@ -83,3 +83,22 @@ it('describes the shared automatic debounce duration', () => {
     'fala estabilizar por 2 segundos',
   );
 });
+
+it('guides manual recovery only with remaining budget after a network failure', () => {
+  const failed = snapshot('network', null);
+  failed.status = 'unavailable';
+  failed.remainingRequests = 1;
+  const view = render(<SuggestionDiagnosticsPanel snapshot={failed} />);
+  expect(screen.getByRole('status')).toHaveTextContent('atalho Pedir ajuda');
+  expect(screen.getByRole('status')).toHaveTextContent('consome uma tentativa');
+  failed.remainingRequests = 0;
+  view.rerender(<SuggestionDiagnosticsPanel snapshot={failed} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Limite atingido');
+  failed.remainingRequests = 1;
+  if (!failed.diagnostics?.lastAttempt) throw new Error('missing attempt');
+  failed.diagnostics.lastAttempt.result = 'authentication';
+  view.rerender(<SuggestionDiagnosticsPanel snapshot={failed} />);
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'inicie uma nova sessão',
+  );
+});

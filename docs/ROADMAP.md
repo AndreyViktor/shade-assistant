@@ -84,7 +84,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Entrevista de TI simulada | T089, T090 | DONE | 100% | Replay de referência e Apple STT, com avaliação cega de utilidade e abstenção. [Resultados da T090](evidence/tasks/T090.md). |
 | Feedback local dos cartões | T064 | DONE | 100% | Classificações e métricas locais sem persistir conteúdo sensível. |
 | Verificação factual de vídeos | T078 | DONE | 100% | Correção verificada na fonte do cartão e abstenção nas frases verdadeira e ambígua do ensaio sintético. [Evidências da T078](evidence/tasks/T078.md). |
-| Falhas nas sugestões | T079 | DONE | 100% | O painel exibe o motivo da falha e suspende novas tentativas. [Evidências da T079](evidence/tasks/T079.md). |
+| Falhas nas sugestões | T079 | DONE | 100% | O painel exibe o motivo da falha; T033 acrescentou recuperação manual limitada de erro de rede. [Evidências da T079](evidence/tasks/T079.md). |
 | Verificação conservadora e feedback textual | T092 | DONE | 100% | Exige contexto factual suficiente e aceita comentários locais. Inclui salvamento local da conversa e dos cartões. [Evidências da T092](evidence/tasks/T092.md). |
 | POC textual com Opik local | T094 | DONE | 100% | Gravação local, feedback sintético e comparação com o otimizador verificados. [Resultados e limites](evidence/tasks/T094.md). |
 | Dados para replay por tentativa | T095 | DONE | 100% | Cópia opcional em JSON privado com fala, pedidos, resultados, cartões e feedback. [Evidências](evidence/tasks/T095.md). |
@@ -122,7 +122,7 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 | Consentimento reversível por sessão | T008 | DONE | 100% | Preservar captura/envio separados e cleanup no stop/revogação. |
 | Baseline Electron + helper | T032 | DONE | 100% | Auditoria e evidências do baseline registradas; distribuição endurecida segue T072. |
 | Prontidão e permissões | T065 | DONE | 100% | Aceita para uso local; ensaios em Mac limpo e após mudança de assinatura permanecem em T034. |
-| Regressão prolongada | T033 | TODO | 0% | Sessão mock de 30 min e sessão Mac real autorizada, com métricas e sem helper/buffer residual. |
+| Regressão prolongada | T033 | DONE | 100% | Soaks mock e Apple local aprovados; recuperação manual de rede comprovada sinteticamente, sem ensaio de rede real. [Evidências](evidence/tasks/T033.md). |
 | Pacote macOS | T034 | TODO | 0% | Incluir e assinar helper próprio; validar Mac limpo e mudança de identidade/TCC antes de entregar o pacote. |
 | Diagnóstico privado | T070 | DONE | 100% | Prévia e exportação local sanitizadas, com validação no processo principal. [Evidências e limites](evidence/tasks/T070.md). |
 | Hardening do artefato | T072 | TODO | 0% | Fuses restritos, ASAR íntegro/exclusivo, DevTools/protocolo limitados, nested code assinado e notarização verificada. |

@@ -28,6 +28,8 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 
 - **D024 (2026-12-08).** Na primeira versão da assistência visual, o atalho captura a janela ativa. Todos os perfis analisam a imagem de acordo com seu objetivo. Um exercício sem indicação de linguagem no enunciado, editor ou conversa recebe solução em TypeScript. [Jornada e exemplos de aceite](PRD.md#45-assistência-a-partir-de-uma-captura).
 
+- **D025 (2026-12-09):** RF13 permite recuperação limitada na mesma sessão por gesto manual após falha de transporte, sujeita a consentimento e orçamento, sem retry automático; demais falhas permanecem suspensas. [ADR 0038](adr/0038-manual-network-recovery.md).
+
 ## Propostas técnicas reversíveis
 
 Defaults sujeitos a validação de implementação; detalhes do fluxo e fronteiras estão em [ARCHITECTURE.md](ARCHITECTURE.md).

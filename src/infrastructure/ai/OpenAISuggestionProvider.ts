@@ -258,19 +258,24 @@ export class OpenAISuggestionProvider implements SuggestionProvider {
           : {}),
       });
       request.onDispatch?.(body);
-      const response = await (this.options.fetch ?? globalThis.fetch)(
-        'https://api.openai.com/v1/responses',
-        {
-          method: 'POST',
-          redirect: 'error',
-          signal,
-          headers: {
-            Authorization: `Bearer ${key}`,
-            'Content-Type': 'application/json',
+      let response: Response;
+      try {
+        response = await (this.options.fetch ?? globalThis.fetch)(
+          'https://api.openai.com/v1/responses',
+          {
+            method: 'POST',
+            redirect: 'error',
+            signal,
+            headers: {
+              Authorization: `Bearer ${key}`,
+              'Content-Type': 'application/json',
+            },
+            body,
           },
-          body,
-        },
-      );
+        );
+      } catch {
+        return { ok: false, code: signal.aborted ? 'cancelled' : 'network' };
+      }
       if (!signal.aborted) request.onHttpResponse?.(response.status);
       if (signal.aborted) {
         await response.body?.cancel();
@@ -321,7 +326,7 @@ export class OpenAISuggestionProvider implements SuggestionProvider {
       }
       return result;
     } catch {
-      return { ok: false, code: 'network' };
+      return { ok: false, code: 'unavailable' };
     }
   }
 }

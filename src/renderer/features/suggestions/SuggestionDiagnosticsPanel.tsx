@@ -64,6 +64,10 @@ export function SuggestionDiagnosticsPanel({
   const diagnostic = snapshot.diagnostics;
   const attempt = diagnostic?.lastAttempt;
   const pending = attempt?.result === 'pending';
+  const canRetryNetwork =
+    snapshot.status === 'unavailable' &&
+    snapshot.remainingRequests > 0 &&
+    (attempt?.result === 'network' || attempt?.result === 'cancelled');
   const result = !attempt
     ? snapshot.status === 'unavailable'
       ? suggestionFailureMessages.unavailable
@@ -81,13 +85,15 @@ export function SuggestionDiagnosticsPanel({
       <p role="status">
         {!diagnostic
           ? 'Sugestões desativadas. Inicie uma nova sessão com “Adicionar sugestões de IA” para autorizar o envio.'
-          : snapshot.status === 'unavailable'
-            ? 'Novas sugestões suspensas após falha. Confira o erro e inicie uma nova sessão para tentar novamente.'
-            : pending
-              ? activities[diagnostic.activity]
-              : snapshot.remainingRequests === 0
-                ? 'Limite atingido. Nenhuma nova chamada será feita nesta sessão.'
-                : activities[diagnostic.activity]}
+          : pending
+            ? activities[diagnostic.activity]
+            : snapshot.remainingRequests === 0
+              ? 'Limite atingido. Nenhuma nova chamada será feita nesta sessão.'
+              : canRetryNetwork
+                ? 'Sugestões automáticas suspensas. Após falha de rede, use o atalho Pedir ajuda para tentar novamente; isso consome uma tentativa.'
+                : snapshot.status === 'unavailable'
+                  ? 'Novas sugestões suspensas após falha. Confira o erro e inicie uma nova sessão para tentar novamente.'
+                  : activities[diagnostic.activity]}
       </p>
       {diagnostic && <p>{result}</p>}
       <p>

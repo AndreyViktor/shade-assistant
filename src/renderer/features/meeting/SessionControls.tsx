@@ -79,7 +79,7 @@ export function SessionControls({
   const attempt = suggestions.diagnostics?.lastAttempt;
   const suggestionsFailed =
     suggestions.status !== 'disabled' &&
-    (suggestions.status === 'unavailable' ||
+    ((suggestions.status === 'unavailable' && attempt?.result !== 'pending') ||
       Boolean(
         attempt &&
         !['pending', 'success', 'empty', 'cancelled'].includes(attempt.result),
@@ -294,8 +294,12 @@ export function SessionControls({
                 attempt.result !== 'empty'
                   ? suggestionFailureMessages[attempt.result]
                   : suggestionFailureMessages.unavailable}{' '}
-                Novas tentativas suspensas. Consulte Preferências e inicie uma
-                nova sessão para tentar novamente.
+                {suggestions.remainingRequests === 0
+                  ? 'Limite de tentativas atingido nesta sessão.'
+                  : attempt?.result === 'network' ||
+                      attempt?.result === 'cancelled'
+                    ? 'Sugestões automáticas suspensas. Após falha de rede, use o atalho Pedir ajuda para tentar novamente; isso consome uma tentativa.'
+                    : 'Novas tentativas suspensas. Consulte Preferências e inicie uma nova sessão para tentar novamente.'}
               </p>
             )}
             {assistanceEnabled ? (

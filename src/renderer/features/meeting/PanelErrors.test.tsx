@@ -122,7 +122,7 @@ it.each<SuggestionAttempt['result']>([
         `Falha nas sugestões. ${suggestionFailureMessages[result as keyof typeof suggestionFailureMessages]}`,
       );
       expect(within(assistance).getByRole('alert')).toHaveTextContent(
-        'Novas tentativas suspensas.',
+        'Limite de tentativas atingido nesta sessão.',
       );
       expect(within(assistance).getByText('⚠')).toHaveAttribute(
         'aria-hidden',

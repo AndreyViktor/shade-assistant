@@ -1,6 +1,6 @@
 # Estado atual e handoff
 
-**2026-12-09 · T033 bloqueada.** Sessão Apple real local de 1.812 s passou com microfone e sistema, fala sintética, três pausas e cleanup; mock de 1.820 s e gates também passaram. Falta comprovar a reconexão limitada de RF13: T079 suspende novas tentativas até nova sessão. [Evidências e limites](evidence/tasks/T033.md).
+**2026-12-09 · T033 concluída.** Soaks mock e Apple local preservados; recuperação de rede limitada por gesto manual na mesma sessão verificada em testes sintéticos offline. A falha/recuperação de rede real não foi ensaiada. [Evidências e limites](evidence/tasks/T033.md).
 
 **2026-12-09 · T086 concluída.** A configuração Core ML avaliada não atingiu as metas de DER, trocas e memória; T087 segue adiada e os termos de distribuição dos pesos permanecem por esclarecer. Reprodução, gates e limites do corpus sintético estão nas [evidências](evidence/tasks/T086.md).
 

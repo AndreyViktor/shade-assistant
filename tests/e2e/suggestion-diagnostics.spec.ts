@@ -123,3 +123,75 @@ for (const outcome of ['authentication', 'empty'] as const) {
     }
   });
 }
+
+test('recovers a network failure through manual help in the same synthetic session', async () => {
+  test.skip(process.platform !== 'darwin', 'Apple Local requires macOS');
+  const fixture = await createTestApp({
+    denyNetwork: true,
+    syntheticNative: 'suggestions',
+    syntheticSuggestions: true,
+    syntheticSuggestionOutcome: 'network-once',
+  });
+  const app = await fixture.launch();
+  try {
+    const page = await app.firstWindow();
+    await page
+      .getByRole('button', { name: 'Iniciar transcrição local' })
+      .click();
+    await page
+      .getByRole('checkbox', { name: /Adicionar sugestões de IA/ })
+      .check();
+    await page.getByLabel('Limite de pedidos de sugestão').fill('2');
+    await page
+      .getByRole('button', { name: 'Iniciar com sugestões', exact: true })
+      .click();
+    const assistance = page.getByRole('region', {
+      name: 'Assistência da reunião',
+    });
+    await expect(assistance.getByRole('alert')).toContainText(
+      'atalho Pedir ajuda',
+    );
+    const before = await page.evaluate(() =>
+      window.meetingCopilot.session({ version: 15, action: 'read' }),
+    );
+    expect(before).toMatchObject({
+      suggestions: { status: 'unavailable', remainingRequests: 1 },
+    });
+    await app.evaluate(() => {
+      const callbacks = Reflect.get(globalThis, 'testShortcuts') as Record<
+        string,
+        () => void
+      >;
+      callbacks['CommandOrControl+Alt+Shift+F12']?.();
+    });
+    await expect(
+      page.getByRole('region', { name: 'Sugestões da reunião' }),
+    ).toContainText('Prazo sintético Aurora');
+    const after = await page.evaluate(() =>
+      window.meetingCopilot.session({ version: 15, action: 'read' }),
+    );
+    expect(after).toMatchObject({
+      suggestions: {
+        status: 'exhausted',
+        remainingRequests: 0,
+        diagnostics: { lastAttempt: { number: 2, result: 'success' } },
+      },
+    });
+    expect(
+      await app.evaluate(
+        () =>
+          (Reflect.get(globalThis, 'syntheticSuggestionRequests') as unknown[])
+            .length,
+      ),
+    ).toBe(2);
+    expect(
+      await app.evaluate(
+        () => Reflect.get(globalThis, 'demoNetworkAttempts') as unknown,
+      ),
+    ).toBe(0);
+    await page.getByRole('button', { name: 'Parar' }).click();
+  } finally {
+    await app.close();
+    await fixture.cleanup();
+  }
+});

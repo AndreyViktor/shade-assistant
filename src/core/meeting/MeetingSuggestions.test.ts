@@ -276,27 +276,146 @@ describe('session suggestion integration with synthetic speech', () => {
     expect(pipeline.snapshot().diagnostics?.lastAttempt?.number).toBe(1);
   });
 
-  it('recovers from a synthetic network failure only after a new authorized session', async () => {
-    const { pipeline, session, generate, start } = setup();
+  it('recovers only on manual help after a network failure, preserving cards and the session budget', async () => {
+    const { pipeline, generate, session } = setup(true, 3);
+    generate.mockResolvedValueOnce({ ok: true, suggestions: [card] });
     generate.mockResolvedValueOnce({ ok: false, code: 'network' });
+    generate.mockResolvedValueOnce({
+      ok: true,
+      suggestions: [
+        { ...card, title: 'Recuperado', body: 'Uma orientação distinta.' },
+      ],
+    });
     pipeline.receive(speech());
     await vi.advanceTimersByTimeAsync(2_000);
+    pipeline.requestManual();
+    await vi.advanceTimersByTimeAsync(0);
     expect(pipeline.snapshot()).toMatchObject({
       status: 'unavailable',
       remainingRequests: 1,
+      items: [{ title: card.title }],
     });
-    pipeline.requestManual();
     pipeline.receive(speech(2, 'Qual é o próximo prazo fictício?'));
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(generate).toHaveBeenCalledTimes(2);
+    pipeline.requestManual();
+    pipeline.requestManual();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(generate).toHaveBeenCalledTimes(3);
+    expect(
+      generate.mock.calls[2]?.[0].context.recent.map((part) => part.text),
+    ).toContain('Qual é o próximo prazo fictício?');
+    expect(pipeline.snapshot()).toMatchObject({
+      status: 'exhausted',
+      remainingRequests: 0,
+      diagnostics: { lastAttempt: { number: 3, result: 'success' } },
+    });
+    expect(pipeline.snapshot().items.map((item) => item.title)).toEqual([
+      card.title,
+      'Recuperado',
+    ]);
+    pipeline.requestManual();
     await vi.advanceTimersByTimeAsync(20_000);
-    expect(generate).toHaveBeenCalledOnce();
-
+    expect(generate).toHaveBeenCalledTimes(3);
     session.stop();
     pipeline.stop();
-    start();
-    pipeline.receive(speech(1, 'Qual é o próximo prazo fictício?'));
+    expect(pipeline.snapshot().items).toEqual([]);
+  });
+
+  it('requires a new manual gesture after each repeated network failure', async () => {
+    const { pipeline, generate } = setup(true, 3);
+    generate.mockResolvedValueOnce({ ok: false, code: 'network' });
+    generate.mockResolvedValueOnce({ ok: false, code: 'network' });
+    pipeline.receive(speech());
     await vi.advanceTimersByTimeAsync(2_000);
+    pipeline.requestManual();
+    await vi.advanceTimersByTimeAsync(30_000);
     expect(generate).toHaveBeenCalledTimes(2);
-    expect(pipeline.snapshot().items).toHaveLength(1);
+    expect(pipeline.snapshot().remainingRequests).toBe(1);
+    pipeline.requestManual();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(generate).toHaveBeenCalledTimes(3);
+    expect(pipeline.snapshot().diagnostics?.lastAttempt?.result).toBe(
+      'success',
+    );
+  });
+
+  it('cannot retry a network failure after exhausting the budget', async () => {
+    const { pipeline, generate } = setup(true, 1);
+    generate.mockResolvedValueOnce({ ok: false, code: 'network' });
+    pipeline.receive(speech());
+    await vi.advanceTimersByTimeAsync(2_000);
+    pipeline.requestManual();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(generate).toHaveBeenCalledOnce();
+    expect(pipeline.snapshot().remainingRequests).toBe(0);
+  });
+
+  it.each(['pause', 'revoke', 'stop'] as const)(
+    'cancels recovery on %s and discards its late response',
+    async (action) => {
+      const { pipeline, session, generate, start } = setup(true, 4);
+      generate.mockResolvedValueOnce({ ok: false, code: 'network' });
+      let finish: (result: SuggestionResult) => void = () => {};
+      generate.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+      generate.mockResolvedValueOnce({ ok: true, suggestions: [] });
+      pipeline.receive(speech());
+      await vi.advanceTimersByTimeAsync(2_000);
+      pipeline.requestManual();
+      const recovery = generate.mock.calls[1]?.[0];
+      expect(recovery).toBeDefined();
+      pipeline.requestManual();
+      if (action === 'pause') {
+        session.pause();
+        pipeline.pause();
+      }
+      if (action === 'revoke') {
+        session.revokeContext();
+        pipeline.stop();
+      }
+      if (action === 'stop') {
+        session.stop();
+        pipeline.stop();
+        start();
+      }
+      expect(recovery?.signal.aborted).toBe(true);
+      if (action === 'pause') {
+        session.resume();
+        pipeline.resume();
+      }
+      pipeline.requestManual();
+      expect(generate).toHaveBeenCalledTimes(2);
+      finish({ ok: true, suggestions: [card] });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(pipeline.snapshot().items).toEqual([]);
+      if (action === 'pause') {
+        expect(generate).toHaveBeenCalledTimes(3);
+        expect(pipeline.snapshot().diagnostics?.lastAttempt?.number).toBe(3);
+      } else {
+        expect(generate).toHaveBeenCalledTimes(action === 'stop' ? 3 : 2);
+      }
+    },
+  );
+
+  it.each([
+    'authentication',
+    'rate-limited',
+    'timeout',
+    'unavailable',
+    'invalid-response',
+  ] as const)('does not manually recover a %s failure', async (code) => {
+    const { pipeline, generate } = setup();
+    generate.mockResolvedValueOnce({ ok: false, code });
+    pipeline.receive(speech());
+    await vi.advanceTimersByTimeAsync(2_000);
+    pipeline.requestManual();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(generate).toHaveBeenCalledOnce();
   });
 
   it('classifies the scheduler deadline as a timeout and stops queued work', async () => {
@@ -889,4 +1008,36 @@ it('suspends periodic video checks after an error, even with new system speech',
     remainingRequests: 1,
     diagnostics: { lastAttempt: { result: 'invalid-response' } },
   });
+});
+
+it('retries the same video segments only by manual help after a network failure', async () => {
+  const session = new MeetingSession();
+  const generate = vi
+    .fn<(request: SuggestionRequest) => Promise<SuggestionResult>>()
+    .mockResolvedValueOnce({ ok: false, code: 'network' })
+    .mockResolvedValueOnce({ ok: true, suggestions: [] });
+  const pipeline = new MeetingSuggestions(session, () => ({ generate }));
+  const system = { ...config, sources: ['system'] as ['system'] };
+  session.start({
+    mode: 'apple-local',
+    ...system,
+    consent: { capture: true, context: true, remoteAudio: false },
+  });
+  pipeline.start(system, {
+    ...authorization,
+    meetingProfile: 'video-fact-check',
+    webSearchConsent: true,
+  });
+  pipeline.receive({
+    ...speech(1, 'Uma afirmação fictícia do vídeo.'),
+    source: 'system',
+  });
+  await vi.advanceTimersByTimeAsync(22_000);
+  await vi.advanceTimersByTimeAsync(20_000);
+  expect(generate).toHaveBeenCalledOnce();
+  pipeline.requestManual();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(generate).toHaveBeenCalledTimes(2);
+  expect(generate.mock.calls[1]?.[0].videoNewSegmentIds).toEqual(['s1']);
+  expect(pipeline.snapshot().diagnostics?.lastAttempt?.result).toBe('empty');
 });

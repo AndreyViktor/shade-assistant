@@ -9,6 +9,7 @@ import type { Trigger } from '../suggestions/TriggerEngine';
 import type {
   SuggestionAttempt,
   SuggestionDiagnostics,
+  SuggestionFailure,
 } from '../../contracts/meeting/suggestionDiagnostics';
 import type {
   SuggestionResult,
@@ -56,7 +57,8 @@ export class MeetingSuggestions {
   private remaining = 0;
   private language: 'pt-BR' | 'en-US' = 'pt-BR';
   private enabled = false;
-  private failed = false;
+  private failure: SuggestionFailure | null = null;
+  private recovering = false;
   private revision = 0;
   private generation = 0;
   private signature = '';
@@ -96,7 +98,7 @@ export class MeetingSuggestions {
             !this.authorized() ||
             !provider ||
             this.remaining <= 0 ||
-            this.failed
+            (this.failure !== null && !this.recovering)
           )
             return { ok: false, code: 'not-authorized' };
           const videoSegments =
@@ -111,8 +113,10 @@ export class MeetingSuggestions {
           if (
             this.meetingProfile === 'video-fact-check' &&
             videoSegments.length === 0
-          )
+          ) {
+            this.recovering = false;
             return { ok: true, suggestions: [], resultUpdates: [] };
+          }
           for (const part of videoSegments)
             this.videoSeen.add(JSON.stringify([part.segmentId, part.text]));
           while (this.videoSeen.size > 2000) {
@@ -149,9 +153,16 @@ export class MeetingSuggestions {
             const timedOut = request.signal.reason === SUGGESTION_DEADLINE;
             attempt.result = timedOut ? 'timeout' : 'cancelled';
             if (timedOut) {
-              this.failed = true;
+              this.failure = 'timeout';
               this.scheduler.discardPending();
             }
+            if (this.recovering) {
+              for (const part of videoSegments)
+                this.videoSeen.delete(
+                  JSON.stringify([part.segmentId, part.text]),
+                );
+            }
+            this.recovering = false;
             attempt.durationMs = Math.max(0, Date.now() - attempt.startedAt);
             record();
           };
@@ -187,8 +198,15 @@ export class MeetingSuggestions {
             request.signal.removeEventListener('abort', cancel);
           }
           if (current() && !request.signal.aborted) {
-            this.failed = !result.ok;
-            if (this.failed) this.scheduler.discardPending();
+            this.failure = result.ok ? null : result.code;
+            this.recovering = false;
+            if (this.failure) this.scheduler.discardPending();
+            if (!result.ok && result.code === 'network') {
+              for (const part of videoSegments)
+                this.videoSeen.delete(
+                  JSON.stringify([part.segmentId, part.text]),
+                );
+            }
             attempt.result = result.ok
               ? result.suggestions.length
                 ? 'success'
@@ -262,7 +280,7 @@ export class MeetingSuggestions {
         () => generation === this.generation && this.authorized(),
       );
     } catch {
-      this.failed = true;
+      this.failure = 'unavailable';
       return;
     }
     this.context.start(config);
@@ -286,10 +304,17 @@ export class MeetingSuggestions {
   }
 
   requestManual(): void {
-    if (!this.authorized() || this.remaining <= 0 || this.failed) return;
+    if (
+      !this.authorized() ||
+      this.remaining <= 0 ||
+      this.recovering ||
+      (this.failure !== null && this.failure !== 'network')
+    )
+      return;
     const context = this.context.snapshot();
     if (!context) return;
     this.lastTrigger = 'manual';
+    this.recovering = this.failure === 'network';
     this.scheduler.submit(
       {
         recent: context.recent.filter(
@@ -354,7 +379,7 @@ export class MeetingSuggestions {
     this.scheduler.submit(
       finalContext,
       ++this.revision,
-      this.remaining > 0 && !this.failed ? trigger : 'none',
+      this.remaining > 0 && !this.failure ? trigger : 'none',
     );
   }
 
@@ -362,6 +387,7 @@ export class MeetingSuggestions {
     clearInterval(this.timer);
     this.timer = undefined;
     this.scheduler.stop();
+    this.recovering = false;
     if (this.lastAttempt) this.lastAttempt.requestBody = null;
   }
 
@@ -385,7 +411,7 @@ export class MeetingSuggestions {
       if (
         this.meetingProfile === 'video-fact-check' &&
         this.remaining > 0 &&
-        !this.failed &&
+        !this.failure &&
         now >= this.videoCheckAt &&
         this.signature !== this.videoSignature
       ) {
@@ -421,7 +447,8 @@ export class MeetingSuggestions {
     this.context.clear();
     this.provider = undefined;
     this.remaining = 0;
-    this.failed = false;
+    this.failure = null;
+    this.recovering = false;
     this.revision = 0;
     this.signature = '';
     this.elapsed = 0;
@@ -493,7 +520,7 @@ export class MeetingSuggestions {
       feedback: this.feedback.snapshot(),
       items: this.scheduler.snapshot(),
       remainingRequests: this.remaining,
-      status: this.failed
+      status: this.failure
         ? 'unavailable'
         : this.remaining === 0
           ? 'exhausted'

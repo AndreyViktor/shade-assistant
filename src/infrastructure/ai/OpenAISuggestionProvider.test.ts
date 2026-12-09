@@ -124,6 +124,18 @@ describe('OpenAI suggestion adapter with synthetic HTTP only', () => {
     expect(onDispatch).toHaveBeenCalledOnce();
     expect(onHttpResponse).not.toHaveBeenCalled();
   });
+  it('does not classify a local callback exception as a recoverable network failure', async () => {
+    const { provider, transport } = setup();
+    expect(
+      await provider.generate({
+        ...request(),
+        onDispatch: () => {
+          throw new Error('synthetic local error');
+        },
+      }),
+    ).toEqual({ ok: false, code: 'unavailable' });
+    expect(transport).not.toHaveBeenCalled();
+  });
   it.each([0, 1, 2])('returns %i validated suggestions', async (count) => {
     const suggestions = Array.from({ length: count }, () => card);
     const { provider } = setup(envelope(suggestions));

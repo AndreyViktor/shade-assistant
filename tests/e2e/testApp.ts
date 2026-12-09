@@ -23,7 +23,7 @@ export async function createTestApp(
       | 'silent'
       | 'failure';
     syntheticSuggestions?: boolean;
-    syntheticSuggestionOutcome?: 'empty' | 'authentication';
+    syntheticSuggestionOutcome?: 'empty' | 'authentication' | 'network-once';
   } = {},
 ) {
   const directory = await mkdtemp(join(tmpdir(), 'meeting-copilot-smoke-'));
@@ -133,6 +133,7 @@ app.on('session-created', (session) => {
       if (options.headers.Authorization !== 'Bearer t024-synthetic-not-a-key' || !['gpt-5.4-mini', 'gpt-5.4'].includes(body.model)) throw new Error('Unexpected synthetic configuration');
       globalThis.syntheticSuggestionRequests.push(body);
       const outcome = ${JSON.stringify(options.syntheticSuggestionOutcome ?? 'success')};
+      if (outcome === 'network-once' && globalThis.syntheticSuggestionRequests.length === 1) throw new Error('synthetic network failure');
       if (outcome === 'authentication') return new Response(JSON.stringify({error:'private-error-sentinel'}), {status:401});
       if (outcome === 'empty') return new Response(JSON.stringify({status:'completed', output:[{type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:JSON.stringify({suggestions:[],resultUpdates:[]})}]}]}), {status:200});
       const suggestions = ${JSON.stringify(successCards)};
@@ -145,10 +146,14 @@ app.on('session-created', (session) => {
     };
   `
     : '';
+  const shortcutBootstrap =
+    options.syntheticSuggestionOutcome === 'network-once'
+      ? `const shortcut = require('electron').globalShortcut; const register = shortcut.register.bind(shortcut); globalThis.testShortcuts = {}; shortcut.register = (key, callback) => { globalThis.testShortcuts[key] = callback; return register(key, callback); };`
+      : '';
   // Test-only bootstrap keeps preferences and ciphertext out of the user's profile.
   await writeFile(
     entry,
-    `const { app } = require('electron');\napp.getAppPath = () => ${JSON.stringify(directory)};\n${offlineBootstrap}\n${captureBootstrap}\n${suggestionBootstrap}\n${nativeBootstrap}\napp.setPath('userData', ${JSON.stringify(profile)});\nrequire(${JSON.stringify(resolve('dist/main/index.js'))});\n`,
+    `const { app } = require('electron');\napp.getAppPath = () => ${JSON.stringify(directory)};\n${shortcutBootstrap}\n${offlineBootstrap}\n${captureBootstrap}\n${suggestionBootstrap}\n${nativeBootstrap}\napp.setPath('userData', ${JSON.stringify(profile)});\nrequire(${JSON.stringify(resolve('dist/main/index.js'))});\n`,
   );
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
