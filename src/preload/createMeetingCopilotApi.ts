@@ -39,10 +39,18 @@ import type {
   ReadinessRequest,
   ReadinessResult,
 } from '../contracts/ipc/readiness';
+import {
+  DIAGNOSTICS_CHANNEL,
+  diagnosticFailure,
+  parseDiagnosticRequest,
+  parseDiagnosticResult,
+} from '../contracts/ipc/diagnostics';
+import type { DiagnosticRequest } from '../contracts/ipc/diagnostics';
 
 type Invoke = (
   channel:
     | typeof SHORTCUTS_CHANNEL
+    | typeof DIAGNOSTICS_CHANNEL
     | typeof APP_STATUS_CHANNEL
     | typeof READINESS_CHANNEL
     | typeof SETTINGS_CHANNEL
@@ -52,13 +60,15 @@ type Invoke = (
     | ReadinessRequest
     | SettingsRequest
     | SessionRequest
-    | ShortcutRequest,
+    | ShortcutRequest
+    | DiagnosticRequest,
 ) => Promise<unknown>;
 
 export function createMeetingCopilotApi(invoke: Invoke): MeetingCopilotApi {
   async function call(
     channel:
       | typeof SHORTCUTS_CHANNEL
+      | typeof DIAGNOSTICS_CHANNEL
       | typeof APP_STATUS_CHANNEL
       | typeof READINESS_CHANNEL
       | typeof SETTINGS_CHANNEL
@@ -68,7 +78,8 @@ export function createMeetingCopilotApi(invoke: Invoke): MeetingCopilotApi {
       | ReadinessRequest
       | SettingsRequest
       | SessionRequest
-      | ShortcutRequest,
+      | ShortcutRequest
+      | DiagnosticRequest,
     timeout: number,
   ): Promise<unknown> {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -110,6 +121,20 @@ export function createMeetingCopilotApi(invoke: Invoke): MeetingCopilotApi {
   }
 
   return Object.freeze({
+    async diagnostics(...args: unknown[]) {
+      const request =
+        args.length === 1
+          ? parseDiagnosticRequest({ version: 1, action: args[0] })
+          : null;
+      if (!request) return diagnosticFailure('INVALID_REQUEST');
+      return parseDiagnosticResult(
+        await call(
+          DIAGNOSTICS_CHANNEL,
+          request,
+          request.action === 'export' ? 300000 : 20000,
+        ),
+      );
+    },
     async setShortcutEditing(...args: unknown[]) {
       const request =
         args.length === 1

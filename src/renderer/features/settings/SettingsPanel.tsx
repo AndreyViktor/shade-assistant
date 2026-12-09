@@ -14,6 +14,7 @@ import type {
 } from '../../../contracts/ipc/settings';
 import { ShortcutsPanel } from './ShortcutsPanel';
 import { ReadinessPanel } from './ReadinessPanel';
+import { PrivateDiagnostics } from './PrivateDiagnostics';
 
 type Area = 'audio' | 'suggestions' | 'readiness' | 'diagnostics' | 'shortcuts';
 
@@ -490,6 +491,7 @@ export function SettingsPanel({
         </section>
       </div>
       <section hidden={area !== 'diagnostics'} aria-label="Diagnóstico">
+        <PrivateDiagnostics />
         {connection}
         {diagnostics}
       </section>

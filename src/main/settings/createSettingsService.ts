@@ -12,6 +12,7 @@ import { readDevelopmentApiKey } from './readDevelopmentApiKey';
 
 export interface SettingsService {
   getApiKey(): Promise<string | null>;
+  getDiagnosticPreferences(): ReturnType<PreferencesStore['read']>;
   execute(request: SettingsRequest): Promise<SettingsSnapshot>;
 }
 
@@ -46,6 +47,7 @@ export function createSettingsService(window: BrowserWindow): SettingsService {
   }
 
   return {
+    getDiagnosticPreferences: () => preferences.read(),
     async getApiKey() {
       return (await developmentSecret) ?? secrets.get();
     },

@@ -30,6 +30,7 @@ test('opens the real Electron build with an isolated offline renderer', async ()
       process: false,
       bridge: false,
       methods: [
+        'diagnostics',
         'setShortcutEditing',
         'shortcuts',
         'session',

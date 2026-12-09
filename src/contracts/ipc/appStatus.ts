@@ -5,6 +5,7 @@ import { hasExactKeys } from '../validation';
 import type { Preferences } from '../settings/preferences';
 import type { SettingsResult } from './settings';
 import type { PermissionSettingsTarget, ReadinessResult } from './readiness';
+import type { DiagnosticRequest, DiagnosticResult } from './diagnostics';
 
 export const IPC_VERSION = 1;
 export const APP_STATUS_CHANNEL = 'meeting-copilot:app-status';
@@ -17,7 +18,7 @@ export const APP_STATUS = {
   dataSent: 'none',
 } as const;
 
-const ERROR_CODES = [
+export const ERROR_CODES = [
   'INVALID_REQUEST',
   'UNSUPPORTED_VERSION',
   'FORBIDDEN',
@@ -39,6 +40,9 @@ export type AppStatusResult =
   | { version: typeof IPC_VERSION; ok: false; code: IpcErrorCode };
 
 export interface MeetingCopilotApi {
+  readonly diagnostics: (
+    action: DiagnosticRequest['action'],
+  ) => Promise<DiagnosticResult>;
   readonly shortcuts: (
     action: 'read' | 'restore' | ShortcutConfiguration,
   ) => Promise<ShortcutResult>;

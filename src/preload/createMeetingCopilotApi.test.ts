@@ -7,8 +7,37 @@ import {
 } from '../contracts/ipc/appStatus';
 import { createMeetingCopilotApi } from './createMeetingCopilotApi';
 import { emptySuggestionFeedback } from '../contracts/meeting/suggestionFeedback';
+import { DIAGNOSTICS_CHANNEL } from '../contracts/ipc/diagnostics';
 
 afterEach(() => vi.useRealTimers());
+
+it('restricts diagnostics actions and redacts invalid responses and transport errors', async () => {
+  const invoke = vi
+    .fn()
+    .mockResolvedValueOnce({
+      version: 1,
+      ok: true,
+      action: 'export',
+      saved: true,
+      secret: 'private',
+    })
+    .mockRejectedValueOnce(new Error('private'));
+  const api = createMeetingCopilotApi(invoke);
+  expect(await Reflect.apply(api.diagnostics, api, ['other'])).toMatchObject({
+    code: 'INVALID_REQUEST',
+  });
+  expect(invoke).not.toHaveBeenCalled();
+  expect(await api.diagnostics('export')).toMatchObject({
+    code: 'INVALID_RESPONSE',
+  });
+  expect(invoke).toHaveBeenCalledWith(DIAGNOSTICS_CHANNEL, {
+    version: 1,
+    action: 'export',
+  });
+  expect(await api.diagnostics('preview')).toMatchObject({
+    code: 'UNAVAILABLE',
+  });
+});
 
 describe('limited preload API', () => {
   const success = { version: 1, ok: true, status: APP_STATUS };
@@ -17,6 +46,7 @@ describe('limited preload API', () => {
     const invoke = vi.fn().mockResolvedValue(success);
     const api = createMeetingCopilotApi(invoke);
     expect(Object.keys(api)).toEqual([
+      'diagnostics',
       'setShortcutEditing',
       'shortcuts',
       'session',

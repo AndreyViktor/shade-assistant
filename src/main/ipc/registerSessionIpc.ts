@@ -52,7 +52,14 @@ export function registerSessionIpc(
   window: BrowserWindow,
   rendererUrl: string,
   dependencies: SessionIpcDependencies,
-): { shortcut: (action: 'pause' | 'stop' | 'help') => Promise<void> } {
+): {
+  shortcut: (action: 'pause' | 'stop' | 'help') => Promise<void>;
+  diagnosticLifecycle: () => {
+    phase: ReturnType<MeetingSession['snapshot']>['phase'];
+    mode: ReturnType<MeetingSession['snapshot']>['mode'];
+    lastError: IpcErrorCode | null;
+  };
+} {
   const session = new MeetingSession();
   const copy = new SessionCopy();
   const suggestions = new MeetingSuggestions(
@@ -79,6 +86,7 @@ export function registerSessionIpc(
   let shortcutBusy = false;
   let transitionBusy = false;
   let savingCopy = false;
+  let lastError: IpcErrorCode | null = null;
 
   const success = (): SessionResult => {
     const currentCopy = copy.snapshot();
@@ -93,11 +101,10 @@ export function registerSessionIpc(
       ...(currentCopy && !stopping && { copy: currentCopy }),
     };
   };
-  const failure = (code: IpcErrorCode): SessionResult => ({
-    version: SESSION_IPC_VERSION,
-    ok: false,
-    code,
-  });
+  const failure = (code: IpcErrorCode): SessionResult => {
+    lastError = code;
+    return { version: SESSION_IPC_VERSION, ok: false, code };
+  };
 
   async function stopProvider(): Promise<void> {
     const active = provider;
@@ -520,6 +527,10 @@ export function registerSessionIpc(
     ipcMain.removeHandler(SESSION_CHANNEL);
   });
   return {
+    diagnosticLifecycle() {
+      const { phase, mode } = session.snapshot();
+      return { phase, mode, lastError };
+    },
     async shortcut(action) {
       if (closing || (initializing && action !== 'stop')) return;
       if (action === 'help') {

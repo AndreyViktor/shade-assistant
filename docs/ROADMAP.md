@@ -25,9 +25,9 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
-| Segurança, privacidade e distribuição | **33%** | 4 | 8 | 1 |
+| Segurança, privacidade e distribuição | **42%** | 5 | 7 | 1 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **84%** | **72** | **14** | **13** |
+| **Total ativo** | **85%** | **73** | **13** | **13** |
 
 ## Fase atual e sequência protegida
 
@@ -115,7 +115,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 
 A T092 grava transcrição final e cartões localmente ao parar uma sessão Apple Local com a cópia habilitada. A opção vem marcada e pode ser desativada por sessão. A avaliação tem finalidade e autorização próprias.
 
-## 7. Segurança, privacidade e distribuição — 33%
+## 7. Segurança, privacidade e distribuição — 42%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -124,7 +124,7 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 | Prontidão e permissões | T065 | DONE | 100% | Aceita para uso local; ensaios em Mac limpo e após mudança de assinatura permanecem em T034. |
 | Regressão prolongada | T033 | TODO | 0% | Sessão mock de 30 min e sessão Mac real autorizada, com métricas e sem helper/buffer residual. |
 | Pacote macOS | T034 | TODO | 0% | Incluir e assinar helper próprio; validar Mac limpo e mudança de identidade/TCC antes de entregar o pacote. |
-| Diagnóstico privado | T070 | TODO | 0% | Relatório local sanitizado e pré-visualizado, sem fala, áudio, contexto ou chave. |
+| Diagnóstico privado | T070 | DONE | 100% | Prévia e exportação local sanitizadas, com validação no processo principal. [Evidências e limites](evidence/tasks/T070.md). |
 | Hardening do artefato | T072 | TODO | 0% | Fuses restritos, ASAR íntegro/exclusivo, DevTools/protocolo limitados, nested code assinado e notarização verificada. |
 | Revisão de distribuição | T035 | TODO | 0% | Aceite macOS baseado no pacote endurecido, com evidências da assistência visual registradas em T028 e T029. |
 | Atualizações seguras | T071 | TODO | 0% | Atualização assinada, adiável e compatível com reunião/TCC; hospedagem é decisão separada. |

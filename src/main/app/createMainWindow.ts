@@ -21,6 +21,9 @@ import { exportSuggestionFeedback } from './exportSuggestionFeedback';
 import { createReadinessService } from '../readiness/createReadinessService';
 import { registerReadinessIpc } from '../ipc/registerReadinessIpc';
 import { resolveNativeTranscriberExecutable } from '../../infrastructure/transcription/apple/resolveNativeTranscriberExecutable';
+import { release } from 'node:os';
+import { createDiagnosticReport } from '../diagnostics/createDiagnosticReport';
+import { registerDiagnosticsIpc } from '../ipc/registerDiagnosticsIpc';
 
 export async function createMainWindow(): Promise<BrowserWindow> {
   const developmentUrl = getDevelopmentUrl(
@@ -103,19 +106,28 @@ export async function createMainWindow(): Promise<BrowserWindow> {
   );
   const rendererUrl = developmentUrl ?? pathToFileURL(rendererFile).href;
   registerAppIpc(window, rendererUrl);
-  registerReadinessIpc(
-    window,
-    rendererUrl,
-    createReadinessService({
+  const readiness = createReadinessService({
+    platform: process.platform,
+    resolveExecutable: () =>
+      resolveNativeTranscriberExecutable({
+        platform: process.platform,
+        isPackaged: app.isPackaged,
+        appPath: app.getAppPath(),
+        resourcesPath: process.resourcesPath,
+      }),
+    openExternal: (url) => shell.openExternal(url),
+  });
+  registerReadinessIpc(window, rendererUrl, readiness);
+  registerDiagnosticsIpc(window, rendererUrl, () =>
+    createDiagnosticReport({
+      appVersion: app.getVersion(),
+      electronVersion: process.versions.electron,
+      osVersion: release(),
+      executable: process.execPath,
       platform: process.platform,
-      resolveExecutable: () =>
-        resolveNativeTranscriberExecutable({
-          platform: process.platform,
-          isPackaged: app.isPackaged,
-          appPath: app.getAppPath(),
-          resourcesPath: process.resourcesPath,
-        }),
-      openExternal: (url) => shell.openExternal(url),
+      readiness,
+      settings,
+      lifecycle: sessionControls.diagnosticLifecycle(),
     }),
   );
 
