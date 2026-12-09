@@ -1,6 +1,6 @@
 # Estado atual e handoff
 
-**2026-12-09 · T084 bloqueada após ensaios locais.** Simulação e captura sintética agregada de mic e sistema executadas; faltam fones conectados, fonte física independente de fala local e condições para avaliar segundo app na comparação controlada. Sem recomendação por rota. [Medições e próxima etapa](evidence/tasks/T084.md).
+**2026-12-09 · T084 bloqueada.** Instrumentação experimental de captura simultânea, alinhamento e score por fonte preparada e testada offline; faltam calibração, métricas de reconciliação e ensaios físicos controlados com fones, fonte sintética independente e segundo app. Sem recomendação por rota. [Medições e próxima etapa](evidence/tasks/T084.md).
 
 **2026-12-09 · T028 adiada pelo usuário.** A implementação e os testes offline estão preservados; a imagem é descartada localmente e T029 não foi iniciada. Faltam ensaios de teclas físicas e perspectiva de participante, além de confirmar a janela de teclado em apps com múltiplas janelas. Retomar o aceite em sessão dedicada; T084 e T034 podem seguir em sessões separadas. [Evidências e retomada](evidence/tasks/T028.md).
 
