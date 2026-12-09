@@ -4,8 +4,11 @@ coverage/
 test-results/
 playwright-report/
 .azul-engai/
+.github/modernize/.runtime/
 native/macos/.build/
 native/macos/.swiftpm/
+scripts/t086/.build/
+scripts/t086/.swiftpm/
 .vscode/
 # Documentos de planejamento originais: preservar sua formatação histórica.
 AGENTS.md

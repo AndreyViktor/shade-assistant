@@ -1,0 +1,149 @@
+{
+  "durationMs": 31296,
+  "turns": [
+    {
+      "speaker": "caio",
+      "startMs": 250,
+      "endMs": 1073,
+      "origin": "a01"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 1323,
+      "endMs": 2132,
+      "origin": "a01"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 2382,
+      "endMs": 3895,
+      "origin": "a06"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 3395,
+      "endMs": 5166,
+      "origin": "a03"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 5416,
+      "endMs": 6239,
+      "origin": "a01"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 6489,
+      "endMs": 7298,
+      "origin": "a01"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 7548,
+      "endMs": 9061,
+      "origin": "a06"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 8561,
+      "endMs": 10332,
+      "origin": "a03"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 10582,
+      "endMs": 11405,
+      "origin": "a01"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 11655,
+      "endMs": 12464,
+      "origin": "a01"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 12714,
+      "endMs": 14227,
+      "origin": "a06"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 13727,
+      "endMs": 15498,
+      "origin": "a03"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 15748,
+      "endMs": 16571,
+      "origin": "a01"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 16821,
+      "endMs": 17630,
+      "origin": "a01"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 17880,
+      "endMs": 19393,
+      "origin": "a06"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 18893,
+      "endMs": 20664,
+      "origin": "a03"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 20914,
+      "endMs": 21737,
+      "origin": "a01"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 21987,
+      "endMs": 22796,
+      "origin": "a01"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 23046,
+      "endMs": 24559,
+      "origin": "a06"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 24059,
+      "endMs": 25830,
+      "origin": "a03"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 26080,
+      "endMs": 26903,
+      "origin": "a01"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 27153,
+      "endMs": 27962,
+      "origin": "a01"
+    },
+    {
+      "speaker": "caio",
+      "startMs": 28212,
+      "endMs": 29725,
+      "origin": "a06"
+    },
+    {
+      "speaker": "bia",
+      "startMs": 29225,
+      "endMs": 30996,
+      "origin": "a03"
+    }
+  ]
+}

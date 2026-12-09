@@ -19,6 +19,7 @@ export default tseslint.config(
       'test-results/**',
       'playwright-report/**',
       '.azul-engai/**',
+      '.github/modernize/.runtime/**',
     ],
   },
   js.configs.recommended,

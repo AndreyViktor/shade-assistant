@@ -19,4 +19,6 @@ playwright-report/
 .azul-engai/
 native/macos/.build/
 native/macos/.swiftpm/
+scripts/t086/.build/
+scripts/t086/.swiftpm/
 /conversas/

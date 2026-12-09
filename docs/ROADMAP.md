@@ -1,6 +1,6 @@
 # Roadmap por áreas — Meeting Copilot
 
-**Atualizado:** 2026-12-08. **Fonte de verdade:** [TASKS.md](TASKS.md).
+**Atualizado:** 2026-12-09. **Fonte de verdade:** [TASKS.md](TASKS.md).
 
 O produto evolui de uma base local e segura para transcrição confiável, assistência avaliada, resultados estruturados, fluxos de reunião reutilizáveis e distribuição macOS endurecida. Marcos e percentuais representam escopo verificável, não estimativas de data.
 
@@ -21,13 +21,13 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
 | Ferramentas e documentação | **100%** | 10 | 0 | 0 |
-| Transcrição e áudio | **75%** | 12 | 4 | 3 |
+| Transcrição e áudio | **81%** | 13 | 3 | 3 |
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **42%** | 5 | 7 | 1 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **85%** | **73** | **13** | **13** |
+| **Total ativo** | **86%** | **74** | **12** | **13** |
 
 ## Fase atual e sequência protegida
 
@@ -57,7 +57,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Higiene documental | T098 | DONE | 100% | Fontes alinhadas, detalhes operacionais consolidados e evidências históricas preservadas. |
 | Especificação da assistência visual | T099 | DONE | 100% | Jornada de captura e critérios para explicação e código em [Assistência a partir de uma captura](PRD.md#45-assistência-a-partir-de-uma-captura). |
 
-## 3. Transcrição e áudio — 75%
+## 3. Transcrição e áudio — 81%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -68,8 +68,8 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Corpus multivoz e medição do STT | T082 | DONE | 100% | 12 casos sintéticos. Duas execuções produziram as mesmas contagens por fonte e condição. [Evidências](evidence/tasks/T082.md). |
 | Comparação com Perssua e ajuste do STT | T083, T091 | TODO/DONE | 50% | Filtro para silêncio digital validado na T091; falta comparar os mesmos trechos com Perssua na T083. |
 | Eco com alto-falantes | T084, T085 | TODO | 0% | Comparar bloqueio durante reprodução e cancelamento acústico no Mac. Oferecer controle nas rotas validadas. |
-| Distinguir vozes do sistema | T086 | TODO | 0% | Medir a atribuição local, sobreposição, latência e recursos antes da integração. |
-| Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar viabilidade e termos de distribuição da T086. |
+| Distinguir vozes do sistema | T086 | DONE | 100% | Ensaio concluiu que a configuração avaliada não atende às metas; [resultados e limites](evidence/tasks/T086.md). |
+| Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar evidência favorável de qualidade, recursos e distribuição. |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
 
 ## 4. Sugestões de IA e qualidade — 91%
