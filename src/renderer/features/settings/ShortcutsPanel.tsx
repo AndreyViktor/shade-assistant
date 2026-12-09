@@ -34,7 +34,7 @@ export function ShortcutsPanel() {
       setSaved(result.shortcuts);
       setMessage(
         result.registered
-          ? 'Atalhos ativos.'
+          ? 'Quatro atalhos ativos. Captura por atalho ainda indisponível.'
           : 'Um ou mais atalhos não puderam ser registrados. Escolha outras combinações.',
       );
     } else
@@ -56,7 +56,7 @@ export function ShortcutsPanel() {
           setSaved(result.shortcuts);
           setMessage(
             result.registered
-              ? 'Atalhos ativos.'
+              ? 'Quatro atalhos ativos. Captura por atalho ainda indisponível.'
               : 'Um ou mais atalhos não puderam ser registrados. Escolha outras combinações.',
           );
         } else setMessage('Não foi possível carregar os atalhos.');

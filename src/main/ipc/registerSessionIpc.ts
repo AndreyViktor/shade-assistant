@@ -118,7 +118,6 @@ export function registerSessionIpc(
   function invalidateVisual(notify = true): void {
     visualEpoch += 1;
     visualPending?.abort();
-    visualPending = undefined;
     visualWindows.clear();
     if (notify && !window.isDestroyed())
       window.webContents.send(VISUAL_INVALIDATED);
@@ -319,7 +318,8 @@ export function registerSessionIpc(
         invalidateVisual(false);
         return { version: 1, ok: true, kind: 'cancelled' };
       }
-      if (!visualAllowed() || visualPending) return fail('INVALID_REQUEST');
+      if (!visualAllowed() || visualPending || visualCapture.isPending())
+        return fail('INVALID_REQUEST');
       if (request.action === 'list') {
         invalidateVisual(false);
         if (!dependencies.listVisualWindows) return fail('UNAVAILABLE');
@@ -701,7 +701,12 @@ export function registerSessionIpc(
   });
   return {
     captureForShortcut: () =>
-      closing || initializing || transitionBusy || !activeSessionId
+      closing ||
+      initializing ||
+      transitionBusy ||
+      !activeSessionId ||
+      visualPending ||
+      visualWindows.size > 0
         ? Promise.resolve(undefined)
         : visualCapture.captureForShortcut(),
     diagnosticLifecycle() {

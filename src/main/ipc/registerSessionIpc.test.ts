@@ -238,6 +238,60 @@ describe('session main boundary and provider selection', () => {
     }
   });
 
+  it('serializes shortcut capture with review and waits for cancelled work to settle', async () => {
+    let finishShortcut: (pixels: Buffer) => void = () => {};
+    let finishList: (items: SelectableWindow[]) => void = () => {};
+    const target = { id: 42, owner: 1234, label: 'Janela sintética' };
+    const captureWindow = vi.fn(
+      () =>
+        new Promise<Buffer>((resolve) => {
+          finishShortcut = resolve;
+        }),
+    );
+    const listVisualWindows = vi.fn(
+      () =>
+        new Promise<SelectableWindow[]>((resolve) => {
+          finishList = resolve;
+        }),
+    );
+    const { call, controls, visualCall } = setup(
+      'darwin',
+      undefined,
+      undefined,
+      captureWindow,
+      {
+        listVisualWindows,
+        captureVisualWindow: () => Promise.reject(new Error('unexpected')),
+      },
+    );
+    await call({
+      ...appleStart,
+      options: { ...appleStart.options, visualShortcut: true },
+    });
+    const shortcut = controls.captureForShortcut();
+    expect(await visualCall({ version: 1, action: 'list' })).toMatchObject({
+      ok: false,
+    });
+    finishShortcut(Buffer.from([1]));
+    const pixels = await shortcut;
+    pixels?.fill(0);
+    const list = visualCall({ version: 1, action: 'list' });
+    expect(await controls.captureForShortcut()).toBeUndefined();
+    await visualCall({ version: 1, action: 'cancel' });
+    expect(await visualCall({ version: 1, action: 'list' })).toMatchObject({
+      ok: false,
+    });
+    expect(await controls.captureForShortcut()).toBeUndefined();
+    finishList([target]);
+    expect(await list).toMatchObject({ ok: false });
+    const secondList = visualCall({ version: 1, action: 'list' });
+    finishList([target]);
+    expect(await secondList).toMatchObject({ ok: true });
+    expect(await controls.captureForShortcut()).toBeUndefined();
+    await visualCall({ version: 1, action: 'cancel' });
+    expect(captureWindow).toHaveBeenCalledOnce();
+  });
+
   it('returns only a chosen window as RGBA and consumes its one-use token', async () => {
     const bytes = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII=',

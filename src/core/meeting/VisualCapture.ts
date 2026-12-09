@@ -9,6 +9,10 @@ export class VisualCapture {
     private readonly capture: (signal: AbortSignal) => Promise<Buffer>,
   ) {}
 
+  isPending(): boolean {
+    return this.pending !== undefined;
+  }
+
   cancel(): void {
     this.pending?.abort();
   }

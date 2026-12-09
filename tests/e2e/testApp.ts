@@ -15,6 +15,7 @@ export async function createTestApp(
     denyNetwork?: boolean;
     denyCapture?: boolean;
     syntheticVisual?: boolean;
+    nativeVisualHelper?: string;
     syntheticNative?:
       | boolean
       | 'reconciliation'
@@ -69,6 +70,14 @@ if (process.argv[2] === '--capture-window' && process.argv[4] === '1234' && proc
     nativeBootstrap = `require('electron').systemPreferences.askForMediaAccess = async () => true;`;
   }
 
+  const visualBootstrap = options.nativeVisualHelper
+    ? `
+const childProcessVisual = require('node:child_process');
+const visualExecFile = childProcessVisual.execFile;
+childProcessVisual.execFile = (file, args, ...rest) =>
+  visualExecFile(['--list-windows', '--capture-window'].includes(args[0]) ? ${JSON.stringify(options.nativeVisualHelper)} : file, args, ...rest);
+`
+    : '';
   const captureBootstrap = options.denyCapture
     ? `
 globalThis.captureAttempts = 0;
@@ -165,7 +174,7 @@ app.on('session-created', (session) => {
   // Test-only bootstrap keeps preferences and ciphertext out of the user's profile.
   await writeFile(
     entry,
-    `const { app } = require('electron');\napp.getAppPath = () => ${JSON.stringify(directory)};\n${shortcutBootstrap}\n${offlineBootstrap}\n${captureBootstrap}\n${suggestionBootstrap}\n${nativeBootstrap}\napp.setPath('userData', ${JSON.stringify(profile)});\nrequire(${JSON.stringify(resolve('dist/main/index.js'))});\n`,
+    `const { app } = require('electron');\napp.getAppPath = () => ${JSON.stringify(directory)};\n${shortcutBootstrap}\n${offlineBootstrap}\n${visualBootstrap}\n${captureBootstrap}\n${suggestionBootstrap}\n${nativeBootstrap}\napp.setPath('userData', ${JSON.stringify(profile)});\nrequire(${JSON.stringify(resolve('dist/main/index.js'))});\n`,
   );
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
