@@ -6,6 +6,7 @@ let package = Package(
   platforms: [.macOS(.v14)],
   products: [
     .library(name: "MeetingCopilotProtocol", targets: ["MeetingCopilotProtocol"]),
+    .library(name: "MeetingCopilotWindowCapture", targets: ["MeetingCopilotWindowCapture"]),
     .executable(name: "MeetingCopilotCapabilities", targets: ["MeetingCopilotCapabilities"]),
     .executable(name: "MeetingCopilotAudioPOC", targets: ["MeetingCopilotAudioPOC"]),
     .executable(name: "MeetingCopilotSTTEvaluator", targets: ["MeetingCopilotSTTEvaluator"]),
@@ -13,6 +14,9 @@ let package = Package(
   ],
   targets: [
     .target(name: "MeetingCopilotProtocol"),
+    .target(name: "MeetingCopilotWindowCapture"),
+    .testTarget(
+      name: "MeetingCopilotWindowCaptureTests", dependencies: ["MeetingCopilotWindowCapture"]),
     .testTarget(
       name: "MeetingCopilotProtocolTests", dependencies: ["MeetingCopilotProtocol"],
       resources: [.copy("Fixtures")]

@@ -128,7 +128,7 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 | Hardening do artefato | T072 | TODO | 0% | Fuses restritos, ASAR íntegro/exclusivo, DevTools/protocolo limitados, nested code assinado e notarização verificada. |
 | Revisão de distribuição | T035 | TODO | 0% | Aceite macOS baseado no pacote endurecido, com evidências da assistência visual registradas em T028 e T029. |
 | Atualizações seguras | T071 | TODO | 0% | Atualização assinada, adiável e compatível com reunião/TCC; hospedagem é decisão separada. |
-| Captura manual e análise de tela | T028, T029 | TODO | 0% | Após autorização na sessão, analisar a janela ativa com um gesto e manter o painel oculto quando escolhido. A revisão da imagem é opcional. Exercícios técnicos recebem explicação e código copiável. |
+| Captura manual e análise de tela | T028, T029 | BLOCKED / TODO | — | T028 tem primitiva Swift e ensaio sintético local, mas falta integrá-la ao app e validar o compartilhamento com participante autorizado; T029 ainda não iniciada. [Evidências](evidence/tasks/T028.md). |
 | Proteção do overlay | T030 | DONE | 100% | Proteção ativa no painel macOS e orientação de compartilhamento seletivo. [Ensaio e limites](evidence/tasks/T030.md). |
 | Matriz de compartilhamento | T031 | DEFERRED | — | Ensaios de compartilhamento por tela e por janela em Meet, Teams e Zoom. |
 
