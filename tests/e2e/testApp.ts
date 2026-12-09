@@ -5,7 +5,7 @@ import {
   layoutHelperFixture,
   copyHelperFixture,
 } from './nativeHelperFixture';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { _electron as electron } from '@playwright/test';
@@ -30,6 +30,7 @@ export async function createTestApp(
   const profile = join(directory, 'profile');
   const entry = join(directory, 'entry.cjs');
   let nativeBootstrap = '';
+  let syntheticHelper = '';
   if (options.syntheticNative) {
     const helper = join(
       directory,
@@ -53,6 +54,7 @@ export async function createTestApp(
     await writeFile(helper, `#!${process.execPath}\n${fixture}`, {
       mode: 0o700,
     });
+    syntheticHelper = await realpath(helper);
     nativeBootstrap = `require('electron').systemPreferences.askForMediaAccess = async () => true;`;
   }
 
@@ -60,9 +62,11 @@ export async function createTestApp(
     ? `
 globalThis.captureAttempts = 0;
 const denyCapture = () => { globalThis.captureAttempts += 1; throw new Error('Offline smoke: capture disabled'); };
-require('node:child_process').spawn = denyCapture;
+const childProcess = require('node:child_process');
+const originalSpawn = childProcess.spawn;
+childProcess.spawn = (...args) => ${syntheticHelper ? `args[0] === ${JSON.stringify(syntheticHelper)} ? originalSpawn(...args) : denyCapture()` : 'denyCapture()'};
 require('node:child_process').execFile = denyCapture;
-require('electron').systemPreferences.askForMediaAccess = denyCapture;
+require('electron').systemPreferences.askForMediaAccess = ${syntheticHelper ? 'async () => true' : 'denyCapture'};
 require('electron').desktopCapturer.getSources = denyCapture;
 `
     : '';

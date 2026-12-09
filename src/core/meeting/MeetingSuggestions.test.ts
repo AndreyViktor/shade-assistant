@@ -276,6 +276,29 @@ describe('session suggestion integration with synthetic speech', () => {
     expect(pipeline.snapshot().diagnostics?.lastAttempt?.number).toBe(1);
   });
 
+  it('recovers from a synthetic network failure only after a new authorized session', async () => {
+    const { pipeline, session, generate, start } = setup();
+    generate.mockResolvedValueOnce({ ok: false, code: 'network' });
+    pipeline.receive(speech());
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(pipeline.snapshot()).toMatchObject({
+      status: 'unavailable',
+      remainingRequests: 1,
+    });
+    pipeline.requestManual();
+    pipeline.receive(speech(2, 'Qual é o próximo prazo fictício?'));
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(generate).toHaveBeenCalledOnce();
+
+    session.stop();
+    pipeline.stop();
+    start();
+    pipeline.receive(speech(1, 'Qual é o próximo prazo fictício?'));
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect(pipeline.snapshot().items).toHaveLength(1);
+  });
+
   it('classifies the scheduler deadline as a timeout and stops queued work', async () => {
     const { pipeline, generate } = setup();
     generate.mockImplementationOnce(() => new Promise(() => {}));

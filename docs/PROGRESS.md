@@ -1,5 +1,7 @@
 # Estado atual e handoff
 
+**2026-12-09 · T033 bloqueada.** O mock contínuo offline passou por 1.820 s, com cinco pausas, amostras de memória/processos e cleanup; verify e Swift passaram. Falta autorização e ensaio real de captura/reconhecimento; a recuperação por nova sessão foi testada, mas reconexão automática não foi demonstrada. [Evidências e passos restantes](evidence/tasks/T033.md).
+
 **2026-12-09 · T086 concluída.** A configuração Core ML avaliada não atingiu as metas de DER, trocas e memória; T087 segue adiada e os termos de distribuição dos pesos permanecem por esclarecer. Reprodução, gates e limites do corpus sintético estão nas [evidências](evidence/tasks/T086.md).
 
 **2026-12-09 · T070 concluída.** Diagnóstico privado com prévia e exportação local, contrato validado e testes offline. Verify passou, e os dois testes Electron passaram no build final em ambiente autorizado. [Evidências e limites](evidence/tasks/T070.md).
