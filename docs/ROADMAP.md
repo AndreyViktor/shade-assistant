@@ -25,13 +25,13 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
-| Segurança, privacidade e distribuição | **42%** | 5 | 7 | 1 |
+| Segurança, privacidade e distribuição | **45%** | 5 | 6 | 2 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **86%** | **74** | **12** | **13** |
+| **Total ativo** | **87%** | **74** | **11** | **14** |
 
 ## Fase atual e sequência protegida
 
-A T030 sobre visibilidade do painel no compartilhamento está concluída. A jornada de análise visual começa na T028 (captura com um gesto e revisão opcional), seguida de T029 (análise da imagem e resposta com código quando pertinente). Ambas usam o app Electron e podem avançar enquanto a avaliação retrospectiva com Opik aguarda reuniões reais.
+A T030 sobre visibilidade do painel no compartilhamento está concluída. A T028 tem a captura integrada, mas seu aceite manual foi adiado pelo usuário para permitir o avanço de T084 e T034 em sessões separadas. A T029, análise da imagem e resposta com código quando pertinente, continua aguardando a conclusão de T028. A avaliação retrospectiva com Opik aguarda reuniões reais.
 
 A sequência T058 → T056 → T057 → T027 → T060 → T061 foi concluída. Também estão concluídas a reformulação de Preferências, a escolha de foco por sessão, a simplificação do overlay e os atalhos globais (T074–T077 e T068). A T065 foi aceita para uso local. Os ensaios de prontidão em Mac limpo e após mudança de assinatura seguem em T034. Os critérios e limites de cada entrega estão em [TASKS.md](TASKS.md).
 
@@ -128,7 +128,7 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 | Hardening do artefato | T072 | TODO | 0% | Fuses restritos, ASAR íntegro/exclusivo, DevTools/protocolo limitados, nested code assinado e notarização verificada. |
 | Revisão de distribuição | T035 | TODO | 0% | Aceite macOS baseado no pacote endurecido, com evidências da assistência visual registradas em T028 e T029. |
 | Atualizações seguras | T071 | TODO | 0% | Atualização assinada, adiável e compatível com reunião/TCC; hospedagem é decisão separada. |
-| Captura manual e análise de tela | T028, T029 | BLOCKED / TODO | — | T028 tem primitiva Swift e ensaio sintético local, mas falta integrá-la ao app e validar o compartilhamento com participante autorizado; T029 ainda não iniciada. [Evidências](evidence/tasks/T028.md). |
+| Captura manual e análise de tela | T028, T029 | DEFERRED / TODO | — | Captura integrada e testes offline preservados; faltam ensaios físicos, confirmação da janela e visão de participante. T029 depende da conclusão de T028. [Evidências](evidence/tasks/T028.md). |
 | Proteção do overlay | T030 | DONE | 100% | Proteção ativa no painel macOS e orientação de compartilhamento seletivo. [Ensaio e limites](evidence/tasks/T030.md). |
 | Matriz de compartilhamento | T031 | DEFERRED | — | Ensaios de compartilhamento por tela e por janela em Meet, Teams e Zoom. |
 
