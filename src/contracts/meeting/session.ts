@@ -20,12 +20,14 @@ export type SessionStart =
       suggestions?: SuggestionAuthorization;
       prepareCopy?: true;
       prepareReplay?: true;
+      visualShortcut?: true;
     }
   | { mode: 'openai-stt'; consent: SessionConsent };
 export type SessionSnapshot = {
   phase: SessionPhase;
   mode: SessionMode;
   consent: SessionConsent;
+  visualShortcut?: true;
 };
 
 export function parseSessionStart(value: unknown): SessionStart | null {
@@ -41,6 +43,7 @@ export function parseSessionStart(value: unknown): SessionStart | null {
   if (Object.hasOwn(value, 'suggestions')) localKeys.push('suggestions');
   if (Object.hasOwn(value, 'prepareCopy')) localKeys.push('prepareCopy');
   if (Object.hasOwn(value, 'prepareReplay')) localKeys.push('prepareReplay');
+  if (Object.hasOwn(value, 'visualShortcut')) localKeys.push('visualShortcut');
   if (!hasExactKeys(value, localKeys)) return null;
   const consent = parseSessionConsent(value.consent);
   if (!consent) return null;
@@ -50,6 +53,7 @@ export function parseSessionStart(value: unknown): SessionStart | null {
       : null;
   if (
     (!('prepareCopy' in value) || value.prepareCopy === true) &&
+    (!('visualShortcut' in value) || value.visualShortcut === true) &&
     (!('prepareReplay' in value) ||
       (value.prepareReplay === true &&
         value.prepareCopy === true &&
@@ -73,6 +77,9 @@ export function parseSessionStart(value: unknown): SessionStart | null {
       sources: [...value.sources],
       ...(value.prepareCopy === true ? { prepareCopy: true as const } : {}),
       ...(value.prepareReplay === true ? { prepareReplay: true as const } : {}),
+      ...(value.visualShortcut === true
+        ? { visualShortcut: true as const }
+        : {}),
       ...(suggestions ? { suggestions } : {}),
     };
   return null;
@@ -80,7 +87,16 @@ export function parseSessionStart(value: unknown): SessionStart | null {
 
 export function parseSessionSnapshot(value: unknown): SessionSnapshot | null {
   if (
-    !hasExactKeys(value, ['phase', 'mode', 'consent']) ||
+    !hasExactKeys(value, [
+      'phase',
+      'mode',
+      'consent',
+      ...(typeof value === 'object' &&
+      value !== null &&
+      'visualShortcut' in value
+        ? ['visualShortcut']
+        : []),
+    ]) ||
     (value.phase !== 'idle' &&
       value.phase !== 'running' &&
       value.phase !== 'paused' &&
@@ -95,10 +111,19 @@ export function parseSessionSnapshot(value: unknown): SessionSnapshot | null {
       value.mode !== 'openai-stt') ||
     (value.mode === 'demo' &&
       (consent.capture || consent.context || consent.remoteAudio)) ||
-    (value.mode === 'apple-local' && consent.remoteAudio)
+    (value.mode === 'apple-local' && consent.remoteAudio) ||
+    ('visualShortcut' in value &&
+      (value.visualShortcut !== true ||
+        value.mode !== 'apple-local' ||
+        (value.phase !== 'running' && value.phase !== 'paused')))
   )
     return null;
-  return { phase: value.phase, mode: value.mode, consent };
+  return {
+    phase: value.phase,
+    mode: value.mode,
+    consent,
+    ...(value.visualShortcut === true ? { visualShortcut: true as const } : {}),
+  };
 }
 
 function parseSessionConsent(value: unknown): SessionConsent | null {

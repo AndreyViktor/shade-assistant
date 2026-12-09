@@ -20,7 +20,7 @@ it('requires confirmation, rejects duplicate choices and offers restoration', as
     screen.getByRole('button', { name: 'Aplicar atalhos' }),
   ).toBeDisabled();
   fireEvent.change(help, {
-    target: { value: 'CommandOrControl+Alt+Shift+F8' },
+    target: { value: 'CommandOrControl+Alt+Shift+F7' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Aplicar atalhos' }));
   expect(shortcuts).toHaveBeenCalledTimes(1);
@@ -28,7 +28,7 @@ it('requires confirmation, rejects duplicate choices and offers restoration', as
   await waitFor(() =>
     expect(shortcuts).toHaveBeenCalledWith({
       ...DEFAULT_SHORTCUTS,
-      help: 'CommandOrControl+Alt+Shift+F8',
+      help: 'CommandOrControl+Alt+Shift+F7',
     }),
   );
   fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }));

@@ -36,6 +36,9 @@ export class MeetingSession {
       phase: 'running',
       mode: options.mode,
       consent: options.mode === 'demo' ? noConsent() : { ...options.consent },
+      ...(options.mode === 'apple-local' && options.visualShortcut
+        ? { visualShortcut: true as const }
+        : {}),
     };
     this.invalidate();
     return true;
@@ -58,8 +61,16 @@ export class MeetingSession {
     this.state.consent.context = false;
   }
 
+  revokeVisualShortcut(): void {
+    delete this.state.visualShortcut;
+  }
+
   stop(): void {
-    this.state = { ...this.state, phase: 'stopped', consent: noConsent() };
+    this.state = {
+      phase: 'stopped',
+      mode: this.state.mode,
+      consent: noConsent(),
+    };
     this.invalidate();
   }
 

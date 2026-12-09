@@ -15,19 +15,25 @@ export interface ShortcutRegistry {
 export function createGlobalShortcuts(
   registry: ShortcutRegistry,
   dispatch: (action: ShortcutAction) => void,
+  actions: readonly ShortcutAction[] = SHORTCUT_ACTIONS,
 ) {
   let active: Partial<ShortcutConfiguration> = {};
   function clear() {
     for (const value of Object.values(active)) registry.unregister(value);
     active = {};
   }
-  function apply(configuration: ShortcutConfiguration): boolean {
+  function apply(
+    configuration: ShortcutConfiguration,
+    allowPartial = false,
+  ): boolean {
     if (!parseShortcuts(configuration)) return false;
     const previous = { ...active };
+    let failedAction: ShortcutAction | undefined;
     clear();
     try {
-      for (const action of SHORTCUT_ACTIONS) {
+      for (const action of actions) {
         const accelerator = configuration[action];
+        failedAction = action;
         if (!registry.register(accelerator, () => dispatch(action)))
           throw new Error('SHORTCUT_UNAVAILABLE');
         active[action] = accelerator;
@@ -35,7 +41,25 @@ export function createGlobalShortcuts(
       return true;
     } catch {
       clear();
-      for (const action of SHORTCUT_ACTIONS) {
+      // A new capture conflict must not disable the four existing shortcuts on startup.
+      if (
+        allowPartial &&
+        failedAction === 'capture' &&
+        Object.keys(previous).length === 0
+      ) {
+        for (const action of actions) {
+          if (action === 'capture') continue;
+          const accelerator = configuration[action];
+          try {
+            if (registry.register(accelerator, () => dispatch(action)))
+              active[action] = accelerator;
+          } catch {
+            // Report partial registration to the settings panel.
+          }
+        }
+        return false;
+      }
+      for (const action of actions) {
         const accelerator = previous[action];
         if (!accelerator) continue;
         try {

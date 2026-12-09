@@ -40,7 +40,13 @@ export const SESSION_IPC_VERSION = 15;
 export type SessionRequest =
   | {
       version: typeof SESSION_IPC_VERSION;
-      action: 'read' | 'pause' | 'resume' | 'stop' | 'revoke-suggestions';
+      action:
+        | 'read'
+        | 'pause'
+        | 'resume'
+        | 'stop'
+        | 'revoke-suggestions'
+        | 'revoke-visual-shortcut';
     }
   | {
       version: typeof SESSION_IPC_VERSION;
@@ -122,6 +128,7 @@ export function parseSessionRequest(value: unknown): SessionRequest | null {
       value.action === 'resume' ||
       value.action === 'stop' ||
       value.action === 'revoke-suggestions' ||
+      value.action === 'revoke-visual-shortcut' ||
       value.action === 'clear-suggestion-feedback' ||
       value.action === 'export-suggestion-feedback')
   ) {

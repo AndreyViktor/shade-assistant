@@ -10,6 +10,7 @@ const labels: Record<ShortcutAction, string> = {
   pause: 'Pausar ou retomar',
   stop: 'Parar sessão',
   help: 'Pedir ajuda',
+  capture: 'Capturar janela (em desenvolvimento)',
 };
 const choices = Array.from(
   { length: 12 },

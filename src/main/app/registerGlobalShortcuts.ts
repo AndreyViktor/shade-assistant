@@ -8,6 +8,8 @@ import {
 import type { ShortcutResult } from '../../contracts/ipc/shortcuts';
 import {
   DEFAULT_SHORTCUTS,
+  SHORTCUT_ACTIONS,
+  migrateLegacyShortcuts,
   parseShortcuts,
 } from '../../contracts/shortcuts/configuration';
 import type {
@@ -28,15 +30,22 @@ export async function registerGlobalShortcuts(
   dispatch: (action: ShortcutAction) => void,
 ): Promise<void> {
   const path = join(app.getPath('userData'), 'shortcuts.v1.json');
-  const registry = createGlobalShortcuts(globalShortcut, dispatch);
+  // Do not intercept the new shortcut until its gesture is implemented safely.
+  const operationalActions = SHORTCUT_ACTIONS.filter(
+    (action) => action !== 'capture',
+  );
+  const registry = createGlobalShortcuts(
+    globalShortcut,
+    dispatch,
+    operationalActions,
+  );
   let current: ShortcutConfiguration = { ...DEFAULT_SHORTCUTS };
   let storageValid = true;
   try {
-    const parsed = parseShortcuts(
-      JSON.parse(
-        (await readBoundedFile(path, 4096)).toString('utf8'),
-      ) as unknown,
-    );
+    const stored = JSON.parse(
+      (await readBoundedFile(path, 4096)).toString('utf8'),
+    ) as unknown;
+    const parsed = parseShortcuts(stored) ?? migrateLegacyShortcuts(stored);
     if (!parsed) throw new Error('INVALID_SHORTCUTS');
     current = parsed;
   } catch (error) {
@@ -46,7 +55,7 @@ export async function registerGlobalShortcuts(
     }
   }
   if (window.isDestroyed()) return;
-  if (storageValid) registry.apply(current);
+  if (storageValid) registry.apply(current, true);
   let busy = false;
   let editing = false;
   ipcMain.handle(
@@ -65,16 +74,20 @@ export async function registerGlobalShortcuts(
             version: 1,
             ok: true,
             shortcuts: current,
-            registered: Object.keys(registry.snapshot()).length === 4,
+            registered:
+              Object.keys(registry.snapshot()).length ===
+              operationalActions.length,
           };
         editing = request.editing;
         if (editing) registry.clear();
-        else if (!busy && storageValid) registry.apply(current);
+        else if (!busy && storageValid) registry.apply(current, true);
         return {
           version: 1,
           ok: true,
           shortcuts: current,
-          registered: Object.keys(registry.snapshot()).length === 4,
+          registered:
+            Object.keys(registry.snapshot()).length ===
+            operationalActions.length,
         };
       }
       if (busy) return fail('UNAVAILABLE');
@@ -102,7 +115,9 @@ export async function registerGlobalShortcuts(
           version: 1,
           ok: true,
           shortcuts: current,
-          registered: Object.keys(registry.snapshot()).length === 4,
+          registered:
+            Object.keys(registry.snapshot()).length ===
+            operationalActions.length,
         };
       } finally {
         busy = false;
@@ -110,9 +125,9 @@ export async function registerGlobalShortcuts(
         else if (
           !window.isDestroyed() &&
           storageValid &&
-          Object.keys(registry.snapshot()).length !== 4
+          Object.keys(registry.snapshot()).length !== operationalActions.length
         )
-          registry.apply(current);
+          registry.apply(current, true);
       }
     },
   );

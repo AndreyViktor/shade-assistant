@@ -78,6 +78,7 @@ function setup(
   platform: NodeJS.Platform = 'darwin',
   createSuggestionProvider?: SuggestionProviderFactory,
   openCitation?: (url: string) => Promise<void>,
+  captureWindow?: (signal: AbortSignal) => Promise<Buffer>,
 ) {
   const frame = { url: 'file:///renderer.html' };
   const window = {
@@ -103,6 +104,7 @@ function setup(
       archiveSessionCopy,
       saveSessionCopy,
       openCitation,
+      captureWindow,
     },
   );
   const listener = mocks.handle.mock.calls.at(-1)?.[1];
@@ -132,6 +134,49 @@ afterEach(() => {
 });
 
 describe('session main boundary and provider selection', () => {
+  it('cancels a local visual capture on revocation and suppresses its late pixels', async () => {
+    let complete: (pixels: Buffer) => void = () => {};
+    let signal: AbortSignal | undefined;
+    const transport = vi.fn((current: AbortSignal) => {
+      signal = current;
+      return new Promise<Buffer>((resolve) => {
+        complete = resolve;
+      });
+    });
+    const { call, controls } = setup('darwin', undefined, undefined, transport);
+    expect(await controls.captureForShortcut()).toBeUndefined();
+    await call({
+      ...appleStart,
+      options: { ...appleStart.options, visualShortcut: true },
+    });
+    const pending = controls.captureForShortcut();
+    await call({ version: 15, action: 'revoke-visual-shortcut' });
+    expect(signal?.aborted).toBe(true);
+    const pixels = Buffer.from([1, 2, 3]);
+    complete(pixels);
+    expect(await pending).toBeUndefined();
+    expect([...pixels]).toEqual([0, 0, 0]);
+    expect(await controls.captureForShortcut()).toBeUndefined();
+    expect(transport).toHaveBeenCalledOnce();
+  });
+  it('accepts and revokes visual authorization only for the current local session', async () => {
+    const { call } = setup();
+    expect(
+      await call({
+        ...appleStart,
+        options: { ...appleStart.options, visualShortcut: true },
+      }),
+    ).toMatchObject({ ok: true, session: { visualShortcut: true } });
+    expect(
+      await call({ version: 15, action: 'revoke-visual-shortcut' }),
+    ).toMatchObject({ ok: true, session: { phase: 'running' } });
+    const revoked = await read(call);
+    expect(revoked.ok && revoked.session.visualShortcut).toBeUndefined();
+    await call({ version: 15, action: 'stop' });
+    await call(appleStart);
+    const restarted = await read(call);
+    expect(restarted.ok && restarted.session.visualShortcut).toBeUndefined();
+  });
   it('controls an active offline session through shortcuts and ignores idle actions', async () => {
     const { call, controls } = setup();
     await controls.shortcut('pause');

@@ -24,6 +24,7 @@ import { resolveNativeTranscriberExecutable } from '../../infrastructure/transcr
 import { release } from 'node:os';
 import { createDiagnosticReport } from '../diagnostics/createDiagnosticReport';
 import { registerDiagnosticsIpc } from '../ipc/registerDiagnosticsIpc';
+import { captureActiveWindow } from '../../infrastructure/windowCapture/captureActiveWindow';
 
 export async function createMainWindow(): Promise<BrowserWindow> {
   const developmentUrl = getDevelopmentUrl(
@@ -91,6 +92,17 @@ export async function createMainWindow(): Promise<BrowserWindow> {
       requestMicrophoneAccess: () =>
         systemPreferences.askForMediaAccess('microphone'),
       createAppleProvider: createAppleNativeTranscriptionProvider,
+      captureWindow: (signal) =>
+        captureActiveWindow(
+          () =>
+            resolveNativeTranscriberExecutable({
+              platform: process.platform,
+              isPackaged: app.isPackaged,
+              appPath: app.getAppPath(),
+              resourcesPath: process.resourcesPath,
+            }),
+          signal,
+        ),
       archiveSessionCopy: (review, replay) =>
         archiveSessionCopy(
           app.isPackaged ? app.getPath('userData') : app.getAppPath(),
@@ -141,7 +153,7 @@ export async function createMainWindow(): Promise<BrowserWindow> {
         window.show();
         window.focus();
       }
-    } else {
+    } else if (action !== 'capture') {
       void sessionControls.shortcut(action).catch(() => undefined);
     }
   });

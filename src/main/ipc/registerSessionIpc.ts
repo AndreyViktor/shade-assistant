@@ -16,6 +16,7 @@ import { DemoPlayback } from '../../infrastructure/transcription/mock/DemoPlayba
 import { AppleNativeTranscriptionError } from '../../infrastructure/transcription/apple/AppleNativeTranscriptionProvider';
 import type { TranscriptionProvider } from '../../core/transcription/TranscriptionProvider';
 import { MeetingSession } from '../../core/meeting/MeetingSession';
+import { VisualCapture } from '../../core/meeting/VisualCapture';
 import { SessionCopy } from '../../core/meeting/SessionCopy';
 import type { ReplayArchive } from '../../core/meeting/SessionReplay';
 import {
@@ -46,6 +47,7 @@ type SessionIpcDependencies = {
     getContent: () => string | undefined,
   ) => Promise<boolean>;
   openCitation?: (url: string) => Promise<void>;
+  captureWindow?: (signal: AbortSignal) => Promise<Buffer>;
 };
 
 export function registerSessionIpc(
@@ -54,6 +56,7 @@ export function registerSessionIpc(
   dependencies: SessionIpcDependencies,
 ): {
   shortcut: (action: 'pause' | 'stop' | 'help') => Promise<void>;
+  captureForShortcut: () => Promise<Buffer | undefined>;
   diagnosticLifecycle: () => {
     phase: ReturnType<MeetingSession['snapshot']>['phase'];
     mode: ReturnType<MeetingSession['snapshot']>['mode'];
@@ -61,6 +64,11 @@ export function registerSessionIpc(
   };
 } {
   const session = new MeetingSession();
+  const visualCapture = new VisualCapture(
+    session,
+    dependencies.captureWindow ??
+      (() => Promise.reject(new Error('UNAVAILABLE'))),
+  );
   const copy = new SessionCopy();
   const suggestions = new MeetingSuggestions(
     session,
@@ -486,6 +494,10 @@ export function registerSessionIpc(
       }
       if (request.action === 'clear-suggestion-feedback')
         suggestions.clearFeedback();
+      if (request.action === 'revoke-visual-shortcut') {
+        session.revokeVisualShortcut();
+        visualCapture.cancel();
+      }
       if (request.action === 'export-suggestion-feedback') {
         try {
           await dependencies.exportSuggestionFeedback(
@@ -527,6 +539,10 @@ export function registerSessionIpc(
     ipcMain.removeHandler(SESSION_CHANNEL);
   });
   return {
+    captureForShortcut: () =>
+      closing || initializing || transitionBusy || !activeSessionId
+        ? Promise.resolve(undefined)
+        : visualCapture.captureForShortcut(),
     diagnosticLifecycle() {
       const { phase, mode } = session.snapshot();
       return { phase, mode, lastError };

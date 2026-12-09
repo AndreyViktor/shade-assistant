@@ -91,7 +91,7 @@ it('keeps keyboard focus inside the confirmation and cancels on Escape', async (
   const dialog = screen.getByRole('alertdialog');
   fireEvent.keyDown(dialog, { key: 'Tab' });
   expect(
-    screen.getByRole('checkbox', { name: /Adicionar sugestões de IA/ }),
+    screen.getByRole('button', { name: /Abrir ajustes de gravação/ }),
   ).toHaveFocus();
   fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
   expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();

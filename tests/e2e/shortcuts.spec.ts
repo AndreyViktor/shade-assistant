@@ -18,13 +18,13 @@ test('configures and restores registered shortcuts offline', async () => {
     ).toBe(true);
     await page
       .getByLabel('Pedir ajuda')
-      .selectOption('CommandOrControl+Alt+Shift+F8');
+      .selectOption('CommandOrControl+Alt+Shift+F7');
     await page.getByRole('button', { name: 'Aplicar atalhos' }).click();
     await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
     await expect
       .poll(() =>
         app.evaluate(({ globalShortcut }) =>
-          globalShortcut.isRegistered('CommandOrControl+Alt+Shift+F8'),
+          globalShortcut.isRegistered('CommandOrControl+Alt+Shift+F7'),
         ),
       )
       .toBe(true);

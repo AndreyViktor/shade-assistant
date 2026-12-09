@@ -1,6 +1,6 @@
 # Estado atual e handoff
 
-**2026-12-09 · T028 em andamento, incompleta.** A primitiva foi incorporada ao helper e um transporte local limitado/cancelável foi testado, mas ainda não há integração com sessão nem jornada Electron. Próximo passo: implementar consentimento e revogação por sessão, preflight, atalho migrado com liberação de tecla, seleção e revisão/corte/ocultação, IPC e limpeza; ensaiar as entradas reais. Não habilitar envio nem iniciar T029. [Evidências e limites](evidence/tasks/T028.md).
+**2026-12-09 · T028 bloqueada para aceite, incompleta.** Não há ambiente de compartilhamento com participante de teste. A sessão agora possui autorização visual efêmera e cancelamento, o main usa o transporte nativo, atalhos legados migram e a preparação consulta permissão; o gesto visual permanece desativado. Próxima sessão: concluir consentimento/revogação na UI, liberação segura de tecla, seleção de janela, revisão com recorte/ocultação/cancelamento e IPC da prévia; ensaiar a jornada completa e obter evidência de compartilhamento com participante. Essas implementações independem do participante. Não habilitar envio nem iniciar T029. [Evidências e limites](evidence/tasks/T028.md).
 
 **2026-12-09 · T033 concluída.** Soaks mock e Apple local preservados; recuperação de rede limitada por gesto manual na mesma sessão verificada em testes sintéticos offline. A falha/recuperação de rede real não foi ensaiada. [Evidências e limites](evidence/tasks/T033.md).
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from 'vitest';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { BrowserWindow } from 'electron';
@@ -23,6 +23,42 @@ let directory = '';
 afterEach(async () => {
   await rm(directory, { recursive: true, force: true });
   vi.clearAllMocks();
+});
+it('loads a valid legacy file without changing the four saved choices', async () => {
+  directory = await mkdtemp(join(tmpdir(), 't028-'));
+  mocks.directory = directory;
+  const legacy = {
+    window: DEFAULT_SHORTCUTS.window,
+    pause: DEFAULT_SHORTCUTS.pause,
+    stop: DEFAULT_SHORTCUTS.stop,
+    help: DEFAULT_SHORTCUTS.capture,
+  };
+  await writeFile(join(directory, 'shortcuts.v1.json'), JSON.stringify(legacy));
+  mocks.register.mockReturnValue(true);
+  const frame = { url: 'file:///test' };
+  const contents = { mainFrame: frame };
+  const window = {
+    isDestroyed: () => false,
+    webContents: contents,
+    once: vi.fn(),
+  } as unknown as BrowserWindow;
+  await registerGlobalShortcuts(window, frame.url, vi.fn());
+  const handler = mocks.handle.mock.calls[0]?.[1] as (
+    event: unknown,
+    request: unknown,
+  ) => Promise<unknown>;
+  const result = await handler(
+    { sender: contents, senderFrame: frame },
+    { version: 1, action: 'read' },
+  );
+  expect(result).toMatchObject({
+    ok: true,
+    registered: true,
+    shortcuts: { ...legacy, capture: 'CommandOrControl+Alt+Shift+F1' },
+  });
+  expect(
+    JSON.parse(await readFile(join(directory, 'shortcuts.v1.json'), 'utf8')),
+  ).toEqual(legacy);
 });
 it('persists confirmed changes, reloads them on restart and releases registrations on close', async () => {
   directory = await mkdtemp(join(tmpdir(), 't068-'));
@@ -65,7 +101,8 @@ it('persists confirmed changes, reloads them on restart and releases registratio
     await handler(event, { version: 1, action: 'editing', editing: false }),
   ).toMatchObject({ ok: true, registered: true });
   expect(keys.size).toBe(4);
-  const next = { ...DEFAULT_SHORTCUTS, help: 'CommandOrControl+Alt+Shift+F8' };
+  expect(keys.has(DEFAULT_SHORTCUTS.capture)).toBe(false);
+  const next = { ...DEFAULT_SHORTCUTS, help: 'CommandOrControl+Alt+Shift+F7' };
   expect(
     await handler(event, { version: 1, action: 'save', shortcuts: next }),
   ).toMatchObject({ ok: true, registered: true });

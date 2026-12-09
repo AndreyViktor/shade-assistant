@@ -52,6 +52,8 @@ export function StartSessionDialog({
     SettingsSnapshot['credential'] | null
   >(null);
   const [checking, setChecking] = useState(true);
+  const [screenPermission, setScreenPermission] =
+    useState<string>('Verificando…');
   const [error, setError] = useState('');
   const mounted = useRef(false);
   const selectedModel = SUGGESTION_MODELS.find((option) => option.id === model);
@@ -75,6 +77,25 @@ export function StartSessionDialog({
 
   useEffect(() => {
     mounted.current = true;
+    void Promise.resolve()
+      .then(() => window.meetingCopilot.getReadiness())
+      .then((result) => {
+        if (!mounted.current) return;
+        const item =
+          result.ok && result.action === 'check'
+            ? result.readiness.systemAudio
+            : null;
+        setScreenPermission(
+          item?.state === 'allowed'
+            ? 'Permitida'
+            : item?.detail === 'screen-preflight-ambiguous'
+              ? 'Não confirmada; confira os Ajustes do macOS'
+              : 'Indisponível ou não confirmada',
+        );
+      })
+      .catch(() => {
+        if (mounted.current) setScreenPermission('Não foi possível verificar');
+      });
     void Promise.resolve()
       .then(() => window.meetingCopilot.getSettings())
       .then((result) => {
@@ -158,6 +179,19 @@ export function StartSessionDialog({
               <dd>{language}</dd>
             </div>
           </dl>
+          <p className="field-help" role="status">
+            Gravação de tela para captura de janela: {screenPermission}.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              void window.meetingCopilot
+                .openPermissionSettings('screen-recording')
+                .catch(() => undefined);
+            }}
+          >
+            Abrir ajustes de gravação de tela
+          </button>
           <p className="field-help">
             Ao iniciar, você permite a captura até pausar ou parar. O macOS pode
             pedir permissão para as fontes escolhidas.

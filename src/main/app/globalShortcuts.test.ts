@@ -27,6 +27,22 @@ describe('global shortcuts', () => {
     expect(callbacks.size).toBe(0);
   });
 
+  it('keeps existing actions on startup if the new capture key is unavailable', () => {
+    const { shortcuts, register, callbacks } = setup();
+    register.mockImplementation((key, callback) => {
+      if (key === DEFAULT_SHORTCUTS.capture || callbacks.has(key)) return false;
+      callbacks.set(key, callback);
+      return true;
+    });
+    expect(shortcuts.apply(DEFAULT_SHORTCUTS, true)).toBe(false);
+    expect(Object.keys(shortcuts.snapshot())).toEqual([
+      'window',
+      'pause',
+      'stop',
+      'help',
+    ]);
+  });
+
   it('rejects duplicate and text-compatible shortcuts without changing active ones', () => {
     const { shortcuts } = setup();
     shortcuts.apply(DEFAULT_SHORTCUTS);
@@ -44,7 +60,7 @@ describe('global shortcuts', () => {
     expect(
       shortcuts.apply({
         ...DEFAULT_SHORTCUTS,
-        help: 'CommandOrControl+Alt+Shift+F8',
+        help: 'CommandOrControl+Alt+Shift+F7',
       }),
     ).toBe(false);
     expect(shortcuts.snapshot()).toEqual(DEFAULT_SHORTCUTS);
