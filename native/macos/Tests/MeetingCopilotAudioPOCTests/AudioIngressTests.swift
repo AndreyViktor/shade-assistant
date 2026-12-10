@@ -5,6 +5,13 @@ import Testing
 
 @testable import MeetingCopilotAudio
 
+private func analyzerFormat() throws -> AVAudioFormat {
+  // Match a supported SpeechTranscriber format without loading language assets.
+  try #require(
+    AVAudioFormat(
+      commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: false))
+}
+
 @available(macOS 26.0, *)
 private func silence(sampleRate: Double = 48_000) throws -> AVAudioPCMBuffer {
   let format = try #require(AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1))
@@ -17,7 +24,7 @@ private func silence(sampleRate: Double = 48_000) throws -> AVAudioPCMBuffer {
 
 @Test @MainActor @available(macOS 26.0, *)
 func microphoneTapAcceptsAudioFromBackgroundQueue() async throws {
-  let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1))
+  let format = try analyzerFormat()
   let errors = Mutex<[AudioFailure]>([])
   let ingress = AudioIngress(format: format) { error in errors.withLock { $0.append(error) } }
   let tap = makeMicrophoneTap(ingress: ingress)
@@ -47,7 +54,7 @@ func microphoneTapRejectsInvalidSampleRate(sampleRate: Double) {
 
 @Test @MainActor @available(macOS 26.0, *)
 func microphoneCaptureRejectsMissingDefaultInputBeforeInstallingTap() async throws {
-  let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1))
+  let format = try analyzerFormat()
   let ingress = AudioIngress(format: format) { _ in Issue.record("Unexpected ingress failure") }
   let capture = MicrophoneCapture(ingress: ingress, defaultInputAvailable: { false })
   do {
@@ -64,7 +71,7 @@ func microphoneCaptureRejectsMissingDefaultInputBeforeInstallingTap() async thro
 @Test @available(macOS 26.0, *)
 func conversionOwnsBuffersAndFinishRejectsLateAudio() async throws {
   let errors = Mutex<[AudioFailure]>([])
-  let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
+  let format = try analyzerFormat()
   let ingress = AudioIngress(format: format) { error in errors.withLock { $0.append(error) } }
   let input = try silence()
   ingress.receive(input)
@@ -72,9 +79,10 @@ func conversionOwnsBuffersAndFinishRejectsLateAudio() async throws {
   ingress.receive(input)
   var count = 0
   for await item in ingress.inputs {
-    #expect(item.buffer.format.sampleRate == 16_000)
-    #expect(item.buffer.frameLength > 0)
-    #expect(item.buffer !== input)
+    let converted = item.buffer
+    #expect(converted.format == format)
+    #expect(converted.frameLength > 0)
+    #expect(converted !== input)
     count += 1
   }
   #expect(count == 1)
@@ -85,7 +93,9 @@ func conversionOwnsBuffersAndFinishRejectsLateAudio() async throws {
 func slowConsumerFailsClosedWithBoundedQueue() async throws {
   let errors = Mutex<[AudioFailure]>([])
   let input = try silence()
-  let ingress = AudioIngress(format: input.format) { error in errors.withLock { $0.append(error) } }
+  let ingress = AudioIngress(format: try analyzerFormat()) { error in
+    errors.withLock { $0.append(error) }
+  }
   for _ in 0..<100 { ingress.receive(input) }
   ingress.finish()
   var count = 0
@@ -97,9 +107,10 @@ func slowConsumerFailsClosedWithBoundedQueue() async throws {
 @Test @available(macOS 26.0, *)
 func sourceClocksAreIndependentAndMonotonic() async throws {
   let input = try silence()
-  let first = AudioIngress(format: input.format) { _ in Issue.record("Unexpected conversion error")
+  let format = try analyzerFormat()
+  let first = AudioIngress(format: format) { _ in Issue.record("Unexpected conversion error")
   }
-  let second = AudioIngress(format: input.format) { _ in Issue.record("Unexpected conversion error")
+  let second = AudioIngress(format: format) { _ in Issue.record("Unexpected conversion error")
   }
   first.receive(input)
   first.receive(input)
@@ -122,7 +133,9 @@ func sourceClocksAreIndependentAndMonotonic() async throws {
 func invalidBufferFailsOnceAndRejectsSubsequentInput() throws {
   let errors = Mutex<[AudioFailure]>([])
   let input = try silence()
-  let ingress = AudioIngress(format: input.format) { error in errors.withLock { $0.append(error) } }
+  let ingress = AudioIngress(format: try analyzerFormat()) { error in
+    errors.withLock { $0.append(error) }
+  }
   input.frameLength = 0
   ingress.receive(input)
   input.frameLength = 1024
@@ -134,9 +147,10 @@ func invalidBufferFailsOnceAndRejectsSubsequentInput() throws {
 @Test @available(macOS 26.0, *)
 func ingressTracksConvertedSignalWithoutChangingClockOrSource() async throws {
   let input = try silence(sampleRate: 16_000)
-  let first = AudioIngress(format: input.format) { _ in Issue.record("Unexpected conversion error")
+  let format = try analyzerFormat()
+  let first = AudioIngress(format: format) { _ in Issue.record("Unexpected conversion error")
   }
-  let second = AudioIngress(format: input.format) { _ in Issue.record("Unexpected conversion error")
+  let second = AudioIngress(format: format) { _ in Issue.record("Unexpected conversion error")
   }
   first.receive(input)
   #expect(!first.initialSilenceGate.allows(end: 0.064))

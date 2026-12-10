@@ -70,7 +70,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Comparação com Perssua e ajuste do STT | T083, T091 | TODO/DONE | 50% | Filtro para silêncio digital validado na T091; falta comparar os mesmos trechos com Perssua na T083. |
 | Eco com alto-falantes | T084, T100, T085 | DONE / TODO / TODO | 33% | Instrumentação experimental preparada; T100 compara as rotas físicas e T085 oferece controle somente nas rotas aprovadas. [Evidências](evidence/tasks/T084.md). |
 | Distinguir vozes do sistema | T086 | DONE | 100% | Ensaio concluiu que a configuração avaliada não atende às metas; [resultados e limites](evidence/tasks/T086.md). |
-| Rótulos de orador no painel | T087 | BLOCKED | 0% | DEMO offline passou em Electron e `verify`; falta resolver SIGTRAP em `Speech.AnalyzerInput` e aprovar o gate Swift. Uso real depende de qualidade, desempenho e distribuição validados. [Evidências](evidence/tasks/T087.md). |
+| Rótulos de orador no painel | T087 | TODO | 0% | DEMO offline implementada. Gate Swift passou após corrigir o formato de teste. Revalidar os gates na sessão de retomada. Uso real depende de qualidade, desempenho e distribuição validados. [Evidências](evidence/tasks/T087.md). |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
 
 ## 4. Sugestões de IA e qualidade — 91%

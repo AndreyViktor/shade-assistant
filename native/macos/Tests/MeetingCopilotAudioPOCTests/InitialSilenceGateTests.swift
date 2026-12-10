@@ -25,7 +25,7 @@ import Testing
 @Test func unknownFormatFailsOpen() throws {
   let format = try #require(
     AVAudioFormat(
-      commonFormat: .pcmFormatInt16, sampleRate: 16_000,
+      commonFormat: .pcmFormatInt32, sampleRate: 16_000,
       channels: 1, interleaved: false))
   let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 16))
   buffer.frameLength = 16

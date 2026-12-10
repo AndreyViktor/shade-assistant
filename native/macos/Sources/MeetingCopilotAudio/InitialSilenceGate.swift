@@ -12,20 +12,21 @@ public final class InitialSilenceGate: @unchecked Sendable {
   public func observe(_ buffer: AVAudioPCMBuffer, start: Double) {
     lock.withLock {
       guard firstSignal == nil, !unavailable else { return }
-      guard start.isFinite, buffer.format.sampleRate > 0,
-        let channels = buffer.floatChannelData
-      else {
+      guard start.isFinite, buffer.format.sampleRate > 0 else {
         unavailable = true
         return
       }
-      let stride = buffer.stride
-      for frame in 0..<Int(buffer.frameLength) {
-        for channel in 0..<Int(buffer.format.channelCount) {
-          if channels[channel][frame * stride] != 0 {
-            firstSignal = start + Double(frame) / buffer.format.sampleRate
-            return
-          }
-        }
+      let firstFrame: Int?
+      if let channels = buffer.floatChannelData {
+        firstFrame = firstNonzeroFrame(in: buffer, channels: channels, zero: 0)
+      } else if let channels = buffer.int16ChannelData {
+        firstFrame = firstNonzeroFrame(in: buffer, channels: channels, zero: 0)
+      } else {
+        unavailable = true
+        return
+      }
+      if let firstFrame {
+        firstSignal = start + Double(firstFrame) / buffer.format.sampleRate
       }
     }
   }
@@ -37,4 +38,17 @@ public final class InitialSilenceGate: @unchecked Sendable {
       return end > firstSignal
     }
   }
+}
+
+private func firstNonzeroFrame<Sample: Equatable>(
+  in buffer: AVAudioPCMBuffer, channels: UnsafePointer<UnsafeMutablePointer<Sample>>, zero: Sample
+) -> Int? {
+  let channelCount = Int(buffer.format.channelCount)
+  let stride = buffer.stride
+  for frame in 0..<Int(buffer.frameLength) {
+    for channel in 0..<channelCount where channels[channel][frame * stride] != zero {
+      return frame
+    }
+  }
+  return nil
 }
