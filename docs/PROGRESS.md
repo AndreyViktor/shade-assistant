@@ -1,5 +1,7 @@
 # Estado atual e handoff
 
+**2026-12-10 · T087 reaberta a pedido do usuário.** Executar pelo runner a demonstração offline com falas simuladas, atribuição opcional e nomes editáveis por sessão. Verificar sobreposição, ausência de atribuição e limpeza ao reiniciar. A integração em reuniões reais aguarda validação de qualidade, desempenho e distribuição. [Aceite da T087](TASKS.md).
+
 **2026-12-10 · T038 bloqueada.** Ambiente disponível é macOS e não há implementação Windows executável nem acesso informado a Windows. Disponibilizar máquina Windows com mic e saída e autorizar captura e eventual download do modelo; então implementar e medir a POC. Nenhum critério de captura ou desempenho foi demonstrado. [Verificações e retomada](evidence/tasks/T038.md).
 
 **2026-12-10 · T037 concluída como desenho.** Contratos tipados e matriz de testes Windows definidos sem alterar o MVP Mac; `npm run verify` passou. A configuração ainda precisa de transporte seguro e implementação; T038 requer máquina Windows e autorizações aplicáveis para POC, modelo e captura. [Desenho e limites](evidence/tasks/T037.md).
@@ -18,7 +20,7 @@
 
 **2026-12-09 · T033 concluída.** Soaks mock e Apple local preservados; recuperação de rede limitada por gesto manual na mesma sessão verificada em testes sintéticos offline. A falha/recuperação de rede real não foi ensaiada. [Evidências e limites](evidence/tasks/T033.md).
 
-**2026-12-09 · T086 concluída.** A configuração Core ML avaliada não atingiu as metas de DER, trocas e memória; T087 segue adiada e os termos de distribuição dos pesos permanecem por esclarecer. Reprodução, gates e limites do corpus sintético estão nas [evidências](evidence/tasks/T086.md).
+**2026-12-09 · T086 concluída.** A configuração Core ML avaliada excedeu as metas de DER, trocas e memória. Os termos de distribuição dos pesos permanecem por esclarecer. Reprodução, gates e limites do corpus sintético estão nas [evidências](evidence/tasks/T086.md).
 
 **2026-12-09 · T070 concluída.** Diagnóstico privado com prévia e exportação local, contrato validado e testes offline. Verify passou, e os dois testes Electron passaram no build final em ambiente autorizado. [Evidências e limites](evidence/tasks/T070.md).
 

@@ -21,13 +21,13 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
 | Ferramentas e documentação | **100%** | 13 | 0 | 0 |
-| Transcrição e áudio | **82%** | 14 | 3 | 3 |
+| Transcrição e áudio | **78%** | 14 | 4 | 2 |
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **50%** | 6 | 6 | 2 |
 | Windows futuro | **50%** | 2 | 2 | 0 |
-| **Total ativo** | **86%** | **81** | **13** | **10** |
+| **Total ativo** | **85%** | **81** | **14** | **9** |
 
 ## Fase atual e sequência protegida
 
@@ -58,7 +58,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Especificação da assistência visual | T099 | DONE | 100% | Jornada de captura e critérios para explicação e código em [Assistência a partir de uma captura](PRD.md#45-assistência-a-partir-de-uma-captura). |
 | Pesquisa Windows em paralelo | T103, T104 | DONE | 100% | Sequência T036–T039 liberada independentemente da distribuição macOS. |
 
-## 3. Transcrição e áudio — 82%
+## 3. Transcrição e áudio — 78%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -70,7 +70,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Comparação com Perssua e ajuste do STT | T083, T091 | TODO/DONE | 50% | Filtro para silêncio digital validado na T091; falta comparar os mesmos trechos com Perssua na T083. |
 | Eco com alto-falantes | T084, T100, T085 | DONE / TODO / TODO | 33% | Instrumentação experimental preparada; T100 compara as rotas físicas e T085 oferece controle somente nas rotas aprovadas. [Evidências](evidence/tasks/T084.md). |
 | Distinguir vozes do sistema | T086 | DONE | 100% | Ensaio concluiu que a configuração avaliada não atende às metas; [resultados e limites](evidence/tasks/T086.md). |
-| Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar evidência favorável de qualidade, recursos e distribuição. |
+| Rótulos de orador no painel | T087 | TODO | 0% | Demonstrar rótulos e correção manual com falas simuladas. Uso real depende de qualidade, desempenho e distribuição validados. |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
 
 ## 4. Sugestões de IA e qualidade — 91%
