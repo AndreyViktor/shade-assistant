@@ -139,7 +139,7 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / TODO | 50% | Pesquisa e desenho T036–T037 concluídos; POC e distribuição dependem de implementação, ensaios, ambiente e autorizações. [Fontes](evidence/tasks/T036.md) e [desenho](evidence/tasks/T037.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / BLOCKED / TODO | 50% | Pesquisa e desenho T036–T037 concluídos; T038 aguarda ambiente Windows e autorizações para a POC, da qual T039 depende. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [bloqueio](evidence/tasks/T038.md). |
 
 ## Guardrails de produto
 

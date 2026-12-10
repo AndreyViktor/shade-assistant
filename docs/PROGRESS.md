@@ -1,5 +1,7 @@
 # Estado atual e handoff
 
+**2026-12-10 · T038 bloqueada.** Ambiente disponível é macOS e não há implementação Windows executável nem acesso informado a Windows. Disponibilizar máquina Windows com mic e saída e autorizar captura e eventual download do modelo; então implementar e medir a POC. Nenhum critério de captura ou desempenho foi demonstrado. [Verificações e retomada](evidence/tasks/T038.md).
+
 **2026-12-10 · T037 concluída como desenho.** Contratos tipados e matriz de testes Windows definidos sem alterar o MVP Mac; `npm run verify` passou. A configuração ainda precisa de transporte seguro e implementação; T038 requer máquina Windows e autorizações aplicáveis para POC, modelo e captura. [Desenho e limites](evidence/tasks/T037.md).
 
 **2026-12-10 · T036 concluída como pesquisa documental.** WASAPI e `whisper.cpp` são candidatos fundamentados; permissões, modelos e alternativas têm limites registrados. `verify` passou com Node 26. Nenhuma captura, download de modelo ou medição Windows ocorreu. [Fontes, gates e limites](evidence/tasks/T036.md).
