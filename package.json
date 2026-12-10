@@ -29,7 +29,8 @@
     "verify:swift": "sh scripts/verify-swift.sh",
     "probe:swift": "swift run --package-path native/macos MeetingCopilotCapabilities",
     "build": "electron-vite build",
-    "verify": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:runner && npm run build"
+    "verify": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:runner && npm run build",
+    "package:macos:local": "sh scripts/package-macos-local.sh"
   },
   "dependencies": {
     "react": "19.3.1",

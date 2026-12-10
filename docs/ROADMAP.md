@@ -25,15 +25,15 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
-| Segurança, privacidade e distribuição | **45%** | 5 | 6 | 2 |
+| Segurança, privacidade e distribuição | **50%** | 6 | 6 | 2 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **87%** | **76** | **11** | **14** |
+| **Total ativo** | **88%** | **77** | **11** | **14** |
 
 ## Fase atual e sequência protegida
 
 A T030 sobre visibilidade do painel no compartilhamento está concluída. A T028 tem a captura integrada, mas seu aceite manual foi adiado pelo usuário para permitir o avanço de T084 e T034 em sessões separadas. A T029, análise da imagem e resposta com código quando pertinente, continua aguardando a conclusão de T028. A avaliação retrospectiva com Opik aguarda reuniões reais.
 
-A sequência T058 → T056 → T057 → T027 → T060 → T061 foi concluída. Também estão concluídas a reformulação de Preferências, a escolha de foco por sessão, a simplificação do overlay e os atalhos globais (T074–T077 e T068). A T065 foi aceita para uso local. Os ensaios de prontidão em Mac limpo e após mudança de assinatura seguem em T034. Os critérios e limites de cada entrega estão em [TASKS.md](TASKS.md).
+A sequência T058 → T056 → T057 → T027 → T060 → T061 foi concluída. Também estão concluídas a reformulação de Preferências, a escolha de foco por sessão, a simplificação do overlay e os atalhos globais (T074–T077 e T068). A T065 foi aceita para uso local. Os ensaios de prontidão em Mac limpo e após mudança de assinatura seguem em T102. Os critérios e limites de cada entrega estão em [TASKS.md](TASKS.md).
 
 ## 1. Fundação e arquitetura — 100%
 
@@ -115,15 +115,15 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 
 A T092 grava transcrição final e cartões localmente ao parar uma sessão Apple Local com a cópia habilitada. A opção vem marcada e pode ser desativada por sessão. A avaliação tem finalidade e autorização próprias.
 
-## 7. Segurança, privacidade e distribuição — 42%
+## 7. Segurança, privacidade e distribuição — 50%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
 | Consentimento reversível por sessão | T008 | DONE | 100% | Preservar captura/envio separados e cleanup no stop/revogação. |
 | Baseline Electron + helper | T032 | DONE | 100% | Auditoria e evidências do baseline registradas; distribuição endurecida segue T072. |
-| Prontidão e permissões | T065 | DONE | 100% | Aceita para uso local; ensaios em Mac limpo e após mudança de assinatura permanecem em T034. |
+| Prontidão e permissões | T065 | DONE | 100% | Aceita para uso local; ensaios em Mac limpo e após mudança de assinatura permanecem em T102. |
 | Regressão prolongada | T033 | DONE | 100% | Soaks mock e Apple local aprovados; recuperação manual de rede comprovada sinteticamente, sem ensaio de rede real. [Evidências](evidence/tasks/T033.md). |
-| Pacote macOS | T034 | BLOCKED | 0% | Build Swift bloqueado pelo sandbox do ambiente; retomar build e gates antes de validar Mac limpo e mudança de identidade/TCC. [Evidências](evidence/tasks/T034.md). |
+| Pacote macOS | T034, T102 | DONE / TODO | 50% | Pacote local verificado; assinatura de distribuição, Mac limpo e mudança de identidade/TCC aguardam recursos humanos em T102. [Evidências](evidence/tasks/T034.md). |
 | Diagnóstico privado | T070 | DONE | 100% | Prévia e exportação local sanitizadas, com validação no processo principal. [Evidências e limites](evidence/tasks/T070.md). |
 | Hardening do artefato | T072 | TODO | 0% | Fuses restritos, ASAR íntegro/exclusivo, DevTools/protocolo limitados, nested code assinado e notarização verificada. |
 | Revisão de distribuição | T035 | TODO | 0% | Aceite macOS baseado no pacote endurecido, com evidências da assistência visual registradas em T028 e T029. |

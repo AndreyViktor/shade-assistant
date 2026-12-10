@@ -68,3 +68,9 @@ O diagnóstico fica em memória e só guarda a última tentativa. Pausar limpa o
 - [Padrões de engenharia](docs/ENGINEERING-STANDARDS.md) e [fluxo de trabalho](docs/WORKFLOW.md) — contribuições e validação.
 
 `docs/TASKS.md` é a fonte de estado e aceite; `docs/PROGRESS.md` é o handoff atual. Evidências detalhadas ficam nos documentos especializados ligados por tarefa. `docs/ARCHITECTURE.md` descreve uma proposta, não o status implementado.
+
+## Pacote local de teste no macOS
+
+No Mac com Xcode 26 e Node 26, `npm run package:macos:local` compila o helper e o app e imprime o caminho de um novo `Meeting Copilot.app` em `.release/`. Para verificar o pacote criado neste Mac, execute `MEETING_COPILOT_LOCAL_PACKAGE="/caminho/Meeting Copilot.app" npx playwright test tests/e2e/packaged-local.spec.ts`. O teste abre o app com perfil temporário e consulta prontidão sem iniciar captura.
+
+Este artefato é somente para desenvolvimento local: assinaturas ad hoc não estabelecem identidade estável, o código está fora de ASAR e o pacote não foi notarizado nem validado em Mac limpo. Não distribuir: os ensaios e a assinatura de distribuição continuam em T102 e o hardening em T072. O helper usa as descrições de microfone, áudio do sistema/tela e Speech em seu `Info.plist`, hardened runtime e nenhum entitlement; o host também declara as descrições de uso. As permissões dependem da atribuição TCC observada no Mac e não são concedidas pela assinatura. O pacote não inclui transcritor externo; a disponibilidade de recursos Apple depende do sistema.

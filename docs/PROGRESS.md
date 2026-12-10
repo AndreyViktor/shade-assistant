@@ -1,6 +1,6 @@
 # Estado atual e handoff
 
-**2026-12-09 · T034 bloqueada por ambiente.** SwiftPM falhou ao aplicar seu sandbox durante o build do helper, mesmo com cache em diretório gravável. Nenhum código ou pacote foi alterado; retomar em ambiente que permita build e gates Swift, antes dos ensaios de Mac limpo e identidade/TCC. [Plano, falhas e limites](evidence/tasks/T034.md).
+**2026-12-09 · T034 concluída no escopo local.** Pacote ad hoc abre e consulta prontidão com helper real neste Mac. T102 aguarda Mac limpo e identidade para distribuição e ensaios TCC; T035 e T072 dependem da continuação. [Evidências e limites](evidence/tasks/T034.md).
 
 **2026-12-09 · T101 concluída.** Runner orienta divisão com critérios preservados e permite seguir com tarefas independentes após espera humana registrada, commit e árvore limpa; bloqueios técnicos continuam interrompendo. 26 testes do runner aprovados. A qualidade da divisão e das evidências depende de revisão. [Fluxo e limites](WORKFLOW.md#4-quando-uma-tarefa-falha).
 
