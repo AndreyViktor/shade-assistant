@@ -1,8 +1,8 @@
 # Estado atual e handoff
 
-**2026-12-09 · T084 bloqueada.** Instrumentação experimental de captura simultânea, alinhamento e score por fonte preparada e testada offline; faltam calibração, métricas de reconciliação e ensaios físicos controlados com fones, fonte sintética independente e segundo app. Sem recomendação por rota. [Medições e próxima etapa](evidence/tasks/T084.md).
+**2026-12-09 · T084 concluída no escopo de instrumentação.** Captura simultânea experimental, alinhamento e avaliação por fonte preparados e testados offline. A nova T100 reúne calibração, métricas e ensaios físicos; T085 depende de seus resultados. Nenhuma rota foi aprovada. [Evidências e limites](evidence/tasks/T084.md).
 
-**2026-12-09 · T028 adiada pelo usuário.** A implementação e os testes offline estão preservados; a imagem é descartada localmente e T029 não foi iniciada. Faltam ensaios de teclas físicas e perspectiva de participante, além de confirmar a janela de teclado em apps com múltiplas janelas. Retomar o aceite em sessão dedicada; T084 e T034 podem seguir em sessões separadas. [Evidências e retomada](evidence/tasks/T028.md).
+**2026-12-09 · T028 adiada pelo usuário.** A implementação e os testes offline estão preservados; a imagem é descartada localmente e T029 não foi iniciada. Faltam ensaios de teclas físicas e perspectiva de participante, além de confirmar a janela de teclado em apps com múltiplas janelas. Retomar o aceite em sessão dedicada. [Evidências e retomada](evidence/tasks/T028.md).
 
 **2026-12-09 · T033 concluída.** Soaks mock e Apple local preservados; recuperação de rede limitada por gesto manual na mesma sessão verificada em testes sintéticos offline. A falha/recuperação de rede real não foi ensaiada. [Evidências e limites](evidence/tasks/T033.md).
 

@@ -21,13 +21,13 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
 | Ferramentas e documentação | **100%** | 10 | 0 | 0 |
-| Transcrição e áudio | **81%** | 13 | 3 | 3 |
+| Transcrição e áudio | **82%** | 14 | 3 | 3 |
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **45%** | 5 | 6 | 2 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **87%** | **74** | **11** | **14** |
+| **Total ativo** | **87%** | **75** | **11** | **14** |
 
 ## Fase atual e sequência protegida
 
@@ -57,7 +57,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Higiene documental | T098 | DONE | 100% | Fontes alinhadas, detalhes operacionais consolidados e evidências históricas preservadas. |
 | Especificação da assistência visual | T099 | DONE | 100% | Jornada de captura e critérios para explicação e código em [Assistência a partir de uma captura](PRD.md#45-assistência-a-partir-de-uma-captura). |
 
-## 3. Transcrição e áudio — 81%
+## 3. Transcrição e áudio — 82%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -67,7 +67,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Avaliar e melhorar STT | T057 | DONE | 100% | Avaliação offline e ensaio físico registrados, com limites do corpus. |
 | Corpus multivoz e medição do STT | T082 | DONE | 100% | 12 casos sintéticos. Duas execuções produziram as mesmas contagens por fonte e condição. [Evidências](evidence/tasks/T082.md). |
 | Comparação com Perssua e ajuste do STT | T083, T091 | TODO/DONE | 50% | Filtro para silêncio digital validado na T091; falta comparar os mesmos trechos com Perssua na T083. |
-| Eco com alto-falantes | T084, T085 | TODO | 0% | Comparar bloqueio durante reprodução e cancelamento acústico no Mac. Oferecer controle nas rotas validadas. |
+| Eco com alto-falantes | T084, T100, T085 | DONE / TODO / TODO | 33% | Instrumentação experimental preparada; T100 compara as rotas físicas e T085 oferece controle somente nas rotas aprovadas. [Evidências](evidence/tasks/T084.md). |
 | Distinguir vozes do sistema | T086 | DONE | 100% | Ensaio concluiu que a configuração avaliada não atende às metas; [resultados e limites](evidence/tasks/T086.md). |
 | Rótulos de orador no painel | T087 | DEFERRED | — | Aguardar evidência favorável de qualidade, recursos e distribuição. |
 | STT remoto e troca de idiomas | T016, T026 | DEFERRED | — | Só reativar com decisão de produto, custo e consentimento. |
