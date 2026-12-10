@@ -87,8 +87,10 @@ describe('session readiness center', () => {
         'microphone',
       ),
     );
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Nenhuma captura foi iniciada; rechecque',
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Nenhuma captura foi iniciada; rechecque',
+      ),
     );
     expect(api.getReadiness).toHaveBeenCalledOnce();
   });

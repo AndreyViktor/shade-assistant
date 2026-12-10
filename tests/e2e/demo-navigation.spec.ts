@@ -85,6 +85,8 @@ test('DEMO stays in diagnostics across preferences, keyboard navigation and sess
       win.setSize(640, 480);
       win.webContents.setZoomFactor(2);
     });
+    // Native window resizing and renderer zoom settle asynchronously.
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(320);
     const resume = page.getByRole('button', { name: 'Retomar' });
     await resume.focus();
     await expect(resume).toBeInViewport();
