@@ -2,7 +2,7 @@
 
 **2026-12-10 · T087 concluída no escopo da DEMO.** Rótulos e nomes por sessão, troca de orador, sobreposição, fallback e reinício limpo validados. `verify` com Node 26, `verify:swift` e os três smokes Electron offline passaram na nova sessão. A revisão não exigiu novas alterações de código/testes. O uso real continua condicionado à comprovação de qualidade, desempenho e distribuição dos pesos. [Aceite e limites](evidence/tasks/T087.md).
 
-**2026-12-10 · T038 bloqueada.** Ambiente disponível é macOS e não há implementação Windows executável nem acesso informado a Windows. Disponibilizar máquina Windows com mic e saída e autorizar captura e eventual download do modelo; então implementar e medir a POC. Nenhum critério de captura ou desempenho foi demonstrado. [Verificações e retomada](evidence/tasks/T038.md).
+**2026-12-10 · T038 bloqueada; sonda WASAPI preservada.** Compilação e testes offline passaram, sem abrir endpoints. A suíte geral Windows não passou; o aceite offline não foi separado em tarefa concluída. Corrigir as incompatibilidades dos gates; para a POC real, obter autorização para ensaiar mic/loopback com áudio de teste e disponibilizar ou baixar modelo autorizado. T039 continua dependente de T038. [Evidências e retomada](evidence/tasks/T038.md).
 
 **2026-12-10 · T037 concluída como desenho.** Contratos tipados e matriz de testes Windows definidos sem alterar o MVP Mac; `npm run verify` passou. A configuração ainda precisa de transporte seguro e implementação; T038 requer máquina Windows e autorizações aplicáveis para POC, modelo e captura. [Desenho e limites](evidence/tasks/T037.md).
 
