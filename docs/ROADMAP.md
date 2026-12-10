@@ -1,6 +1,6 @@
 # Roadmap por áreas — Meeting Copilot
 
-**Atualizado:** 2026-12-09. **Fonte de verdade:** [TASKS.md](TASKS.md).
+**Atualizado:** 2026-12-10. **Fonte de verdade:** [TASKS.md](TASKS.md).
 
 O produto evolui de uma base local e segura para transcrição confiável, assistência avaliada, resultados estruturados, fluxos de reunião reutilizáveis e distribuição macOS endurecida. Marcos e percentuais representam escopo verificável, não estimativas de data.
 
@@ -26,8 +26,8 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **50%** | 6 | 6 | 2 |
-| Windows futuro | **0%** | 0 | 4 | 0 |
-| **Total ativo** | **84%** | **79** | **15** | **10** |
+| Windows futuro | **25%** | 1 | 3 | 0 |
+| **Total ativo** | **85%** | **80** | **14** | **10** |
 
 ## Fase atual e sequência protegida
 
@@ -135,11 +135,11 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.
 
-## 8. Windows futuro — 0%
+## 8. Windows futuro — 25%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | TODO | 0% | Sequência liberada em paralelo à T035, preservadas dependências e autorizações. Direção em [D023](DECISIONS.md#decisões-confirmadas) e [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / TODO | 25% | Pesquisa documental T036 concluída; T037 pode desenhar contratos. POC e distribuição dependem de ensaios, ambiente e autorizações. [Fontes e limites](evidence/tasks/T036.md); direção em [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md). |
 
 ## Guardrails de produto
 
