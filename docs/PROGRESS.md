@@ -1,6 +1,6 @@
 # Estado atual e handoff
 
-**2026-12-10 · Pesquisa Windows liberada.** Por decisão do usuário, T036 não depende mais da T035 e pode começar em paralelo; T037–T039 continuam adiadas. A pesquisa não comprova suporte nem autoriza instalação ou download de modelos. [Backlog](TASKS.md).
+**2026-12-10 · Sequência Windows liberada.** O usuário solicitou T036–T039 pelo runner, em ordem de dependências e em paralelo à distribuição macOS. A POC requer Windows; custos, permissões privilegiadas e downloads de modelos seguem sujeitos às autorizações aplicáveis. [Backlog](TASKS.md).
 
 **2026-12-09 · T034 concluída no escopo local.** Pacote ad hoc abre e consulta prontidão com helper real neste Mac. T102 aguarda Mac limpo e identidade para distribuição e ensaios TCC; T035 e T072 dependem da continuação. [Evidências e limites](evidence/tasks/T034.md).
 

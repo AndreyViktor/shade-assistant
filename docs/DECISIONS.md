@@ -24,7 +24,7 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 
 - **D022 (2026-11-24):** para o uso local privado, o usuário aceitou os gates e evidências existentes de T065 e transferiu para T034 os ensaios de prontidão em Mac limpo e após mudança real da identidade/assinatura. Esses ensaios devem ocorrer antes da entrega do pacote a desenvolvedores confiáveis. A decisão não declara que eles ocorreram nem altera os requisitos de assinatura/notarização de distribuição.
 
-- **D023 (2026-12-08; atualizado em 2026-12-10):** `whisper.cpp` é a direção selecionada para STT local no Windows. Por decisão do usuário, a pesquisa T036 pode ocorrer em paralelo à T035; T037–T039 permanecem adiadas. Racional e limites em [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md).
+- **D023 (2026-12-08; atualizado em 2026-12-10):** `whisper.cpp` é a direção selecionada para STT local no Windows. Por decisão do usuário, T036–T039 podem ocorrer em paralelo à T035, observadas suas dependências e autorizações aplicáveis. Racional e limites em [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md).
 
 - **D024 (2026-12-08).** Na primeira versão da assistência visual, o atalho captura a janela ativa. Todos os perfis analisam a imagem de acordo com seu objetivo. Um exercício sem indicação de linguagem no enunciado, editor ou conversa recebe solução em TypeScript. [Jornada e exemplos de aceite](PRD.md#45-assistência-a-partir-de-uma-captura).
 

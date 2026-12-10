@@ -31,4 +31,4 @@ Esta decisão não seleciona um modelo/tamanho, API de captura, estratégia de s
 
 `whisper.cpp` oferece uma base nativa e offline com modelos Whisper multilíngues, mas não garante por si só transcrição contínua com parciais estáveis nem captura do áudio do sistema. Chunking, reconciliação, captura e experiência ao vivo continuam trabalho do projeto. Nenhuma medição real em Windows foi realizada por esta decisão.
 
-Atualização de 2026-12-10: por decisão do usuário, a pesquisa T036 pode ocorrer em paralelo à T035 e está `TODO`; T037–T039 permanecem `DEFERRED`. A liberação da pesquisa não autoriza iniciar POC, instalar dependências, baixar modelos ou alterar o MVP macOS. Ver [TASKS.md](../TASKS.md) e [ROADMAP.md](../ROADMAP.md).
+Atualização de 2026-12-10: por decisão do usuário, T036–T039 podem ocorrer em paralelo à T035, observando suas dependências. POC depende de máquina Windows; instalação privilegiada, custos e download de modelos exigem as autorizações aplicáveis. Ver [TASKS.md](../TASKS.md) e [ROADMAP.md](../ROADMAP.md).
