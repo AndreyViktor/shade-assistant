@@ -14,8 +14,10 @@ import shutil
 import subprocess
 import sys
 
-TASK_ROW = re.compile(r"^\|\s*(T\d{3})\s*\|\s*(TODO|IN_PROGRESS|BLOCKED|DONE|DEFERRED)\s*\|\s*([^|]*)\|", re.M)
+TASK_ROW = re.compile(r"^\|\s*(T\d{3})\s*\|\s*(TODO|IN_PROGRESS|BLOCKED|DONE|DEFERRED)\s*\|\s*([^|]*)\|([^\n]*)", re.M)
 TASK_ID = re.compile(r"T\d{3}")
+HUMAN_WAIT = re.compile(r"\[AGUARDA_HUMANO\]\s+[^|\s]")
+SPLIT = re.compile(r"\[CONTINUA:(T\d{3})\]")
 
 
 @dataclass(frozen=True)
@@ -23,17 +25,21 @@ class Task:
     id: str
     state: str
     dependencies: tuple[str, ...]
+    human_wait: bool = False
+    continuation: str | None = None
 
 
 def parse_tasks(markdown: str) -> list[Task]:
-    return [Task(match.group(1), match.group(2), tuple(TASK_ID.findall(match.group(3))))
+    return [Task(match.group(1), match.group(2), tuple(TASK_ID.findall(match.group(3))),
+                 bool(HUMAN_WAIT.search(match.group(4))),
+                 split.group(1) if (split := SPLIT.search(match.group(4))) else None)
             for match in TASK_ROW.finditer(markdown)]
 
 
 def eligible_task(tasks: list[Task]) -> Task | None:
     status = {item.id: item.state for item in tasks}
     for task in tasks:
-        if task.state == "TODO" and all(status.get(dep) == "DONE" for dep in task.dependencies):
+        if task.state == "TODO" and not task.human_wait and all(status.get(dep) == "DONE" for dep in task.dependencies):
             return task
     return None
 
@@ -63,10 +69,11 @@ def validate_selection(tasks: list[Task], selected: list[str]) -> None:
 
 
 def check_pending_tasks(tasks: list[Task]) -> None:
-    pending = [task.id for task in tasks if task.state in {"IN_PROGRESS", "BLOCKED"}]
+    pending = [task.id for task in tasks if task.state == "IN_PROGRESS" or
+               (task.state == "BLOCKED" and not task.human_wait)]
     if pending:
         raise RuntimeError(
-            f"Há tarefas IN_PROGRESS/BLOCKED ({', '.join(pending)}): "
+            f"Há tarefas IN_PROGRESS/BLOCKED sem espera humana ({', '.join(pending)}): "
             "revisar e resolver antes de iniciar outra."
         )
 
@@ -118,6 +125,17 @@ def make_prompt(task: Task) -> str:
     NÃO marque DONE sem evidências reais. Registre estado e aceite em docs/TASKS.md;
     mantenha em docs/PROGRESS.md somente resultados/limites essenciais e próximo passo.
     Ponha evidências detalhadas em arquivos especializados e ligue-os pela tarefa.
+    Se o aceite depender de intervenção humana, primeiro faça todo o trabalho independente
+    autorizado. Se houver entrega autônoma comprovada e separável, divida a tarefa:
+    marque DONE apenas a parte entregue, crie uma nova TODO para TODOS os critérios
+    restantes, inclua [CONTINUA:Txxx] na linha original usando o novo ID e registre
+    [AGUARDA_HUMANO] seguido da ação na continuação, e redirecione
+    TODAS as dependências que exigem o resultado completo à nova tarefa. Registre plano,
+    limitações, evidências e atualize roadmap e handoff. Não afirme conclusão total.
+    Se não houver parte concluída separável, registre BLOCKED com [AGUARDA_HUMANO] e
+    o próximo passo concreto na linha do backlog. Em ambos os casos faça commit local
+    com o ID original e deixe a árvore limpa. Nunca use esse marcador para erros,
+    testes falhos, recusa de aprovação, problemas Git ou falhas de segurança.
     Se os critérios passarem, marque {task.id} DONE em docs/TASKS.md; faça commit local
     contendo as mudanças de código, testes e documentos, com {task.id} no título.
     Esta execução usa workspace-write com --approve-for-me. O diretório .git
@@ -126,9 +144,27 @@ def make_prompt(task: Task) -> str:
     decide a autorização; não altere permissões, locks ou regras para contorná-la.
     Se a aprovação for negada ou indisponível, registre o motivo e BLOCKED, e pare.
     Nunca faça push, deploy, instalação privilegiada, bypass de sandbox nem habilite
-    gastos/chaves sem autorização. Se bloquear, registre BLOCKED e encerre.
+    gastos/chaves sem autorização. Para outros bloqueios, registre BLOCKED e encerre.
     Depois do commit local de {task.id}, ENCERRE: NÃO comece a próxima tarefa.
     """
+
+
+def validate_split(before: list[Task], after: list[Task], task_id: str) -> None:
+    old = {task.id: task for task in before}
+    new = {task.id: task for task in after}
+    task = new[task_id]
+    if not task.continuation:
+        return
+    follow = new.get(task.continuation)
+    if (task.continuation in old or follow is None or follow.state != "TODO" or not follow.human_wait or
+            task_id not in follow.dependencies):
+        raise RuntimeError(f"{task_id}: continuação inválida ou não é TODO dependente da tarefa original.")
+    # Conservative: all existing unfinished dependents must await the remaining scope.
+    for prior in before:
+        if prior.state in {"TODO", "BLOCKED", "DEFERRED"} and task_id in prior.dependencies:
+            current = new.get(prior.id)
+            if current is None or follow.id not in current.dependencies:
+                raise RuntimeError(f"{prior.id}: dependência da continuação {follow.id} não registrada.")
 
 
 def run(root: Path, maximum: int, dry_run: bool, selected: list[str] | None = None) -> int:
@@ -153,22 +189,40 @@ def run(root: Path, maximum: int, dry_run: bool, selected: list[str] | None = No
     if not shutil.which("git"):
         raise RuntimeError("Git não encontrado no PATH.")
     check_codex_approval_support()
-    for index in range(1, maximum + 1):
+    initial = parse_tasks(task_file.read_text(encoding="utf-8"))
+    check_pending_tasks(initial)
+    existing_wait = [task.id for task in initial if task.state == "BLOCKED" and task.human_wait]
+    if existing_wait:
+        print(f"Aguardando intervenção humana: {', '.join(existing_wait)}.", flush=True)
+    if selected is not None:
+        validate_selection(initial, selected)
+    waiting: list[str] = []
+    skipped: list[str] = []
+    index = 0
+    cursor = 0
+    while index < maximum:
         check_clean_git(root)
         tasks = parse_tasks(task_file.read_text(encoding="utf-8"))
         check_pending_tasks(tasks)
-        remaining = selected[index - 1:] if selected is not None else None
-        if remaining is not None:
-            if not remaining:
-                print("Lista de tarefas concluída. Fim do ciclo.")
-                return 0
-            validate_selection(tasks, remaining)
-            task = next(item for item in tasks if item.id == remaining[0])
+        if selected is not None:
+            if cursor >= len(selected):
+                break
+            task_id = selected[cursor]
+            cursor += 1
+            by_id = {item.id: item for item in tasks}
+            task = by_id.get(task_id)
+            if task is None or task.state != "TODO":
+                raise RuntimeError(f"{task_id}: estado alterado inesperadamente durante o ciclo.")
+            missing = [dep for dep in task.dependencies if dep not in by_id or by_id[dep].state != "DONE"]
+            if missing:
+                skipped.append(f"{task.id} (depende de {', '.join(missing)})")
+                print(f"{task.id}: aguardando dependências {', '.join(missing)}.", flush=True)
+                continue
         else:
             task = eligible_task(tasks)
         if task is None:
-            print("Nenhuma tarefa TODO elegível. Fim do ciclo.")
-            return 0
+            break
+        index += 1
         print(f"\n[{index}/{maximum}] Nova sessão Codex para {task.id}", flush=True)
         before = git(root, "rev-parse", "HEAD")
         # --approve-for-me selects workspace-write itself; CLI rejects --sandbox alongside it.
@@ -179,7 +233,7 @@ def run(root: Path, maximum: int, dry_run: bool, selected: list[str] | None = No
         updated_tasks = parse_tasks(task_file.read_text(encoding="utf-8"))
         check_pending_tasks(updated_tasks)
         updated = {t.id: t.state for t in updated_tasks}
-        if updated.get(task.id) != "DONE":
+        if updated.get(task.id) not in {"DONE", "BLOCKED"}:
             raise RuntimeError(f"{task.id} terminou como {updated.get(task.id)!r}; corrigir ou tratar bloqueio. Parado.")
         after = git(root, "rev-parse", "HEAD")
         if before == after:
@@ -188,8 +242,20 @@ def run(root: Path, maximum: int, dry_run: bool, selected: list[str] | None = No
         if not any(task.id in message for message in messages):
             raise RuntimeError(f"{task.id} não aparece no título de commit. Parado.")
         check_clean_git(root)
-        print(f"{task.id}: DONE, commit local {after[:8]} verificado. Contexto encerrado.", flush=True)
-    print("Limite de tarefas atingido. Revise os commits antes de continuar.")
+        if updated[task.id] == "DONE":
+            validate_split(tasks, updated_tasks, task.id)
+            current = next(item for item in updated_tasks if item.id == task.id)
+            if current.continuation:
+                waiting.append(f"{task.id} → {current.continuation}")
+            print(f"{task.id}: DONE, commit local {after[:8]} verificado. Contexto encerrado.", flush=True)
+        else:
+            waiting.append(task.id)
+            print(f"{task.id}: aguardando intervenção humana; commit {after[:8]} verificado.", flush=True)
+    if waiting or skipped:
+        print(f"Pendências: aguardam ação humana: {', '.join(waiting) or 'nenhuma'}; "
+              f"dependências: {', '.join(skipped) or 'nenhuma'}.")
+        return 2
+    print("Ciclo concluído. Revise os commits antes de continuar.")
     return 0
 
 

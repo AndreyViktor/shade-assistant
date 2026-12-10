@@ -20,14 +20,14 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Área evolutiva | Progresso ativo | DONE | Ativas não concluídas | DEFERRED |
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
-| Ferramentas e documentação | **100%** | 10 | 0 | 0 |
+| Ferramentas e documentação | **100%** | 11 | 0 | 0 |
 | Transcrição e áudio | **82%** | 14 | 3 | 3 |
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **45%** | 5 | 6 | 2 |
 | Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **87%** | **75** | **11** | **14** |
+| **Total ativo** | **87%** | **76** | **11** | **14** |
 
 ## Fase atual e sequência protegida
 
@@ -50,7 +50,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
 | Gates locais e CI básico | T002 | DONE | 100% | Manter lint, formato, tipos, testes e build. |
-| Runner com tarefas/sessões isoladas | T044 | DONE | 100% | Uma tarefa por sessão e commit local verificável. |
+| Runner com tarefas/sessões isoladas | T044, T101 | DONE | 100% | Uma tarefa por sessão; divisão rastreável e continuidade de tarefas independentes após espera humana registrada. |
 | Roadmap e evidências rastreáveis | T059, T062, T063, T073 | DONE | 100% | Manter áreas, definições e percentuais derivados do backlog em cada mudança de estado/escopo. |
 | Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
 | Plano de avaliação com Opik | T093 | DONE | 100% | Inventário do que pode ser reaproveitado, protocolo e aceite da POC textual. [Plano e fontes](evidence/tasks/T093.md). |

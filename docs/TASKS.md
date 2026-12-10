@@ -191,6 +191,12 @@ Planejado após o relato de uso real: transcrição precisa permanecer visível 
 | --- | --- | --- | --- | --- |
 | T100 | TODO | T084 | Comparar supressão do mic e cancelamento acústico Apple nas rotas físicas | Completar calibração de relógios/canais e métricas de reconciliação; comparar controle T056, supressão e Voice Processing em Mac autorizado, com outro app, alto-falantes e fones. Medir eco, fala local perdida dentro e fora de sobreposição, retomada, alinhamento temporal e efeito no áudio da chamada; documentar condições, limites e recomendação por rota. Se nenhuma rota passar, preservar a política atual. [Preparação e limites](evidence/tasks/T084.md). |
 
+## M22 — Continuidade do runner
+
+| ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
+| --- | --- | --- | --- | --- |
+| T101 | DONE | T044 | Permitir continuidade segura após bloqueio humano e orientar divisão de tarefas | Runner exige marcador com ação, commit e árvore limpa; verifica continuação e redirecionamento, pula dependentes e relata pendências. Falhas técnicas e recusas interrompem; seleção automática não relança continuação aguardando pessoa. 26 testes do runner e gates gerais aprovados; mérito da divisão requer revisão. [Fluxo e limites](WORKFLOW.md#4-quando-uma-tarefa-falha). |
+
 ## Critérios gerais
 
 Uma tarefa só pode ser `DONE` quando cumprir seus critérios específicos e os gates aplicáveis definidos em [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md), com resultados e limitações registrados na própria linha ou em evidência especializada linkada. [PROGRESS.md](PROGRESS.md) mantém apenas o snapshot/handoff atual; o histórico antigo está em [PROGRESS-HISTORY.md](PROGRESS-HISTORY.md). Regras técnicas globais estão em [AGENTS.md](../AGENTS.md) e o fluxo de sessão/Git está em [WORKFLOW.md](WORKFLOW.md).

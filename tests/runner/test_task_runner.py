@@ -256,6 +256,88 @@ class RunnerTests(unittest.TestCase):
             self.simulate(dirty, maximum=2)
         self.assertEqual(len(self.launches), 1)
 
+    def test_human_wait_continues_independent_and_skips_dependent(self):
+        self.add_independent_chain()
+
+        def block_then_complete(number):
+            if number == 1:
+                self.state("T001", "BLOCKED")
+                text = self.task_file.read_text().replace("first | evidence", "first | [AGUARDA_HUMANO] conectar fones")
+                self.task_file.write_text(text)
+                self.commit("docs(T001): aguardar fones")
+            else:
+                self.state("T040", "DONE")
+                self.commit("feat(T040): complete")
+            return 0
+
+        result, output = self.simulate(block_then_complete, maximum=3, selected=["T001", "T002", "T040"])
+        self.assertEqual(result, 2)
+        self.assertEqual(len(self.launches), 2)
+        self.assertIn("T002: aguardando dependências T001", output)
+        self.assertIn("T040: DONE", output)
+        self.assertIn("aguardam ação humana: T001", output)
+
+    def test_existing_human_wait_does_not_block_independent_selection(self):
+        self.add_independent_chain()
+        self.state("T001", "BLOCKED")
+        self.task_file.write_text(self.task_file.read_text().replace("first | evidence", "first | [AGUARDA_HUMANO] fones"))
+        self.commit("docs(T001): aguardando")
+        self.simulate(maximum=1, dry_run=True, selected=["T040"])
+        self.simulate(self.complete_selected, maximum=1, selected=["T040"])
+        self.assertEqual(len(self.launches), 1)
+        with self.assertRaisesRegex(RuntimeError, "dependências pendentes"):
+            self.simulate(dry_run=True, selected=["T002"])
+
+    def test_human_wait_requires_commit_and_clean_tree(self):
+        def no_commit(_):
+            self.state("T001", "BLOCKED")
+            self.task_file.write_text(self.task_file.read_text().replace("first | evidence", "first | [AGUARDA_HUMANO] fones"))
+            return 0
+        with self.assertRaisesRegex(RuntimeError, "sem commit"):
+            self.simulate(no_commit, maximum=2)
+        self.assertEqual(len(self.launches), 1)
+
+    def test_split_rewires_dependents_and_skips_them(self):
+        def split(_):
+            self.state("T001", "DONE")
+            text = self.task_file.read_text().replace("first | evidence", "first | [CONTINUA:T050] residual")
+            text = text.replace("| T002 | TODO | T001 |", "| T002 | TODO | T050 |")
+            self.task_file.write_text(text + "| T050 | TODO | T001 | human tests | [AGUARDA_HUMANO] fones |\n")
+            self.commit("feat(T001): split")
+            return 0
+        result, output = self.simulate(split, maximum=2, selected=["T001", "T002"])
+        self.assertEqual(result, 2)
+        self.assertEqual(len(self.launches), 1)
+        self.assertIn("T002: aguardando dependências T050", output)
+
+    def test_split_with_unrewired_dependency_stops(self):
+        def unsafe_split(_):
+            self.state("T001", "DONE")
+            text = self.task_file.read_text().replace("first | evidence", "first | [CONTINUA:T050] residual")
+            self.task_file.write_text(text + "| T050 | TODO | T001 | human tests | [AGUARDA_HUMANO] fones |\n")
+            self.commit("feat(T001): unsafe split")
+            return 0
+        with self.assertRaisesRegex(RuntimeError, "dependência da continuação"):
+            self.simulate(unsafe_split, maximum=2, selected=["T001", "T002"])
+        self.assertEqual(len(self.launches), 1)
+
+    def test_automatic_selection_skips_human_continuation(self):
+        self.state("T001", "DONE")
+        self.state("T002", "DONE")
+        self.task_file.write_text(self.task_file.read_text() + "| T050 | TODO | T001 | human tests | [AGUARDA_HUMANO] fones |\n")
+        self.commit("record continuation")
+        _, output = self.simulate(dry_run=True)
+        self.assertIn("Nenhuma tarefa elegível", output)
+        _, output = self.simulate(dry_run=True, selected=["T050"])
+        self.assertIn("T050", output)
+
+    def test_marker_without_action_does_not_allow_continuation(self):
+        self.state("T001", "BLOCKED")
+        self.task_file.write_text(self.task_file.read_text().replace("first | evidence", "first | [AGUARDA_HUMANO]"))
+        self.commit("record empty marker")
+        with self.assertRaisesRegex(RuntimeError, "IN_PROGRESS/BLOCKED"):
+            self.simulate(dry_run=True)
+
 
 if __name__ == "__main__":
     unittest.main()
