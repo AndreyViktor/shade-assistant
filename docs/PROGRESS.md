@@ -1,6 +1,8 @@
 # Estado atual e handoff
 
-**2026-12-10 · T036 concluída como pesquisa documental.** WASAPI e `whisper.cpp` são candidatos fundamentados; permissões, modelos e alternativas têm limites registrados. `verify` passou com Node 26. Nenhuma captura, download de modelo ou medição Windows ocorreu; T037 pode desenhar contratos e T038 exige ensaios reais autorizados. [Fontes, gates e limites](evidence/tasks/T036.md).
+**2026-12-10 · T037 concluída como desenho.** Contratos tipados e matriz de testes Windows definidos sem alterar o MVP Mac; `npm run verify` passou. A configuração ainda precisa de transporte seguro e implementação; T038 requer máquina Windows e autorizações aplicáveis para POC, modelo e captura. [Desenho e limites](evidence/tasks/T037.md).
+
+**2026-12-10 · T036 concluída como pesquisa documental.** WASAPI e `whisper.cpp` são candidatos fundamentados; permissões, modelos e alternativas têm limites registrados. `verify` passou com Node 26. Nenhuma captura, download de modelo ou medição Windows ocorreu. [Fontes, gates e limites](evidence/tasks/T036.md).
 
 **2026-12-10 · Sequência Windows liberada.** O usuário solicitou T036–T039 pelo runner, em ordem de dependências e em paralelo à distribuição macOS. A POC requer Windows; custos, permissões privilegiadas e downloads de modelos seguem sujeitos às autorizações aplicáveis. [Backlog](TASKS.md).
 

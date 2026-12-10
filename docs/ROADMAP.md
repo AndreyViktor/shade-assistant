@@ -26,8 +26,8 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **50%** | 6 | 6 | 2 |
-| Windows futuro | **25%** | 1 | 3 | 0 |
-| **Total ativo** | **85%** | **80** | **14** | **10** |
+| Windows futuro | **50%** | 2 | 2 | 0 |
+| **Total ativo** | **86%** | **81** | **13** | **10** |
 
 ## Fase atual e sequência protegida
 
@@ -135,11 +135,11 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.
 
-## 8. Windows futuro — 25%
+## 8. Windows futuro — 50%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / TODO | 25% | Pesquisa documental T036 concluída; T037 pode desenhar contratos. POC e distribuição dependem de ensaios, ambiente e autorizações. [Fontes e limites](evidence/tasks/T036.md); direção em [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / TODO | 50% | Pesquisa e desenho T036–T037 concluídos; POC e distribuição dependem de implementação, ensaios, ambiente e autorizações. [Fontes](evidence/tasks/T036.md) e [desenho](evidence/tasks/T037.md). |
 
 ## Guardrails de produto
 
