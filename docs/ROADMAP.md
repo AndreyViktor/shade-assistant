@@ -123,7 +123,7 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 | Baseline Electron + helper | T032 | DONE | 100% | Auditoria e evidências do baseline registradas; distribuição endurecida segue T072. |
 | Prontidão e permissões | T065 | DONE | 100% | Aceita para uso local; ensaios em Mac limpo e após mudança de assinatura permanecem em T034. |
 | Regressão prolongada | T033 | DONE | 100% | Soaks mock e Apple local aprovados; recuperação manual de rede comprovada sinteticamente, sem ensaio de rede real. [Evidências](evidence/tasks/T033.md). |
-| Pacote macOS | T034 | TODO | 0% | Incluir e assinar helper próprio; validar Mac limpo e mudança de identidade/TCC antes de entregar o pacote. |
+| Pacote macOS | T034 | BLOCKED | 0% | Build Swift bloqueado pelo sandbox do ambiente; retomar build e gates antes de validar Mac limpo e mudança de identidade/TCC. [Evidências](evidence/tasks/T034.md). |
 | Diagnóstico privado | T070 | DONE | 100% | Prévia e exportação local sanitizadas, com validação no processo principal. [Evidências e limites](evidence/tasks/T070.md). |
 | Hardening do artefato | T072 | TODO | 0% | Fuses restritos, ASAR íntegro/exclusivo, DevTools/protocolo limitados, nested code assinado e notarização verificada. |
 | Revisão de distribuição | T035 | TODO | 0% | Aceite macOS baseado no pacote endurecido, com evidências da assistência visual registradas em T028 e T029. |
