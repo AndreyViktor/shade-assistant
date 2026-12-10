@@ -20,14 +20,14 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Área evolutiva | Progresso ativo | DONE | Ativas não concluídas | DEFERRED |
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
-| Ferramentas e documentação | **100%** | 11 | 0 | 0 |
+| Ferramentas e documentação | **100%** | 12 | 0 | 0 |
 | Transcrição e áudio | **82%** | 14 | 3 | 3 |
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **50%** | 6 | 6 | 2 |
-| Windows futuro | **—** | 0 | 0 | 4 |
-| **Total ativo** | **88%** | **77** | **11** | **14** |
+| Windows futuro | **0%** | 0 | 1 | 3 |
+| **Total ativo** | **87%** | **78** | **12** | **13** |
 
 ## Fase atual e sequência protegida
 
@@ -56,6 +56,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Plano de avaliação com Opik | T093 | DONE | 100% | Inventário do que pode ser reaproveitado, protocolo e aceite da POC textual. [Plano e fontes](evidence/tasks/T093.md). |
 | Higiene documental | T098 | DONE | 100% | Fontes alinhadas, detalhes operacionais consolidados e evidências históricas preservadas. |
 | Especificação da assistência visual | T099 | DONE | 100% | Jornada de captura e critérios para explicação e código em [Assistência a partir de uma captura](PRD.md#45-assistência-a-partir-de-uma-captura). |
+| Pesquisa Windows em paralelo | T103 | DONE | 100% | T036 liberada independentemente da distribuição macOS. |
 
 ## 3. Transcrição e áudio — 82%
 
@@ -134,11 +135,11 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.
 
-## 8. Windows futuro — DEFERRED
+## 8. Windows futuro — 0%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DEFERRED | — | Direção em [D023](DECISIONS.md#decisões-confirmadas) e justificativa em [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md); retomar após T035 e autorização explícita. |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | TODO / DEFERRED | 0% | Pesquisa T036 liberada em paralelo à T035; arquitetura, POC e distribuição permanecem adiadas. Direção em [D023](DECISIONS.md#decisões-confirmadas) e [ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md). |
 
 ## Guardrails de produto
 

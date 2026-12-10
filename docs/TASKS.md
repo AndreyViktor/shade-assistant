@@ -42,11 +42,11 @@
 | T034 | DONE | T033 | **Montar pacote macOS local com helper Swift próprio** | [CONTINUA:T102] Pacote local ad hoc inclui helper Swift, descrições de permissões e documentação; verificação de assinatura e smoke de inicialização/prontidão neste Mac aprovados. Não é distribuição; Mac limpo, identidade e demais critérios originais continuam em T102. [Evidências](evidence/tasks/T034.md). |
 | T035 | TODO   | T033,T102,T072      | Revisão dos critérios de aceite e documentação da distribuição macOS                                                                                                       | Checklist com evidências reais do núcleo local, gates, pacote endurecido, permissões, assinatura/notarização, riscos e limitações; registrar separadamente as evidências da assistência visual, da proteção do overlay e do Windows. |
 
-## M6 — Windows futuro (direção técnica selecionada; execução ainda adiada)
+## M6 — Windows (pesquisa liberada; implementação posterior)
 
 | ID   | Estado   | Depende de | Implementação                                                                       | Critério de aceite/evidência                                                                                    |
 | ---- | -------- | ---------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| T036 | DEFERRED | T035       | Pesquisar APIs Windows para mic/system (ex.: WASAPI loopback) e STT local; direção escolhida: `whisper.cpp` ([ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md)) | Registrar compatibilidade, privacidade, permissões, licenças/download de modelos e alternativas; estimativas não substituem medições em Windows. Não executar antes de T035. |
+| T036 | TODO | — | Pesquisar APIs Windows para mic/system (ex.: WASAPI loopback) e STT local; direção escolhida: `whisper.cpp` ([ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md)) | Registrar compatibilidade, privacidade, permissões, licenças/download de modelos e alternativas; estimativas não substituem medições em Windows. Pesquisa pode ocorrer em paralelo à T035. |
 | T037 | DEFERRED | T036       | Desenhar `WindowsTranscriptionProvider` e abstrações multiplataforma                                | Contratos tipados e plano de testes Windows, sem alterar o MVP Mac; sujeito à conclusão de T036.                 |
 | T038 | DEFERRED | T037       | POC real no Windows com duas fontes e idiomas alvo                                  | Medir captura mic/system, qualidade/latência e recursos em máquina Windows; registrar limitações.               |
 | T039 | DEFERRED | T038       | Planejamento de empacotamento, distribuição e paridade                              | Critérios de release Windows, testes e segurança; validar licenças/assets; execução exige aprovação do usuário.  |
@@ -202,6 +202,12 @@ Planejado após o relato de uso real: transcrição precisa permanecer visível 
 | ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
 | --- | --- | --- | --- | --- |
 | T102 | TODO | T034 | Concluir aceite do pacote macOS para distribuição | [AGUARDA_HUMANO] Disponibilizar Mac limpo e identidade Developer ID válida, além das autorizações necessárias para os ensaios. Assinar app e todo código aninhado de dentro para fora com mesma identidade estável, hardened runtime e timestamp seguro; verificar assinaturas, notarização e staple; documentar permissões e entitlements mínimos. Em Mac limpo, demonstrar inicialização e transcrição local sem transcritor externo, verificar prontidão e atribuição TCC; repetir prontidão e TCC após mudança real de identidade/assinatura. Registrar condições, resultados e limites antes de entregar a desenvolvedores confiáveis, conforme D022 e ADR 0029. T072 conserva hardening e auditoria final. [Preparação](evidence/tasks/T034.md). |
+
+## M23 — Planejamento Windows em paralelo
+
+| ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
+| --- | --- | --- | --- | --- |
+| T103 | DONE | — | Liberar pesquisa Windows independente da distribuição macOS | Dependência T036→T035 removida por decisão do usuário; T036 em TODO, demais etapas Windows permanecem adiadas. Decisão, instruções e roadmap alinhados. |
 
 ## Critérios gerais
 
