@@ -234,6 +234,9 @@ export function parseSessionResult(value: unknown): SessionResult {
       if (
         session &&
         demo &&
+        (!demo.transcript?.speaker ||
+          (session.mode === 'demo' &&
+            (session.phase === 'running' || session.phase === 'paused'))) &&
         suggestions &&
         results &&
         (!('copy' in value) ||

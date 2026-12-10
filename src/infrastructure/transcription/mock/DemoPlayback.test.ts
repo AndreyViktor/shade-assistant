@@ -29,20 +29,29 @@ describe('deterministic offline playback', () => {
     const { session, demo } = setup();
     expect(demo.snapshot()).toEqual(emptyDemo());
     const firstRun = [];
-    for (let sequence = 1; sequence <= 3; sequence += 1) {
+    const turns = [
+      ['mic', undefined],
+      ['system', 'person-1'],
+      ['mic', undefined],
+      ['system', 'person-1'],
+      ['system', 'person-2'],
+      ['system', 'overlap'],
+      ['system', undefined],
+    ] as const;
+    for (const [index, [source, speaker]] of turns.entries()) {
+      const sequence = index + 1;
       vi.advanceTimersByTime(2000);
-      expect(demo.snapshot()).toMatchObject({
-        transcript: {
-          sequence,
-          source: sequence === 2 ? 'system' : 'mic',
-          locale: 'pt-BR',
-        },
-      });
+      const transcript = demo.snapshot().transcript;
+      expect(transcript).toMatchObject({ sequence, source, locale: 'pt-BR' });
+      expect(transcript?.speaker).toBe(speaker);
       vi.advanceTimersByTime(1000);
       const snapshot = demo.snapshot();
       expect(parseDemoSnapshot(snapshot)).toEqual(snapshot);
       if (sequence === 1) expect(snapshot.suggestions).toEqual([]);
-      else expect(snapshot.suggestions.at(-1)?.id).toBe(`demo-1-${sequence}`);
+      else
+        expect(snapshot.suggestions.at(-1)?.id).toBe(
+          `demo-1-${Math.min(3, sequence)}`,
+        );
       firstRun.push(snapshot);
     }
     expect(demo.snapshot().completed).toBe(true);
@@ -56,7 +65,7 @@ describe('deterministic offline playback', () => {
     demo.start();
     vi.setSystemTime(0);
     const secondRun = [];
-    for (let turn = 0; turn < 3; turn += 1) {
+    for (let turn = 0; turn < turns.length; turn += 1) {
       vi.advanceTimersByTime(3000);
       secondRun.push(demo.snapshot());
     }

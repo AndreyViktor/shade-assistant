@@ -21,6 +21,7 @@ export const demoScript: readonly DemoTurn[] = [
     transcript: {
       sequence: 2,
       source: 'system',
+      speaker: 'person-1',
       locale: 'pt-BR',
       text: 'Que riscos precisamos avaliar antes da migração?',
     },
@@ -44,5 +45,46 @@ export const demoScript: readonly DemoTurn[] = [
       groundedIn: 'inference',
       body: 'Confirme quem acompanhará o levantamento e combine uma data para revisar a proposta.',
     },
+  },
+  // Two people complete a single sentence in consecutive system segments.
+  {
+    transcript: {
+      sequence: 4,
+      source: 'system',
+      speaker: 'person-1',
+      locale: 'pt-BR',
+      text: 'Antes de migrar, precisamos',
+    },
+    suggestion: null,
+  },
+  {
+    transcript: {
+      sequence: 5,
+      source: 'system',
+      speaker: 'person-2',
+      locale: 'pt-BR',
+      text: 'validar os testes de regressão.',
+    },
+    suggestion: null,
+  },
+  {
+    transcript: {
+      sequence: 6,
+      source: 'system',
+      speaker: 'overlap',
+      locale: 'pt-BR',
+      text: 'Eu reviso os testes. Posso revisar também.',
+    },
+    suggestion: null,
+  },
+  // The same transcript remains usable when no diarization model is available.
+  {
+    transcript: {
+      sequence: 7,
+      source: 'system',
+      locale: 'pt-BR',
+      text: 'Combinado, revisamos os resultados na próxima reunião.',
+    },
+    suggestion: null,
   },
 ];

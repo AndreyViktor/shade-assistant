@@ -23,8 +23,9 @@ export function DemoDiagnostics({
       <section aria-label="Demonstração offline">
         <h2>DEMO · falas e sugestões simuladas</h2>
         <p>
-          A DEMO usa falas simuladas em português. Não acessa o microfone, não
-          captura áudio do sistema e não usa rede, chave ou OpenAI.
+          A DEMO usa falas simuladas em português e rótulos experimentais de
+          orador. Não acessa o microfone, não captura áudio do sistema e não usa
+          rede, chave ou OpenAI.
         </p>
         <p>Ao voltar ao painel, a simulação continua no estado atual.</p>
         {session && !canStart && !demoActive ? (
@@ -84,10 +85,10 @@ export function DemoDiagnostics({
             </button>
           )}
         </div>
-        {session?.mode === 'demo' && (
+        {demoActive && (
           <DemoPreview
             demo={demo}
-            phase={session.phase}
+            paused={session.phase === 'paused'}
             busy={busy}
             onDismiss={(id) => {
               void command({

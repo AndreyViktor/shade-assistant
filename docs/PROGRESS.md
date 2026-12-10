@@ -1,6 +1,6 @@
 # Estado atual e handoff
 
-**2026-12-10 · T087 reaberta a pedido do usuário.** Executar pelo runner a demonstração offline com falas simuladas, atribuição opcional e nomes editáveis por sessão. Verificar sobreposição, ausência de atribuição e limpeza ao reiniciar. A integração em reuniões reais aguarda validação de qualidade, desempenho e distribuição. [Aceite da T087](TASKS.md).
+**2026-12-10 · T087 pronta para retomada pelo runner.** A primeira sessão do CLI atingiu o limite de uso. O commit intermediário preserva os contratos Swift/TS, a demonstração e os testes. O usuário pediu continuar com GPT-6.1 Sol. O gate Swift passou com 65 testes e build release. Em Electron, o botão Retomar ficou fora da área visível na janela de 640 × 480 com zoom de 200% em `demo-navigation.spec.ts`. Investigar esse caso, repetir os três smokes de DEMO (`demo`, `demo-navigation` e `demo-regression`) no build atualizado, concluir `npm run verify` com Node 26 e registrar resultados e limites no backlog, roadmap e [evidências](evidence/tasks/T087.md).
 
 **2026-12-10 · T038 bloqueada.** Ambiente disponível é macOS e não há implementação Windows executável nem acesso informado a Windows. Disponibilizar máquina Windows com mic e saída e autorizar captura e eventual download do modelo; então implementar e medir a POC. Nenhum critério de captura ou desempenho foi demonstrado. [Verificações e retomada](evidence/tasks/T038.md).
 

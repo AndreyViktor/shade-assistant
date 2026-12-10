@@ -12,12 +12,21 @@ public enum NativeErrorCode: String, Codable, Sendable, CaseIterable {
 }
 public enum CaptureState: String, Codable, Sendable { case listening, paused }
 public enum StopReason: String, Codable, Sendable { case completed, cancelled, error }
+public enum SpeakerAssignment: String, Codable, Sendable {
+  case person1 = "person-1"
+  case person2 = "person-2"
+  case overlap
+}
 
 public struct NativeEvent: Encodable, Sendable {
   public enum Payload: Sendable {
     case ready(supportsPartial: Bool)
-    case partial(segmentId: String, startMs: Int64, endMs: Int64, text: String)
-    case final(segmentId: String, startMs: Int64, endMs: Int64, text: String)
+    case partial(
+      segmentId: String, startMs: Int64, endMs: Int64, text: String,
+      speaker: SpeakerAssignment? = nil)
+    case final(
+      segmentId: String, startMs: Int64, endMs: Int64, text: String,
+      speaker: SpeakerAssignment? = nil)
     case status(CaptureState)
     case error(NativeErrorCode)
     case stopped(StopReason)
@@ -56,11 +65,11 @@ public struct NativeEvent: Encodable, Sendable {
     case .ready(let supportsPartial):
       try values.encode("ready", forKey: WireKey("type"))
       try values.encode(supportsPartial, forKey: WireKey("supportsPartial"))
-    case .partial(let segmentId, let startMs, let endMs, let text),
-      .final(let segmentId, let startMs, let endMs, let text):
+    case .partial(let segmentId, let startMs, let endMs, let text, let speaker),
+      .final(let segmentId, let startMs, let endMs, let text, let speaker):
       guard ProtocolLimits.validID(segmentId), ProtocolLimits.validTime(startMs),
         ProtocolLimits.validTime(endMs), startMs <= endMs, endMs <= timestampMs,
-        ProtocolLimits.validText(text)
+        ProtocolLimits.validText(text), speaker == nil || source == .system
       else { throw NativeProtocolFailure.invalidMessage }
       let type: String
       if case .partial = payload { type = "partial" } else { type = "final" }
@@ -69,6 +78,7 @@ public struct NativeEvent: Encodable, Sendable {
       try values.encode(startMs, forKey: WireKey("startMs"))
       try values.encode(endMs, forKey: WireKey("endMs"))
       try values.encode(text, forKey: WireKey("text"))
+      try values.encodeIfPresent(speaker, forKey: WireKey("speaker"))
     case .status(let state):
       try values.encode("status", forKey: WireKey("type"))
       try values.encode(state, forKey: WireKey("state"))

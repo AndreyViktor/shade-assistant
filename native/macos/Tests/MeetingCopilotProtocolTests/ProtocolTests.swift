@@ -38,7 +38,27 @@ private func event(
     event(.system, 4, 150, .error(.captureFailed)),
     event(.system, 5, 151, .stopped(.error)),
   ]
-  let expected = try fixture("events")
+  try expectWireEvents(events, fixtureName: "events")
+}
+
+@Test func swiftEncodesOptionalSystemSpeakerAssignments() throws {
+  let events = [
+    event(
+      .system, 3, 100,
+      .partial(segmentId: "s1", startMs: 10, endMs: 90, text: "Antes de migrar", speaker: .person1)),
+    event(
+      .system, 4, 180,
+      .final(
+        segmentId: "s2", startMs: 100, endMs: 170, text: "precisamos validar.", speaker: .person2)),
+    event(
+      .system, 5, 250,
+      .final(segmentId: "s3", startMs: 180, endMs: 240, text: "Vamos revisar.", speaker: .overlap)),
+  ]
+  try expectWireEvents(events, fixtureName: "speaker-events")
+}
+
+private func expectWireEvents(_ events: [NativeEvent], fixtureName: String) throws {
+  let expected = try fixture(fixtureName)
   #expect(events.count == expected.count)
   for (value, golden) in zip(events, expected) {
     let line = try value.encodeLine()
@@ -141,6 +161,8 @@ private func event(
     .final(segmentId: "s", startMs: 0, endMs: 10, text: ""),
     .final(segmentId: "s", startMs: 0, endMs: 10, text: String(repeating: "x", count: 4097)),
     .final(segmentId: "s", startMs: 0, endMs: 10, text: String(repeating: "👋", count: 2049)),
+    .partial(segmentId: "s", startMs: 0, endMs: 10, text: "Teste", speaker: .person2),
+    .final(segmentId: "s", startMs: 0, endMs: 10, text: "Teste", speaker: .overlap),
   ] {
     #expect(throws: NativeProtocolFailure.invalidMessage) {
       try event(.mic, 1, 10, payload).encodeLine()

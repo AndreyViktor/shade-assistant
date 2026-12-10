@@ -1,0 +1,44 @@
+[
+  {
+    "version": 1,
+    "sessionId": "fixture-session",
+    "source": "system",
+    "locale": "pt-BR",
+    "seq": 3,
+    "timestampMs": 100,
+    "type": "partial",
+    "segmentId": "s1",
+    "startMs": 10,
+    "endMs": 90,
+    "text": "Antes de migrar",
+    "speaker": "person-1"
+  },
+  {
+    "version": 1,
+    "sessionId": "fixture-session",
+    "source": "system",
+    "locale": "pt-BR",
+    "seq": 4,
+    "timestampMs": 180,
+    "type": "final",
+    "segmentId": "s2",
+    "startMs": 100,
+    "endMs": 170,
+    "text": "precisamos validar.",
+    "speaker": "person-2"
+  },
+  {
+    "version": 1,
+    "sessionId": "fixture-session",
+    "source": "system",
+    "locale": "pt-BR",
+    "seq": 5,
+    "timestampMs": 250,
+    "type": "final",
+    "segmentId": "s3",
+    "startMs": 180,
+    "endMs": 240,
+    "text": "Vamos revisar.",
+    "speaker": "overlap"
+  }
+]

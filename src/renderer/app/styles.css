@@ -94,7 +94,8 @@ input {
 button,
 select,
 textarea,
-input[type='number'] {
+input[type='number'],
+.demo-preview input[type='text'] {
   min-width: 0;
   border: 1px solid var(--control-line);
   border-radius: 8px;
@@ -136,7 +137,8 @@ button.primary-action:enabled:hover {
 
 select,
 textarea,
-input[type='number'] {
+input[type='number'],
+.demo-preview input[type='text'] {
   display: block;
   width: 100%;
   margin-top: 6px;

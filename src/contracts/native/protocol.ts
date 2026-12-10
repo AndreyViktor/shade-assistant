@@ -1,3 +1,5 @@
+import { isSpeakerAssignment } from '../meeting/speaker';
+import type { SpeakerAssignment } from '../meeting/speaker';
 import { hasExactKeys } from '../validation';
 
 export const NATIVE_PROTOCOL_VERSION = 1;
@@ -40,6 +42,7 @@ export type TranscriptionEvent = {
       startMs: number;
       endMs: number;
       text: string;
+      speaker?: SpeakerAssignment;
     }
   | { type: 'status'; state: 'listening' | 'paused' }
   | { type: 'error'; code: NativeErrorCode }
@@ -135,7 +138,12 @@ const envelopeKeys = [
   'timestampMs',
   'type',
 ];
-export function parseTranscriptionEvent(value: unknown): TranscriptionEvent {
+export type NativeEventProfile = 'standard' | 'speaker-demo';
+
+export function parseTranscriptionEvent(
+  value: unknown,
+  profile: NativeEventProfile = 'standard',
+): TranscriptionEvent {
   checkVersion(value);
   if (typeof value !== 'object' || value === null) return invalid();
   const type = 'type' in value ? value.type : undefined;
@@ -151,6 +159,12 @@ export function parseTranscriptionEvent(value: unknown): TranscriptionEvent {
             : type === 'stopped'
               ? ['reason']
               : null;
+  if (
+    (type === 'partial' || type === 'final') &&
+    profile === 'speaker-demo' &&
+    Object.hasOwn(value, 'speaker')
+  )
+    extras?.push('speaker');
   if (
     !extras ||
     !hasExactKeys(value, [...envelopeKeys, ...extras]) ||
@@ -192,8 +206,8 @@ export function parseTranscriptionEvent(value: unknown): TranscriptionEvent {
         !/[\uD800-\uDFFF]/u.test(value.text) &&
         value.text.trim().length > 0 &&
         value.text.length <= MAX_TRANSCRIPT_LENGTH
-      )
-        return {
+      ) {
+        const speech: TranscriptionEvent = {
           ...base,
           type: value.type,
           segmentId: value.segmentId,
@@ -201,6 +215,13 @@ export function parseTranscriptionEvent(value: unknown): TranscriptionEvent {
           endMs: value.endMs,
           text: value.text,
         };
+        if (Object.hasOwn(value, 'speaker')) {
+          if (base.source !== 'system' || !isSpeakerAssignment(value.speaker))
+            return invalid();
+          speech.speaker = value.speaker;
+        }
+        return speech;
+      }
       break;
     case 'status':
       if (value.state === 'listening' || value.state === 'paused')

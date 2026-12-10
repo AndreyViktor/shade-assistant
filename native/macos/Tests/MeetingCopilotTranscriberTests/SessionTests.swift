@@ -107,7 +107,8 @@ private final class Harness {
   h.channels[2].speak(final: true)
   #expect(h.events.count == before + 1)
   let event = try #require(h.events.last)
-  if case .final(let id, let start, let end, _) = event.payload {
+  if case .final(let id, let start, let end, _, let speaker) = event.payload {
+    #expect(speaker == nil)
     #expect(id == "g2-t4000")
     #expect(start == 4_000)
     #expect(end == 4_200)

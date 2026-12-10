@@ -77,6 +77,8 @@ Prompt do provider deve instruir: sugerir apenas quando relevante; não inventar
 
 Fontes `mic` e `system` **não identificam participantes**. O app não promete diarização nem timestamps por palavra; diferentes providers oferecem granularidades diferentes. A alternância bilíngue apresentou resultados mistos no teste exploratório e **precisa ser validada** na implementação própria.
 
+A DEMO offline usa rótulos sintéticos por trecho do sistema. Os nomes associados manualmente duram uma sessão de demonstração. A integração real depende de uma configuração de diarização validada e com distribuição viável. [ADR 0040](adr/0040-demo-speaker-labels.md)
+
 ## Aspectos de segurança, cobrança e privacidade
 - O uso de APIs tem **faturamento separado** da assinatura ChatGPT Plus. Não ativar cobrança, comprar créditos ou criar chaves por conta do usuário.
 - Com Swift/Apple STT local, **áudio permanece local**; texto contextual enviado à OpenAI e screenshots confirmadas **saem do dispositivo** quando IA real estiver ativa. No fallback OpenAI STT, áudio também sai, com consentimento separado. Indicação explícita do modo e pausa/parada. Não gravar áudio bruto nem screenshots por padrão. Ao encerrar, o histórico é descartado por padrão. Com o opt-in de cópia local, o main conserva as falas finais e os cartões selecionáveis até salvar ou descartar a revisão, fechar/recarregar a janela ou iniciar outra sessão. [ADR 0033](adr/0033-optional-session-copy.md).

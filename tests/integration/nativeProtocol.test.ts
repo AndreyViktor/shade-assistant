@@ -54,7 +54,7 @@ function framingCase(value: unknown): {
     throw new Error('Invalid bytes');
   return { prefix: value.prefix, suffix: value.suffix, valid: value.valid };
 }
-const events = fixture('events').map(parseTranscriptionEvent);
+const events = fixture('events').map((value) => parseTranscriptionEvent(value));
 const config: TranscriptionConfig = {
   sessionId: 'fixture-session',
   sources: ['mic', 'system'],
@@ -97,6 +97,39 @@ describe('native v1 shared Swift/TypeScript wire fixtures', () => {
     const decoder = new NativeJsonlDecoder(config);
     expect(decoder.push(bytes(events))).toEqual(events);
     expect(() => decoder.finish()).not.toThrow();
+  });
+  it('decodes Swift speaker fixtures only in the offline demo profile', () => {
+    const systemConfig: TranscriptionConfig = {
+      ...config,
+      sources: ['system'],
+    };
+    const frames = [
+      { ...event(1), supportsPartial: true },
+      event(3),
+      ...fixture('speaker-events'),
+      { ...event(6), seq: 6, timestampMs: 255, segmentId: 's4' },
+      { ...event(11), seq: 7, timestampMs: 256, reason: 'completed' },
+    ];
+    const demo = new NativeJsonlDecoder(systemConfig, 'speaker-demo');
+    expect(demo.push(bytes(frames))).toEqual(frames);
+    demo.finish();
+    expectCode(
+      () => new NativeJsonlDecoder(systemConfig).push(bytes(frames)),
+      'invalid-message',
+    );
+  });
+  it.each([
+    { ...event(4), speaker: 'person-1' },
+    { ...event(3), speaker: 'person-2' },
+    ...[null, undefined, 'person-3', 'Nome', {}].map((speaker) => ({
+      ...event(6),
+      speaker,
+    })),
+  ])('rejects invalid assignments even in the demo profile %#', (value) => {
+    expectCode(
+      () => parseTranscriptionEvent(value, 'speaker-demo'),
+      'invalid-message',
+    );
   });
   it('agrees with Swift on shared framing and text cases', () => {
     for (const value of fixture('framing')) {

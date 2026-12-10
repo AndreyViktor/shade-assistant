@@ -1,4 +1,5 @@
 import { emptyDemo } from '../../../contracts/meeting/demo';
+import type { SpeakerAssignment } from '../../../contracts/meeting/speaker';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DemoDiagnostics } from './DemoDiagnostics';
@@ -26,11 +27,106 @@ const reply = (phase: string) => ({
   },
   session: { mode: 'demo', phase, consent },
 });
+function withSystemTurn(
+  phase: string,
+  sequence: number,
+  text: string,
+  speaker?: SpeakerAssignment,
+) {
+  return {
+    ...reply(phase),
+    demo: {
+      ...emptyDemo(),
+      transcript: {
+        source: 'system',
+        locale: 'pt-BR',
+        sequence,
+        text,
+        ...(speaker && { speaker }),
+      },
+    },
+  };
+}
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 describe('DEMO diagnostics', () => {
+  it('labels each part of a simulated sentence and preserves uncertainty when renamed', async () => {
+    vi.useFakeTimers();
+    const session = vi
+      .fn()
+      .mockResolvedValue(
+        withSystemTurn('running', 4, 'Antes de migrar, precisamos', 'person-1'),
+      );
+    vi.stubGlobal('meetingCopilot', { session });
+    renderDemo();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(
+      screen.getByText('Antes de migrar, precisamos').parentElement,
+    ).toHaveTextContent('Pessoa 1 · Antes de migrar, precisamos');
+    fireEvent.click(screen.getByText('Nomes dos oradores nesta demo'));
+    const first = screen.getByRole('textbox', { name: 'Nome da Pessoa 1' });
+    const second = screen.getByRole('textbox', { name: 'Nome da Pessoa 2' });
+    fireEvent.change(first, { target: { value: 'Caio' } });
+    fireEvent.change(second, { target: { value: 'Bia' } });
+    expect(screen.getByText('Caio')).toBeVisible();
+    expect(session).toHaveBeenCalledTimes(1);
+
+    const nextTurn = async (
+      sequence: number,
+      text: string,
+      speaker?: SpeakerAssignment,
+    ) => {
+      session.mockResolvedValue(
+        withSystemTurn('running', sequence, text, speaker),
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
+    };
+    await nextTurn(5, 'validar os testes.', 'person-2');
+    expect(
+      screen.getByText('validar os testes.').parentElement,
+    ).toHaveTextContent('Bia · validar os testes.');
+    fireEvent.change(second, { target: { value: '' } });
+    expect(screen.getByText('Pessoa 2')).toBeVisible();
+    await nextTurn(6, 'Duas vozes ao mesmo tempo.', 'overlap');
+    expect(screen.getByText('Vozes sobrepostas')).toBeVisible();
+    await nextTurn(7, 'Fala sem atribuição.');
+    expect(screen.getByText('Sistema')).toBeVisible();
+    expect(screen.queryByText('Caio')).not.toBeInTheDocument();
+  });
+
+  it('clears the edited names when a paused demo is stopped and restarted', async () => {
+    const turn = withSystemTurn('paused', 2, 'Fala simulada.', 'person-1');
+    const session = vi.fn().mockResolvedValue(turn);
+    vi.stubGlobal('meetingCopilot', { session });
+    renderDemo();
+    await screen.findByText('Pessoa 1');
+    const editor = 'Nomes dos oradores nesta demo';
+    const first = () =>
+      screen.getByRole('textbox', { name: 'Nome da Pessoa 1' });
+    fireEvent.click(screen.getByText(editor));
+    fireEvent.change(first(), { target: { value: 'Caio' } });
+    expect(screen.getByText('Caio')).toBeVisible();
+
+    session.mockResolvedValue(reply('stopped'));
+    fireEvent.click(screen.getByRole('button', { name: 'Parar' }));
+    await screen.findByText('Encerrada');
+    expect(screen.queryByText(editor)).not.toBeInTheDocument();
+    session.mockResolvedValue(
+      withSystemTurn('running', 2, 'Nova demo.', 'person-1'),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar DEMO' }));
+    await screen.findByText('Pessoa 1');
+    expect(screen.queryByText('Caio')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText(editor));
+    expect(first()).toHaveValue('');
+  });
+
   it.each(['running', 'paused'])(
     'blocks DEMO during a %s local session',
     async (phase) => {

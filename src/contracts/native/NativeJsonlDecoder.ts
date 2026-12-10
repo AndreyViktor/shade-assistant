@@ -3,7 +3,11 @@ import {
   NativeProtocolError,
   parseTranscriptionEvent,
 } from './protocol';
-import type { TranscriptionConfig, TranscriptionEvent } from './protocol';
+import type {
+  NativeEventProfile,
+  TranscriptionConfig,
+  TranscriptionEvent,
+} from './protocol';
 import { NativeEventOrder } from './NativeEventOrder';
 
 /** Bounded UTF-8 framing; any failure permanently closes this session decoder. */
@@ -13,7 +17,10 @@ export class NativeJsonlDecoder {
   private closed = false;
   private readonly order: NativeEventOrder;
 
-  constructor(config: TranscriptionConfig) {
+  constructor(
+    config: TranscriptionConfig,
+    private readonly profile: NativeEventProfile = 'standard',
+  ) {
     this.order = new NativeEventOrder(config);
   }
 
@@ -66,7 +73,7 @@ export class NativeJsonlDecoder {
     } catch {
       throw new NativeProtocolError('invalid-json');
     }
-    return parseTranscriptionEvent(value);
+    return parseTranscriptionEvent(value, this.profile);
   }
 
   private clearLine(): void {
