@@ -139,7 +139,7 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / BLOCKED / TODO | 50% | Pesquisa e desenho concluídos. T038 tem sonda WASAPI testada offline; faltam gates gerais e ensaios autorizados com um modelo local. T039 depende da POC real. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / BLOCKED / TODO | 50% | Pesquisa e desenho concluídos. T038 tem sonda WASAPI e ensaio inicial com Whisper local; faltam isolamento por fonte, ciclo de sessão e gates gerais. T039 depende da conclusão da POC. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
 
 ## Guardrails de produto
 
