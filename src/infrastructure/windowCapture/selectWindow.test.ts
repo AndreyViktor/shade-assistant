@@ -1,9 +1,17 @@
 // @vitest-environment node
-import { afterEach, expect, it } from 'vitest';
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { afterEach, expect, it, vi } from 'vitest';
+import type * as childProcess from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { captureSelectedWindow, listWindows } from './selectWindow';
+import { fixtureAssertions } from './execNodeFixture';
+
+vi.mock('node:child_process', async (importOriginal) => {
+  const actual = await importOriginal<typeof childProcess>();
+  const { execNodeFixture } = await import('./execNodeFixture');
+  return { ...actual, execFile: execNodeFixture(actual.execFile) };
+});
 
 let directory = '';
 afterEach(async () => {
@@ -12,15 +20,15 @@ afterEach(async () => {
 });
 async function helper(body: string) {
   directory = await mkdtemp(join(tmpdir(), 't028-picker-'));
-  const path = join(directory, 'helper');
-  await writeFile(path, `#!/bin/sh\n${body}\n`);
-  await chmod(path, 0o700);
+  const path = join(directory, 'helper.cjs');
+  await writeFile(path, body);
   return () => Promise.resolve(path);
 }
 
 it('lists bounded window metadata using the fixed operation and parent identity', async () => {
   const executable = await helper(
-    `test "$1" = --list-windows && test "$2" = ${process.pid} && printf '%s' '[{"id":42,"owner":1234,"label":"Janela sintética"}]'`,
+    `${fixtureAssertions(['--list-windows', String(process.pid)])}
+    process.stdout.write(JSON.stringify([{ id: 42, owner: 1234, label: 'Janela sintética' }]));`,
   );
   await expect(
     listWindows(executable, new AbortController().signal),
@@ -29,7 +37,7 @@ it('lists bounded window metadata using the fixed operation and parent identity'
 
 it('rejects malformed metadata and normalizes errors without exposing helper output', async () => {
   const executable = await helper(
-    `printf '%s' '[{"id":42,"owner":1234,"label":"x","unexpected":"private"}]'`,
+    `process.stdout.write(JSON.stringify([{ id: 42, owner: 1234, label: 'x', unexpected: 'private' }]));`,
   );
   await expect(
     listWindows(executable, new AbortController().signal),
@@ -40,7 +48,8 @@ it('passes only the selected numeric identity and validates the PNG frame', asyn
   const png =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII=';
   const executable = await helper(
-    `test "$1" = --capture-window && test "$2" = ${process.pid} && test "$3" = 1234 && test "$4" = 42 && printf '%s' '${png}' | /usr/bin/base64 -D`,
+    `${fixtureAssertions(['--capture-window', String(process.pid), '1234', '42'])}
+    process.stdout.write(Buffer.from('${png}', 'base64'));`,
   );
   await expect(
     captureSelectedWindow(

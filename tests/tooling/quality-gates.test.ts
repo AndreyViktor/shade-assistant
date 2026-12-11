@@ -34,16 +34,20 @@ describe('ESLint quality gates', () => {
       "import { useState } from 'react'; export function Probe({ enabled }: { enabled: boolean }) { if (enabled) useState(0); return null; }",
       'react-hooks/rules-of-hooks',
     ],
-  ])('rejects %s', async (_label, source, ruleId) => {
-    const results = await eslint.lintText(source, {
-      filePath: 'src/renderer/app/App.tsx',
-    });
-    expect(results.flatMap((result) => result.messages)).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ ruleId, severity: 2 }),
-      ]),
-    );
-  });
+  ])(
+    'rejects %s',
+    async (_label, source, ruleId) => {
+      const results = await eslint.lintText(source, {
+        filePath: 'src/renderer/app/App.tsx',
+      });
+      expect(results.flatMap((result) => result.messages)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ ruleId, severity: 2 }),
+        ]),
+      );
+    },
+    60_000,
+  ); // Cold typed ESLint initialization measured at 43 s on Windows.
 
   it('accepts typed code without suppressions', async () => {
     const results = await eslint.lintText('export const value: number = 1;\n', {
@@ -88,7 +92,7 @@ describe('TypeScript quality gates', () => {
         onError,
         shouldCreateNewSourceFile,
       ) =>
-        path === filename
+        resolve(path) === filename
           ? ts.createSourceFile(path, source, languageVersion, true)
           : getSourceFile(
               path,
@@ -97,11 +101,16 @@ describe('TypeScript quality gates', () => {
               shouldCreateNewSourceFile,
             );
       const program = ts.createProgram([filename], parsed.options, host);
-      const codes = ts
-        .getPreEmitDiagnostics(program)
+      const probe = program.getSourceFile(filename);
+      if (!probe)
+        throw new Error('TypeScript did not load the strictness probe');
+      // Only this fixture is meant to produce diagnostics in this check.
+      const codes = program
+        .getSemanticDiagnostics(probe)
         .map((diagnostic) => diagnostic.code);
       expect(codes).toEqual(expect.arrayContaining([7006, 2322, 18046]));
     },
+    15_000, // Compiling the inherited project options exceeds 5 s on this host.
   );
 });
 

@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultPreferences } from '../../contracts/settings/preferences';
 import { PreferencesStore } from './PreferencesStore';
 import { SecretStore } from './SecretStore';
+import { assertPrivateFiles } from './assertPrivateFile.test-support';
 import { readBoundedFile } from './privateFile';
 
 let directory: string;
@@ -39,10 +40,9 @@ describe('preferences on disk', () => {
     expect(await new PreferencesStore(path, 'darwin').read()).toEqual(
       preferences,
     );
-    if (process.platform !== 'win32')
-      expect((await stat(path)).mode & 0o777).toBe(0o600);
+    await assertPrivateFiles(path);
     expect(await readdir(directory)).toEqual(['preferences.json']);
-  });
+  }, 15_000); // Includes a Windows ACL subprocess on cold start.
   it.each([
     '{',
     JSON.stringify({ ...defaultPreferences('darwin'), version: 6 }),
@@ -126,7 +126,7 @@ describe('preferences on disk', () => {
         expected,
       );
       expect((await stat(path)).mtimeMs).toBe(firstWrite.mtimeMs);
-      expect(firstWrite.mode & 0o777).toBe(0o600);
+      await assertPrivateFiles(path);
     },
   );
   it('migrates v3 to no profile once without retaining arbitrary context', async () => {
@@ -278,8 +278,7 @@ describe('SecretStore with simulated OS encryption', () => {
     expect(await new SecretStore(path, encryption, 'darwin').get()).toBe(
       plaintext,
     );
-    if (process.platform !== 'win32')
-      expect((await stat(path)).mode & 0o777).toBe(0o600);
+    await assertPrivateFiles(path);
     await store.remove();
     await store.remove();
     expect(await store.get()).toBeNull();

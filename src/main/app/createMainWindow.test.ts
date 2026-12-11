@@ -96,7 +96,7 @@ describe('secure window composition', () => {
       }),
     );
     const preferences = mocks.options.mock.calls[0]?.[0].webPreferences;
-    expect(preferences?.preload).toMatch(/\/preload\/index\.js$/);
+    expect(preferences?.preload).toMatch(/[/\\]preload[/\\]index\.js$/);
     expect(preferences).toMatchObject({
       contextIsolation: true,
       nodeIntegration: false,
@@ -111,7 +111,7 @@ describe('secure window composition', () => {
     });
     expect(mocks.loadURL).not.toHaveBeenCalled();
     expect(mocks.loadFile).toHaveBeenCalledWith(
-      expect.stringMatching(/\/renderer\/index\.html$/),
+      expect.stringMatching(/[/\\]renderer[/\\]index\.html$/),
     );
     expect(mocks.handle.mock.invocationCallOrder[0]).toBeLessThan(
       mocks.loadFile.mock.invocationCallOrder[0] ?? 0,

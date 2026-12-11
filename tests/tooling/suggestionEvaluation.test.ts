@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   evaluateFiles,
@@ -9,7 +10,9 @@ import {
 } from '../../scripts/evaluate-suggestions.mts';
 
 const fixture = (name: string) =>
-  new URL(`../fixtures/suggestion-evaluation/${name}`, import.meta.url);
+  fileURLToPath(
+    new URL(`../fixtures/suggestion-evaluation/${name}`, import.meta.url),
+  );
 
 async function json(name: string): Promise<unknown> {
   return JSON.parse(await readFile(fixture(name), 'utf8')) as unknown;
@@ -44,13 +47,10 @@ describe('suggestion quality evaluation', () => {
   });
 
   it('replays the sanitized authorized model comparison', async () => {
-    const metrics = await evaluateFiles(
-      fixture('authorized-corpus-v1.json').pathname,
-      [
-        fixture('authorized-gpt-5.4-mini.json').pathname,
-        fixture('authorized-gpt-5.4.json').pathname,
-      ],
-    );
+    const metrics = await evaluateFiles(fixture('authorized-corpus-v1.json'), [
+      fixture('authorized-gpt-5.4-mini.json'),
+      fixture('authorized-gpt-5.4.json'),
+    ]);
 
     expect(metrics).toEqual([
       expect.objectContaining({
@@ -95,9 +95,9 @@ describe('suggestion quality evaluation', () => {
   });
 
   it('compares complete synthetic controls with quality, latency, token and cost metrics', async () => {
-    const metrics = await evaluateFiles(fixture('corpus-v1.json').pathname, [
-      fixture('control-a.json').pathname,
-      fixture('control-b.json').pathname,
+    const metrics = await evaluateFiles(fixture('corpus-v1.json'), [
+      fixture('control-a.json'),
+      fixture('control-b.json'),
     ]);
 
     expect(metrics).toEqual([

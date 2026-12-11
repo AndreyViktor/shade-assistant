@@ -1,19 +1,40 @@
+// @vitest-environment node
 import {
   chmod,
   mkdir,
   mkdtemp,
   realpath,
+  rmdir,
   rm,
   symlink,
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   NativeTranscriberUnavailableError,
   resolveNativeTranscriberExecutable,
 } from './resolveNativeTranscriberExecutable';
+
+const fixtureModes = vi.hoisted(() => new Map<string, number>());
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const fs = await importOriginal<typeof import('node:fs/promises')>();
+  return {
+    ...fs,
+    lstat: async (...args: Parameters<typeof fs.lstat>) => {
+      const [path] = args;
+      const metadata = await fs.lstat(...args);
+      const mode =
+        typeof path === 'string' ? fixtureModes.get(path) : undefined;
+      if (mode !== undefined && typeof metadata.mode === 'number') {
+        metadata.mode = (metadata.mode & ~0o111) | (mode & 0o111);
+      }
+      return metadata;
+    },
+  };
+});
 
 const temporaryDirectories: string[] = [];
 
@@ -23,7 +44,18 @@ async function temporaryDirectory(): Promise<string> {
   return directory;
 }
 
+async function setFixtureMode(path: string, mode: number): Promise<void> {
+  if (process.platform === 'win32') {
+    // Windows does not expose POSIX executable bits. Preserve the real file
+    // type and exercise the resolver with only those bits synthesized.
+    fixtureModes.set(path, mode);
+  } else {
+    await chmod(path, mode);
+  }
+}
+
 afterEach(async () => {
+  fixtureModes.clear();
   await Promise.all(
     temporaryDirectories
       .splice(0)
@@ -40,16 +72,20 @@ describe('resolveNativeTranscriberExecutable', () => {
     );
     await mkdir(join(path, '..'), { recursive: true });
     await writeFile(path, 'test executable');
-    await chmod(path, 0o700);
-
+    const environment = {
+      platform: 'darwin' as const,
+      isPackaged: false,
+      appPath: root,
+      resourcesPath: join(root, 'resources'),
+    };
+    await setFixtureMode(path, 0o600);
     await expect(
-      resolveNativeTranscriberExecutable({
-        platform: 'darwin',
-        isPackaged: false,
-        appPath: root,
-        resourcesPath: join(root, 'resources'),
-      }),
-    ).resolves.toBe(await realpath(path));
+      resolveNativeTranscriberExecutable(environment),
+    ).rejects.toBeInstanceOf(NativeTranscriberUnavailableError);
+    await setFixtureMode(path, 0o700);
+    await expect(resolveNativeTranscriberExecutable(environment)).resolves.toBe(
+      await realpath(path),
+    );
   });
 
   it('resolves the packaged helper from app resources without accepting another path', async () => {
@@ -60,7 +96,7 @@ describe('resolveNativeTranscriberExecutable', () => {
     );
     await mkdir(join(path, '..'), { recursive: true });
     await writeFile(path, 'test executable');
-    await chmod(path, 0o700);
+    await setFixtureMode(path, 0o700);
 
     await expect(
       resolveNativeTranscriberExecutable({
@@ -80,11 +116,6 @@ describe('resolveNativeTranscriberExecutable', () => {
     );
     const release = join(path, '..');
     await mkdir(release, { recursive: true });
-    const target = join(root, 'outside-helper');
-    await writeFile(target, 'test executable');
-    await chmod(target, 0o700);
-    await symlink(target, path);
-
     const environment = {
       platform: 'darwin' as const,
       isPackaged: false,
@@ -97,7 +128,32 @@ describe('resolveNativeTranscriberExecutable', () => {
     await expect(
       resolveNativeTranscriberExecutable(environment),
     ).rejects.toBeInstanceOf(NativeTranscriberUnavailableError);
+
+    const target = join(root, 'other-helper');
+    if (process.platform === 'win32') {
+      await mkdir(target);
+      await symlink(target, path, 'junction');
+      await setFixtureMode(path, 0o700);
+    } else {
+      await writeFile(target, 'test executable', { mode: 0o700 });
+      await symlink(target, path);
+    }
+    await expect(
+      resolveNativeTranscriberExecutable(environment),
+    ).rejects.toBeInstanceOf(NativeTranscriberUnavailableError);
     await rm(path);
+    await rmdir(release);
+    const outside = await temporaryDirectory();
+    await writeFile(
+      join(outside, 'MeetingCopilotTranscriber'),
+      'test executable',
+    );
+    await symlink(
+      outside,
+      release,
+      process.platform === 'win32' ? 'junction' : 'dir',
+    );
+    await setFixtureMode(path, 0o700);
     await expect(
       resolveNativeTranscriberExecutable(environment),
     ).rejects.toBeInstanceOf(NativeTranscriberUnavailableError);

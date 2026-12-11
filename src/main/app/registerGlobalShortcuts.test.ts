@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,7 +30,18 @@ vi.mock('./nativeCaptureShortcut', () => ({
   }),
 }));
 let directory = '';
+const platformDescriptor = Object.getOwnPropertyDescriptor(process, 'platform');
+if (!platformDescriptor) throw new Error('Missing process platform');
+
+beforeEach(() => {
+  // These fixtures inject the Apple native shortcut registry.
+  Object.defineProperty(process, 'platform', {
+    ...platformDescriptor,
+    value: 'darwin',
+  });
+});
 afterEach(async () => {
+  Object.defineProperty(process, 'platform', platformDescriptor);
   await rm(directory, { recursive: true, force: true });
   vi.clearAllMocks();
 });

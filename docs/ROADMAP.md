@@ -26,8 +26,8 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **50%** | 6 | 6 | 2 |
-| Windows futuro | **50%** | 2 | 2 | 0 |
-| **Total ativo** | **86%** | **82** | **13** | **9** |
+| Windows futuro | **40%** | 2 | 3 | 0 |
+| **Total ativo** | **85%** | **82** | **14** | **9** |
 
 ## Fase atual e sequência protegida
 
@@ -135,11 +135,11 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.
 
-## 8. Windows futuro — 50%
+## 8. Windows futuro — 40%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / BLOCKED / TODO | 50% | Pesquisa e desenho concluídos. T038 tem sonda WASAPI e ensaio inicial com Whisper local; faltam isolamento por fonte, ciclo de sessão e gates gerais. T039 depende da conclusão da POC. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039, T105 | DONE / BLOCKED / TODO | 40% | Pesquisa e desenho concluídos. T038 implementa a POC e corrige os gates Windows, mas está bloqueada por T105: fontes físicas independentes e frases distintas são necessárias para concluir o aceite. T039 depende da conclusão da POC. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
 
 ## Guardrails de produto
 

@@ -1,6 +1,7 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it } from 'vitest';
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type * as childProcess from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -8,6 +9,13 @@ import {
   isBoundedPng,
   WindowCaptureError,
 } from './captureActiveWindow';
+import { fixtureAssertions } from './execNodeFixture';
+
+vi.mock('node:child_process', async (importOriginal) => {
+  const actual = await importOriginal<typeof childProcess>();
+  const { execNodeFixture } = await import('./execNodeFixture');
+  return { ...actual, execFile: execNodeFixture(actual.execFile) };
+});
 
 const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2ioAAAAASUVORK5CYII=',
@@ -15,14 +23,15 @@ const png = Buffer.from(
 );
 let directory = '';
 afterEach(async () => {
-  if (directory) await rm(directory, { recursive: true, force: true });
+  // Windows may briefly retain the terminated child's working-directory handle.
+  if (directory)
+    await rm(directory, { recursive: true, force: true, maxRetries: 5 });
   directory = '';
 });
 async function helper(body: string): Promise<string> {
   directory = await mkdtemp(join(tmpdir(), 't028-transport-'));
-  const path = join(directory, 'helper');
-  await writeFile(path, `#!/bin/sh\n${body}\n`);
-  await chmod(path, 0o700);
+  const path = join(directory, 'helper.cjs');
+  await writeFile(path, body);
   return path;
 }
 
@@ -40,7 +49,8 @@ describe('window capture transport', () => {
   });
   it('passes only the fixed operation and parent PID and returns image bytes in memory', async () => {
     const path = await helper(
-      `test "$1" = --capture-active-window && test "$2" = ${process.pid} && printf '%s' '${png.toString('base64')}' | /usr/bin/base64 -D`,
+      `${fixtureAssertions(['--capture-active-window', String(process.pid)])}
+      process.stdout.write(Buffer.from('${png.toString('base64')}', 'base64'));`,
     );
     expect(
       await captureActiveWindow(
@@ -58,7 +68,7 @@ describe('window capture transport', () => {
     'normalizes helper exit %i without exposing stderr',
     async (exitCode, expected) => {
       const path = await helper(
-        `printf 'sensitive metadata' >&2; exit ${exitCode}`,
+        `process.stderr.write('sensitive metadata', () => process.exit(${exitCode}));`,
       );
       await expect(
         captureActiveWindow(
@@ -72,7 +82,7 @@ describe('window capture transport', () => {
     },
   );
   it('rejects malformed output and already-aborted requests', async () => {
-    const path = await helper('printf invalid');
+    const path = await helper("process.stdout.write('invalid');");
     await expect(
       captureActiveWindow(
         () => Promise.resolve(path),
@@ -86,13 +96,33 @@ describe('window capture transport', () => {
     ).rejects.toEqual(new WindowCaptureError('aborted'));
   });
   it('terminates a running helper when the session aborts', async () => {
-    const path = await helper('exec /bin/sleep 30');
+    const path = await helper(`
+      require('node:fs').writeFileSync('ready', String(process.pid));
+      setTimeout(() => {}, 30_000);
+    `);
     const controller = new AbortController();
     const pending = captureActiveWindow(
       () => Promise.resolve(path),
       controller.signal,
     );
-    setTimeout(() => controller.abort(), 50);
-    await expect(pending).rejects.toMatchObject({ code: 'aborted' });
+    const ready = join(directory, 'ready');
+    await Promise.all([
+      expect(pending).rejects.toMatchObject({ code: 'aborted' }),
+      expect
+        .poll(() => readFile(ready, 'utf8').catch(() => ''), { timeout: 3_000 })
+        .toMatch(/^\d+$/)
+        .finally(() => controller.abort()),
+    ]);
+    const pid = Number(await readFile(ready, 'utf8'));
+    await expect
+      .poll(() => {
+        try {
+          process.kill(pid, 0);
+          return 'running';
+        } catch (error) {
+          return (error as NodeJS.ErrnoException).code;
+        }
+      })
+      .toBe('ESRCH');
   });
 });
