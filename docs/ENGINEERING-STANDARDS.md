@@ -1,91 +1,36 @@
-# Padrões de engenharia e manutenção — Meeting Copilot V0.7
+# Padrões e gates — Meeting Copilot
 
-**Objetivo:** permitir que o Codex implemente o MVP sem transformar o projeto em um conjunto de arquivos gigantes, dependências circulares e código difícil de testar. Estas regras são obrigatórias para o código que ele produzir, mas **não exigem criar camadas ou abstrações vazias antecipadamente**. A menor solução que preserve os limites entre módulos é a preferida.
+A [metodologia universal do Flexus](../../../flexus/methodology/ENGINEERING-STANDARDS.md) cobre composição, dependências, validação de fronteiras, testes ligados a riscos, evidência e ADRs. O Runner adotado ainda não carrega perfis tecnológicos nem executa os gates do consumidor. As regras abaixo permanecem locais até haver substitutos operacionais e paridade verificada; os comandos reproduzíveis estão em [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## 1. Decisões de arquitetura
+## 1. Fronteiras do produto
 
-- **Monólito desktop modular, não microserviços.** Electron é o host; React é apresentação; `core` concentra regras independentes de UI/SO; `infrastructure` contém integrações; Swift é o adaptador nativo do macOS.
-- **Separação por responsabilidade + interfaces pequenas.** Preferir composição e injeção explícita de dependências (factory no `main`) a singletons globais, service locators ou frameworks de DI pesados.
-- **Direção das dependências:** `core` não conhece Electron, React, Swift nem OpenAI; `infrastructure` implementa contratos necessários pelo `core`; `main` conecta implementações e controla o processo; `renderer` acessa apenas a API limitada do `preload` e os contratos públicos; `preload` não executa regras de negócio. O Swift conversa com o Electron **só pelo protocolo JSONL versionado**, nunca por importações diretas de código TS.
-- **Organização por feature dentro do React.** Evitar pastas genéricas com centenas de componentes ou serviços. Arquivos de propósito único e nomes descritivos; dividir componentes grandes quando houver responsabilidades distintas, sem impor limite de linhas arbitrário.
-- **Interface de provedor para STT** permite `AppleNativeTranscriptionProvider`, `MockTranscriptionProvider` e fallback autorizado sem condicionais espalhadas. Não criar providers sem caso de uso atual.
-- **Apenas uma fonte de verdade** para estados de sessão/configuração, contratos e eventos; estado derivado deve ser calculado. Não duplicar schema ou enumerados independentes em cada camada.
+O desktop é um monólito modular. `core` não conhece Electron, React, Swift ou OpenAI; `infrastructure` implementa contratos; `main` compõe os módulos, controla sessão, cofre, permissões e chamadas externas; `preload` expõe apenas a API limitada; `renderer` contém apresentação e não lê arquivos, Node ou segredos. O helper Swift próprio conversa com Electron somente por JSONL versionado e validado. Consulte [ARCHITECTURE.md](ARCHITECTURE.md) para o desenho vigente e [ADRs](adr/) para mudanças de fronteira.
 
-## 2. Organização do repositório
+Mantenha um contrato para estados, eventos e configuração; estado derivado é calculado. A interface de STT permite Apple Local, mock e fallback remoto autorizado sem condicionais espalhadas. Não crie providers, camadas ou bibliotecas sem caso de uso. Não adote microserviços, filas, CQRS, ORM, Redux/Zustand ou UI kit grande sem evidência de necessidade. Medir CPU, memória e latência antes de otimizar.
 
-O scaffold inicial já foi implementado. Siga os módulos existentes e consulte [ARCHITECTURE.md](ARCHITECTURE.md) para fronteiras e responsabilidades; crie diretórios ou camadas somente quando uma tarefa concreta precisar deles. Mantenha testes unitários próximos ao código quando isso melhorar a manutenção e testes de integração em `tests/`.
+## 2. Perfis tecnológicos locais
 
-## 3. Estilo, nomenclatura e simplicidade
+- **TypeScript:** `strict`, `noUncheckedIndexedAccess` e `useUnknownInCatchVariables` conforme os tsconfigs. Não introduzir `any`, `@ts-ignore`, `eslint-disable` ou non-null assertion sem justificativa local. Validar `unknown` nas fronteiras. Usar nomes `PascalCase` para tipos/componentes, `camelCase` para funções/valores, `useX` para hooks e nomes de arquivo coerentes com o export principal.
+- **React:** organizar por feature; manter lógica de negócio fora dos componentes, efeitos canceláveis e estado mínimo. Testar controles, foco, erros e acessibilidade com React Testing Library. O renderer não chama OpenAI nem acessa Node/arquivos diretamente.
+- **Electron:** manter `contextIsolation`, `webSecurity` e IPC restrito/validado; desativar `nodeIntegration`. Main e preload devem rejeitar dados inválidos, eventos atrasados e versões incompatíveis. Segredos ficam no main/cofre do SO; logs e erros visíveis não contêm chave, stack sensível ou fala. Testes de bridge usam helper falso, mas não substituem ensaio Apple real.
+- **Swift:** tipos `UpperCamelCase`, membros `lowerCamelCase`, concorrência com `async/await`, isolamento e cancelamento explícitos. Pausa/stop/quit liberam streams e processos. Testar serialização, estados e cancelamento com Swift Package Manager; captura, reconhecimento e TCC requerem Mac compatível e evidência separada. SwiftLint/SwiftFormat só se forem instalados e versionados com autorização; não alegar execução onde não há ferramenta.
+- **Ferramentas:** npm com um `package-lock.json`; ESLint/React Hooks, Prettier, `tsc --noEmit`, Vitest/RTL e smoke Electron. CI não substitui gates locais. Dependências devem ter finalidade e versão reprodutível; não ativar scripts de instalação inseguros. Não suavizar regras para fazer um gate passar.
 
-- TypeScript `strict: true`, `noUncheckedIndexedAccess` e `useUnknownInCatchVariables` quando compatíveis com o scaffold. Não introduzir `any`, `// @ts-ignore`, `eslint-disable` ou force unwrap (`!`) sem justificativa local documentada; validar `unknown` nas fronteiras.
-- Preferir funções pequenas, nomes autoexplicativos, early return, estados discriminados e tratamento explícito de falhas. Não adicionar abstração só por estilo; extrair código **quando existe reutilização real ou limite de responsabilidade claro**.
-- TS/React: componentes em `PascalCase`, hooks `useX`, funções/variáveis `camelCase`, tipos/interfaces `PascalCase`, constantes verdadeiramente estáveis `UPPER_SNAKE_CASE`, arquivos consistentes com convenção adotada; nome de arquivo deve refletir o export principal. Usar `type`/`interface` com consistência, sem dogmatismo.
-- React: lógica de negócio fora de componentes, efeitos canceláveis, estado mínimo, hooks para composição. Não colocar chamadas OpenAI, acesso Node ou leitura direta de arquivos no renderer.
-- Swift: tipos `UpperCamelCase`, membros `lowerCamelCase`, `async/await`, cancelamento explícito e isolamento de concorrência. Não manter áudio/streams ativos após `stop`; gerenciar permissões e recursos com escopo definido.
-- Evitar classes `Utils`, `Manager` ou `Service` sem responsabilidade clara; proibir módulos "god object", dependências circulares, códigos duplicados e comentários que apenas repetem o código. Documentar **por que** uma solução existe, não o óbvio.
-- Tipos e schemas de mensagens na borda são versionados; não aceitar dados de processo/IPC/rede sem validação de runtime. Normalizar erros para mensagens seguras e códigos internos, jamais exibir token, payload de reunião ou stack sensível ao usuário.
+## 3. Testes e contratos específicos
 
-## 4. Ferramentas e comandos de qualidade
+- **Core:** cobrir transições de sessão, cooldown/trigger, dedupe, ordenação, orçamento, cancelamento e falhas. Alvo de cobertura inicial **≥ 80% em `core`** quando houver relatório representativo; a métrica não substitui testes de fluxos críticos.
+- **IPC/JSONL:** validar versão, schema, tamanho, mensagens inválidas, duplicadas/reordenadas, saída incompleta, timeout e erros. Mudança de contrato exige schema, teste de compatibilidade e consumidor adaptado na mesma tarefa.
+- **Electron e React:** testar helper falso, limpeza sem processo órfão, ausência de credencial no renderer, eventos tardios, controles acessíveis e jornada DEMO offline com rede bloqueada.
+- **Swift:** testar protocolo/cancelamento offline; distinguir isso dos ensaios reais de mic, áudio do sistema, Speech e permissões no Mac.
+- **OpenAI:** mock determinístico no gate local; chamada real só com consentimento, chave segura, rede e custo autorizados. `verify` não faz chamadas pagas.
+- **Privacidade:** testar revogação de consentimento, pausa/stop, limpeza, logs sem conteúdo sensível e ausência de rede na DEMO. Resultados simulados devem ser rotulados.
 
-**Node:** usar `npm` e **um único lockfile `package-lock.json`** para facilitar reprodução. No scaffold, instalar e configurar versões compatíveis, sem supor que estão disponíveis antecipadamente.
+## 4. Gates por tipo de mudança
 
-- **ESLint** com `typescript-eslint`, regras React/React Hooks quando aplicável e tratamento de imports; erros de lint bloqueiam conclusão. Proibir variáveis não usadas, hooks incorretos e promessas soltas. Considerar regra de fronteiras de módulos conforme configuração viável.
-- **Prettier** com configuração compartilhada; evitar debates manuais de formatação. Adicionar `.editorconfig` (UTF-8, LF, newline final) e `.prettierignore`.
-- **TypeScript:** `tsc --noEmit` para tipos de core/main/preload/renderer, com tsconfigs separados caso necessário; não suavizar `strict` para contornar erro.
-- **Testes TS/React:** Vitest e React Testing Library; fake timers e mocks determinísticos; verificar saída e falhas, não detalhes de implementação. **E2E:** Playwright ou mecanismo equivalente adequado ao Electron, após existir UI executável.
-- **Swift:** usar Swift Package Manager/`swift test` quando viável. Selecionar SwiftLint/SwiftFormat como ferramentas nativas, travando versões/configuração; antes de exigir executáveis no pipeline, confirmar disponibilidade/instalação autorizada no Mac. Não fingir que rodaram fora do macOS.
-- Criar scripts npm abaixo (nomes estáveis; podem apontar para tarefas agregadas) e documentar os comandos exatos em `README.md` ou no guia de desenvolvimento referenciado por ele. `verify` deve parar no primeiro erro e **não efetuar chamadas externas pagas**:
+`npm run verify` agrega lint, formatação, typecheck, Vitest, testes Python do Runner e build. É o gate geral para mudanças no repositório, inclusive documentação quando o verificador de formato a inclui. Para alteração apenas documental, `npm run format:check`, `npm run test:runner`, links locais e `git diff --check` bastam se nenhum contrato executável mudar. Registre explicitamente o escopo dos gates executados.
 
-```bash
-npm run lint
-npm run format:check
-npm run typecheck
-npm run test
-npm run build
-npm run verify        # agrega lint + format:check + typecheck + test + build
-# no macOS, quando o pacote nativo existir:
-cd native/macos && swift test
-# e lint/format Swift conforme ferramentas disponíveis e documentadas
-```
+Mudanças no helper/macOS exigem `npm run verify:swift` e, quando tocar seu lifecycle/protocolo, `npm run test:helper`. Mudanças visuais ou de jornada exigem smoke Electron e inspeção adequada. Captura real, permissões, modelos e API paga exigem autorização e ambiente; não trate mocks como aceite físico. Consulte os comandos e requisitos em [DEVELOPMENT.md](DEVELOPMENT.md).
 
-- Usar testes em CI (por exemplo GitHub Actions), **sem exigir conta, push ou deploy** para validação local. CI genérico pode rodar TS no runner apropriado; jobs de Swift/macOS dependem de runner macOS e SDK compatível. Não adicionar cache/secret inseguro para acelerar.
+## 5. Critério de conclusão
 
-## 5. Estratégia de testes (por responsabilidade)
-
-- **Core:** testes unitários de transição de estados, cooldown/trigger, dedupe, ordenação, budget e cancelamento. Alvo inicial: cobertura **>= 80% em `core`** quando houver volume suficiente para relatório representativo, sem usar métrica isolada como prova de qualidade; testar explicitamente todos os fluxos críticos.
-- **Contratos:** testes de compatibilidade e validação `IPC/JSONL`, dados inválidos, tamanho máximo, mensagens duplicadas/reordenadas, versão desconhecida, saída incompleta, erros e timeouts.
-- **Electron main:** integração com helper **falso** que emite JSONL predefinido; encerramento sem processos órfãos; nenhuma credencial no renderer; controles de pausa/stop impedem eventos tardios. Testes de bridge não substituem POC real no Mac.
-- **React:** testes de componentes e acessibilidade de botões/estados de erro; smoke e2e da jornada mock offline, sem OpenAI.
-- **Swift:** testes de serialização/protocolo, estados, cancelamento e simulações de captura. A captura real mic/system e o reconhecimento Apple exigem **teste manual em Mac compatível**, documentado separadamente; nunca marcar a partir de mock.
-- **Integração OpenAI:** mocka resposta em testes locais; testes reais só com consentimento, chave segura, custos e rede autorizados. Nenhuma chamada paga em teste unitário ou `verify`.
-- **Privacidade e segurança:** logs sem fala/áudio/chaves, captura somente autorizada, consentimento e permissão reversíveis; testar erros e cleanup; tratar como critérios funcionais, não só lint.
-
-## 6. Versionamento, dependências e evolução
-
-- Dependências JS/Swift devem ter finalidade explícita e versões reprodutíveis; evitar adicionar biblioteca para substituir poucas linhas legíveis, especialmente em código de segurança. Não instalar dependências desconhecidas sem inspeção; não ativar `postinstall` inseguro.
-- Mudanças de contrato/IPC/JSONL precisam de **schema atualizado + teste de compatibilidade + consumidor adaptado** na mesma tarefa. Externar versionamento de protocolo e erros de versão claros; não ignorar eventos desconhecidos silenciosamente quando puderem indicar incompatibilidade.
-- **ADR curto** em `docs/adr/` para escolhas que mudem fronteiras, ferramenta fundamental, modelo de concorrência, protocolo, persistência, fornecedor de API ou política de segurança. Formato: contexto, decisão, alternativas, consequências, data. Não exigir ADR para mudanças triviais.
-- Preferir commits locais por entrega pequena, com descrição informativa; não reformatar o projeto inteiro por uma alteração pontual; sem `push` sem autorização.
-- Comentários/TODO devem apontar contexto ou tarefa identificada; evitar código comentado, flags mortas e duplicidade de funções.
-
-## 7. Definition of Done (obrigatória para cada tarefa)
-
-Uma tarefa só pode ir para `DONE` quando, conforme o escopo dela:
-1. Implementação mantém dependências na direção definida e tem interfaces/nomeação claras; sem warnings relevantes ou erros suprimidos silenciosamente.
-2. Rodaram com resultado registrado `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test` e `npm run build` (ou `npm run verify` que os englobe) **quando os scripts já existirem**. Em tarefa inicial de scaffolding, registrar precisamente o que não foi possível executar e por quê.
-3. Há testes automatizados da lógica/contrato alterado e, quando exigido, teste manual de hardware com evidência. Teste manual não executado **não** vira teste concluído.
-4. Logs não vazam chaves nem transcrição; modos offline não enviam rede; resultados de mock são explicitamente identificados como mocks.
-5. `docs/TASKS.md` registra status, aceite e resumo verificável; `docs/PROGRESS.md` mantém somente o snapshot/handoff atual. Evidências detalhadas ficam em `docs/evidence/tasks/Txxx.md` ou em outro arquivo especializado ligado pela tarefa, sem cópia no histórico; testes executáveis não ficam em `docs`. Mudança arquitetural relevante possui ADR.
-
-**Não contornar um gate apagando o teste ou desabilitando a regra.** Se não houver macOS/permissões/API, marcar a parte dependente de ambiente como `BLOCKED` com instrução, continuar tarefa independente elegível. Se erro for preexistente, documentá-lo e corrigir de forma focada; não declarar aprovação falsa.
-
-## 8. Regras anticomplicação
-
-- Não criar monorepo com vários pacotes JS, microserviços, filas externas, CQRS/event sourcing, ORM ou infraestrutura de nuvem **sem necessidade demonstrada**.
-- Não introduzir Redux, Zustand ou outra lib de estado sem provar que o estado local/hooks/contexto são insuficientes. Não instalar um UI kit grande sem benefício concreto.
-- Não criar wrappers genéricos para a API OpenAI, ou abstrações para abstrações: manter adapters pequenos com testes. Não duplicar contratos no Swift e TS sem validação de compatibilidade.
-- Performance otimizada após métricas de CPU, memória, latência, não por suposição. A arquitetura pode evoluir, mas sempre com alteração pequena, evidência e documentação.
-
-## Fluxo Git/contexto complementar
-- Seguir também `docs/WORKFLOW.md`: cada tarefa concluída deve ter commit local com `Txxx`, e sessão nova na tarefa seguinte. `npm run verify` e testes Swift aplicáveis são gates de engenharia, não substituídos por commits ou pelo runner.
-- O runner `scripts/run-codex-tasks.py` não é parte do aplicativo Electron/Swift; é uma automação **opcional de desenvolvimento** em Python stdlib. Testes do runner não substituem testes do produto.
+Uma tarefa só é `DONE` quando seu aceite em [TASKS.md](TASKS.md) e os gates aplicáveis forem comprovados. A implementação deve respeitar as fronteiras, ter testes da lógica/contrato alterado e não suprimir erros relevantes. Registre resultados e limites na linha do backlog ou em evidência especializada ligada por ela. [PROGRESS.md](PROGRESS.md) contém apenas o handoff. Mudança arquitetural relevante usa ADR. Não apague testes nem desabilite regras para contornar falha; bloqueios de hardware/serviço não viram aprovação por simulação.

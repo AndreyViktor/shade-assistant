@@ -1,6 +1,6 @@
 # PRD — Meeting Copilot
 
-**Status:** requisitos de produto para validação; não representam funcionalidades já implementadas. **Alvo atual:** Electron + React + TypeScript, macOS primeiro. O MVP prevê transcrição Apple local implementada pelo projeto em Swift; OpenAI para sugestões/imagens autorizadas e STT remoto somente como fallback opt-in. Windows é futuro.
+**Status:** requisitos do produto. O estado implementado, pendente e bloqueado de cada requisito é registrado em [TASKS.md](TASKS.md). **Alvo atual:** Electron + React + TypeScript, macOS primeiro. O MVP usa transcrição Apple local implementada pelo projeto em Swift; OpenAI para sugestões/imagens autorizadas e STT remoto somente como fallback opt-in. Windows é futuro.
 
 ## 1. Problema e valor
 Durante reuniões, o usuário precisa de ajuda **enquanto a conversa acontece**, não somente de resumos posteriores. O aplicativo deve ouvir fontes autorizadas, transcrever em fluxo, reconhecer o momento em que uma intervenção ajuda e exibir sugestões objetivas e relevantes sem distrair.
@@ -12,7 +12,7 @@ Durante reuniões, o usuário precisa de ajuda **enquanto a conversa acontece**,
 - Assistente visível **somente ao usuário quando tecnicamente possível**, porém não prometer invisibilidade em todos os capturadores de tela; testes com compartilhamento total e de janela são obrigatórios.
 - O usuário escolhe iniciar, pausar e parar a escuta. A pessoa pode habilitar a análise de imagem por atalho ao preparar a sessão. Cada acionamento autoriza uma única captura da janela ativa. A revisão com recorte e ocultação é opcional.
 - A aplicação inicia sem credenciais no **modo demonstração**, com diálogo simulado e sugestões simuladas, claramente identificados como tal.
-- A transcrição no **MVP macOS** usa nosso **helper Swift próprio** com Apple `SpeechAnalyzer`/`SpeechTranscriber` e captura mic/system (preferencialmente `ScreenCaptureKit` para sistema), integrado ao Electron por protocolo tipado (JSONL versionado é a proposta). Não depende de binários externos de STT. STT remoto OpenAI é fallback opt-in; análise de contexto/screenshots utiliza OpenAI API. Windows é futuro.
+- A transcrição no **MVP macOS** usa nosso **helper Swift próprio** com Apple `SpeechAnalyzer`/`SpeechTranscriber` e captura mic/system (preferencialmente `ScreenCaptureKit` para sistema), integrado ao Electron por protocolo JSONL versionado. Não depende de binários externos de STT. STT remoto OpenAI é fallback opt-in; análise de contexto/screenshots utiliza OpenAI API. Windows é futuro.
 
 ## 3. Jornada principal
 1. Usuário abre a aplicação e verifica disponibilidade das APIs Apple/modelos de idioma, compatibilidade do Mac, fontes, permissões, idiomas e credenciais de sugestões (ou ativa demonstração).

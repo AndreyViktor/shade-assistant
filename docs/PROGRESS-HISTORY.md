@@ -467,7 +467,7 @@ O build emite `preload config is missing`, esperado e não silenciado: preload p
 - T001 prova scaffold e abertura local. **Não há** captura, transcrição Swift, OpenAI, JSONL, screenshots do produto ou jornada demo com mocks. Nenhuma chamada paga, chave, áudio de reunião ou concessão de permissão TCC foi usada.
 - Não executados: `swift test`, SwiftLint/SwiftFormat, avaliação de idiomas/assets, mic/system, empacotamento, assinatura, Windows ou teste manual humano da reunião. Ainda não existe pacote Swift.
 - T001–T003 concluídas; IPC tipado e testes de fronteiras entregues na T003. Domínio, adaptadores e captura permanecem pendentes nas tarefas correspondentes.
-- Nenhum bloqueio técnico remanescente de T001–T003. Próxima sessão recomendada: **T005**, conforme `docs/PROMPT-CODEX.md`; o runner seleciona T004 pela ordem do backlog. Operador deve escolher em **nova sessão**. Windows T036–T039 permanece `DEFERRED`.
+- Nenhum bloqueio técnico remanescente de T001–T003. Próxima sessão recomendada: **T005**, conforme o fluxo em `docs/WORKFLOW.md`; o runner seleciona T004 pela ordem do backlog. Operador deve escolher em **nova sessão**. Windows T036–T039 permanece `DEFERRED`.
 
 ## Commit e retomada
 

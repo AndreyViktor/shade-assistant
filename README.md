@@ -4,7 +4,7 @@ Assistente desktop de reuniões em tempo real, feito com Electron, React e TypeS
 
 ## Status
 
-O app macOS tem demonstração offline, transcrição Apple Local e sugestões de IA opcionais. O overlay mostra falas recentes, resultados e cartões, com visualizações configuráveis e atalhos globais. O empacotamento para distribuição segue no [roadmap](docs/ROADMAP.md#próximas-tarefas). O fallback OpenAI STT (T016) e Windows (T036–T039) permanecem adiados.
+O app macOS tem demonstração offline, transcrição Apple Local e sugestões de IA opcionais. O overlay mostra falas recentes, resultados e cartões, com visualizações configuráveis e atalhos globais. O empacotamento para distribuição segue em [T102](docs/TASKS.md#m23--continuação-do-pacote-macos). O fallback OpenAI STT (T016) está adiado; a pesquisa Windows está concluída, mas a POC permanece bloqueada até corrigir os gates e obter autorizações aplicáveis.
 
 ## Executar
 
@@ -64,10 +64,10 @@ O diagnóstico fica em memória e só guarda a última tentativa. Pausar limpa o
 - [Roadmap](docs/ROADMAP.md) e [tarefas](docs/TASKS.md) — marcos, dependências e aceite.
 - [Progresso](docs/PROGRESS.md) — snapshot atual e próximo passo; histórico detalhado em [PROGRESS-HISTORY](docs/PROGRESS-HISTORY.md).
 - [Decisões](docs/DECISIONS.md) — decisões confirmadas e questões abertas.
-- [Arquitetura](docs/ARCHITECTURE.md) — proposta técnica e fronteiras do sistema.
+- [Arquitetura](docs/ARCHITECTURE.md) — desenho técnico vigente, limites e evoluções planejadas.
 - [Padrões de engenharia](docs/ENGINEERING-STANDARDS.md) e [fluxo de trabalho](docs/WORKFLOW.md) — contribuições e validação.
 
-`docs/TASKS.md` é a fonte de estado e aceite; `docs/PROGRESS.md` é o handoff atual. Evidências detalhadas ficam nos documentos especializados ligados por tarefa. `docs/ARCHITECTURE.md` descreve uma proposta, não o status implementado.
+`docs/TASKS.md` é a fonte de estado e aceite; `docs/PROGRESS.md` é o handoff atual. Evidências detalhadas ficam nos documentos especializados ligados por tarefa.
 
 ## Pacote local de teste no macOS
 
