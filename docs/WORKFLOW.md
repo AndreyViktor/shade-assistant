@@ -41,7 +41,7 @@ git commit -m "chore: initialize meeting copilot planning"
 
 ### Piloto Flexus
 
-- `python3 scripts/run-flexus-tasks.py --dry-run` usa o checkout local `flexus` irmão e o backlog do Meeting Copilot. `FLEXUS_DIR` aceita outro caminho para o checkout versionado. O wrapper exige o artefato de paridade e repassa os argumentos e o código de saída.
+- `python3 scripts/run-flexus-tasks.py --dry-run` usa o backlog do Meeting Copilot. Por padrão, o wrapper procura o Runner em `../flexus` e depois em `../../flexus`, a partir da raiz do checkout consumidor. Neste layout, `../../flexus` aponta para o projeto independente `side-prj/flexus`. `FLEXUS_DIR` define um caminho explícito para o checkout versionado. O wrapper exige o artefato de paridade e repassa os argumentos e o código de saída.
 - A T038 interrompe a seleção pelo mesmo critério do runner local. Use `python3 scripts/run-codex-tasks.py --dry-run` para a entrada original. O gate `npm run verify` e as autorizações do projeto também se aplicam no piloto. [Evidências do piloto](evidence/tasks/T105.md).
 
 ## 4. Quando uma tarefa falha

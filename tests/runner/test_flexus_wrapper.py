@@ -16,7 +16,7 @@ class FlexusWrapperTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="flexus-wrapper-test-")
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name) / "meeting-copilot"
         self.project = self.root / "consumer"
         (self.project / "docs").mkdir(parents=True)
         (self.project / "docs/TASKS.md").write_text(
@@ -45,6 +45,11 @@ class FlexusWrapperTests(unittest.TestCase):
 
     def test_sibling_checkout_uses_consumer_root_and_forwards_flags(self):
         result = self.invoke("--tasks", "T001", "T002", "--max-tasks", "1", "--dry-run")
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "Sequência selecionada: T001\n", ""))
+
+    def test_flexus_checkout_beside_workspace_uses_consumer_root(self):
+        self.flexus.rename(self.root.parent / "flexus")
+        result = self.invoke("--tasks", "T001", "--dry-run")
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, "Sequência selecionada: T001\n", ""))
 
     def test_explicit_flexus_location_and_runner_exit_status(self):

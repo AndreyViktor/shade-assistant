@@ -12,8 +12,14 @@ RUNNER_SHA256 = "ba8090f5a8cce448cb6801ff1457d36807f6c6e2743beb358f62dc649495acb
 
 def main() -> int:
     project = Path(__file__).resolve().parent.parent
-    flexus = Path(os.environ.get("FLEXUS_DIR") or project.parent / "flexus").expanduser()
-    runner = flexus / "scripts/run-codex-tasks.py"
+    configured = os.environ.get("FLEXUS_DIR")
+    runner_path = Path("scripts/run-codex-tasks.py")
+    if configured:
+        runner = Path(configured).expanduser() / runner_path
+    else:
+        runner = project.parent / "flexus" / runner_path
+        if not runner.is_file():
+            runner = project.parent.parent / "flexus" / runner_path
     try:
         if sha256(runner.read_bytes()).hexdigest() != RUNNER_SHA256:
             print(f"ERRO: o Runner Flexus difere do baseline validado para o piloto: {runner}", file=sys.stderr)
