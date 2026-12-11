@@ -1,5 +1,7 @@
 # Estado atual e handoff
 
+**2026-12-11 · T105 concluída.** O wrapper opcional `python3 scripts/run-flexus-tasks.py --dry-run` usa o Flexus v0.1.0 instalado como repositório irmão. A CLI legada, seus testes e os gates do produto permanecem disponíveis. `npm run verify` aprovou 1.177 testes Vitest e 31 testes Python. T038 continua bloqueando a seleção real. [Evidências e uso](evidence/tasks/T105.md).
+
 **2026-12-10 · T087 concluída no escopo da DEMO.** Rótulos e nomes por sessão, troca de orador, sobreposição, fallback e reinício limpo validados. `verify` com Node 26, `verify:swift` e os três smokes Electron offline passaram na nova sessão. A revisão não exigiu novas alterações de código/testes. O uso real continua condicionado à comprovação de qualidade, desempenho e distribuição dos pesos. [Aceite e limites](evidence/tasks/T087.md).
 
 **2026-12-10 · T038 bloqueada; sonda WASAPI preservada.** Compilação e testes offline passaram, sem abrir endpoints. A suíte geral Windows não passou; o aceite offline não foi separado em tarefa concluída. Corrigir as incompatibilidades dos gates; para a POC real, obter autorização para ensaiar mic/loopback com áudio de teste e disponibilizar ou baixar modelo autorizado. T039 continua dependente de T038. [Evidências e retomada](evidence/tasks/T038.md).

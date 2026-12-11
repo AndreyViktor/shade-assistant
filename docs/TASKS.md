@@ -215,6 +215,12 @@ Planejado após o relato de uso real: transcrição precisa permanecer visível 
 | --- | --- | --- | --- | --- |
 | T104 | DONE | T103 | Liberar sequência Windows solicitada | T036–T039 ativas por solicitação do usuário, com dependências preservadas e limites de ambiente, custos e permissões registrados. |
 
+## M25 — Piloto Flexus
+
+| ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
+| --- | --- | --- | --- | --- |
+| T105 | DONE | T101 | Adicionar entrada opt-in para o Runner Flexus no Meeting Copilot | Wrapper local usa o artefato de paridade da T001 do Flexus. Entrada legada e seus testes preservados. `npm run verify` aprovado. T038 ainda bloqueia o backlog real. [Evidências, uso e limites](evidence/tasks/T105.md). |
+
 ## Critérios gerais
 
 Uma tarefa só pode ser `DONE` quando cumprir seus critérios específicos e os gates aplicáveis definidos em [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md), com resultados e limitações registrados na própria linha ou em evidência especializada linkada. [PROGRESS.md](PROGRESS.md) mantém apenas o snapshot/handoff atual; o histórico antigo está em [PROGRESS-HISTORY.md](PROGRESS-HISTORY.md). Regras técnicas globais estão em [AGENTS.md](../AGENTS.md) e o fluxo de sessão/Git está em [WORKFLOW.md](WORKFLOW.md).

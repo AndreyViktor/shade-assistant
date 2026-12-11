@@ -39,6 +39,11 @@ git commit -m "chore: initialize meeting copilot planning"
 - CLI precisa estar instalada e autenticada e Git com autor configurado. O runner **não** autoriza pagamentos, instala drivers, acessa credenciais, executa push/deploy ou contorna sandbox. Exigir confirmação humana para ações sensíveis. `workspace-write` é capacidade de editar o repositório, não acesso irrestrito ao sistema.
 - **Controle de custos/limites:** preferir `--max-tasks 1` inicialmente, revisar commits e resultados, ampliar para três ou mais somente após comprovar estabilidade; cada sessão do Codex consome sua cota conforme o plano.
 
+### Piloto Flexus
+
+- `python3 scripts/run-flexus-tasks.py --dry-run` usa o checkout local `flexus` irmão e o backlog do Meeting Copilot. `FLEXUS_DIR` aceita outro caminho para o checkout versionado. O wrapper exige o artefato de paridade e repassa os argumentos e o código de saída.
+- A T038 interrompe a seleção pelo mesmo critério do runner local. Use `python3 scripts/run-codex-tasks.py --dry-run` para a entrada original. O gate `npm run verify` e as autorizações do projeto também se aplicam no piloto. [Evidências do piloto](evidence/tasks/T105.md).
+
 ## 4. Quando uma tarefa falha
 - Execução interrompida, sem commit, `IN_PROGRESS` remanescente, arquivo sujo, bloqueio técnico ou `DONE` sem teste/commit → **parar**. Examinar `git diff`/`git status` e retomar com sessão nova direcionada à tarefa após corrigir o problema.
 - Se faltar uma ação humana, concluir primeiro o trabalho independente autorizado. Havendo entrega verificável separável, concluir apenas essa entrega, criar nova tarefa `TODO` com todo o escopo e aceite restantes e `[AGUARDA_HUMANO]` seguido da ação necessária, indicar `[CONTINUA:Txxx]` na linha original, e redirecionar dependências existentes que requerem o resultado completo para o novo ID. A continuação depende da entrega original; atualizar evidências, roadmap e handoff. O runner valida o novo ID, estado, marcador, dependência e redirecionamento conservador de todas as tarefas não concluídas que dependiam da original. A avaliação do mérito da divisão e das evidências continua sendo responsabilidade do agente e de revisão humana.
