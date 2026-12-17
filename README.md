@@ -1,5 +1,15 @@
 # Meeting Copilot
 
+A real time desktop meeting assistant for macOS, built with Electron, React and TypeScript. Transcription runs locally with Apple speech recognition implemented in Swift, and AI suggestions are optional and consent based. An overlay shows recent speech, results and cards during the call.
+
+This project was built with Flexus, my autonomous software factory, as its first real consumer.
+
+Built by Andrey Viktor Kandauroff, Senior Mobile Engineer (Android/Kotlin, React Native), Curitiba, Brazil, remote. Profile: https://github.com/AndreyViktor
+
+---
+
+Detailed working documentation below is in Portuguese.
+
 Assistente desktop de reuniões em tempo real, feito com Electron, React e TypeScript. O objetivo do MVP é executar localmente no macOS, com transcrição Apple implementada pelo projeto em Swift e sugestões de IA opcionais e autorizadas.
 
 ## Status
