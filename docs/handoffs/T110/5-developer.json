@@ -1,0 +1,25 @@
+{
+  "version": "0.3.0",
+  "task": "T110",
+  "role": "developer",
+  "summary": "Gate verify-windows: verify-windows.sh compila native/windows com o csc.exe x64 e /warnaserror+ num temporário do %TEMP% do Windows e executa só --self-test, no WSL2 com interop e no Git for Windows; verify-windows-task.sh dispensa sem acesso ao Windows só sem mudanças desde origin/main. Catálogo, scripts npm, DEVELOPMENT, ENGINEERING-STANDARDS §4 e D028 atualizados; execuções e reprovações reais registradas na evidência.",
+  "evidence": ["docs/evidence/T110.md"],
+  "decisions": [
+    "Detecção do acesso repetida em verify-windows-task.sh, em vez de compartilhada (passo 4 do plano): os testes copiam cada script isoladamente, e o script completo é substituído por um falso no teste da etapa task.",
+    "No Git for Windows, MSYS2_ARG_CONV_EXCL='*' e MSYS_NO_PATHCONV=1 são exportados porque o MSYS convertia /nologo e /warnaserror+ em caminhos; todos os argumentos do csc já são caminhos Windows.",
+    "csc e sonda rodam em subshell com cwd no temporário do Windows, para evitar UNC e permitir a remoção do diretório pelo trap.",
+    "Reprovação por aviso (CS0219 com /warnaserror+) também registrada na evidência, além do erro de compilação e da falha do autoteste.",
+    "A falha forçada do autoteste usa throw condicional na cópia, porque um throw incondicional geraria aviso CS0162 e reprovaria na compilação."
+  ],
+  "deviations": [],
+  "components": [
+    {"path": "scripts/verify-windows.sh", "symbols": ["win_cmd", "to_unix", "to_windows"]},
+    {"path": "scripts/verify-windows-task.sh", "symbols": ["windows_access"]},
+    {"path": "package.json", "symbols": ["scripts.verify:windows", "scripts.verify:windows:task"]},
+    {"path": "quality-gates/project.json", "symbols": ["verify-windows-task", "verify-windows"]},
+    {"path": "docs/DEVELOPMENT.md", "symbols": ["Código nativo Windows"]},
+    {"path": "docs/ENGINEERING-STANDARDS.md", "symbols": ["§4 Gates por tipo de mudança"]},
+    {"path": "docs/DECISIONS.md", "symbols": ["D028"]}
+  ],
+  "tests_added": []
+}

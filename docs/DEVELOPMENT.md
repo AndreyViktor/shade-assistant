@@ -58,6 +58,30 @@ npm run probe:swift
 
 `test:helper` reconstrói, assina e exercita lifecycle/protocolo sem iniciar captura. O diagnóstico consulta capacidades reais do sistema, mas não solicita TCC nem captura. Gates Swift exigem ferramentas Apple compatíveis. `npm run test:native-capture` é separado e só pode ser usado com autorização humana explícita, áudio sintético e sem registrar a transcrição. Registre resultados apenas quando executados de fato; testes sintéticos não comprovam captura ou STT real.
 
+### Código nativo Windows
+
+O gate Windows compila `native/windows` com o `csc.exe` do .NET Framework 4.x x64 (`/nologo /warnaserror+ /platform:x64`), num diretório temporário novo sob o `%TEMP%` do Windows, executa somente `--self-test` da sonda gerada e remove o temporário. Não abre áudio, rede nem modelo e não grava no checkout. Requer Windows com .NET Framework 4.x e, a partir do Linux, o WSL2 com interop ativo; no Windows nativo, roda no `sh` do Git for Windows.
+
+```bash
+npm run verify:windows
+npm run verify:windows:task
+```
+
+`verify:windows` sempre compila e reprova sem acesso ao Windows. `verify:windows:task` roda a verificação completa quando há acesso; sem acesso, só passa se `native/windows` e `scripts/*windows*` não mudaram desde `origin/main`, e informa que nada Windows foi compilado. A sandbox dos agentes bloqueia o interop do WSL, então a execução real ocorre fora dela, pelo Runner ou por escalada. O autoteste não substitui o ensaio físico de T038/T108.
+
+Nas etapas feature e release de entregas Windows, Vitest, build e smoke Electron rodam no próprio Windows, num checkout separado no disco do Windows, nunca no `node_modules` do WSL:
+
+```powershell
+git clone -c core.autocrlf=false <origem> C:\caminho\meeting-copilot
+cd C:\caminho\meeting-copilot
+npm ci
+npm test
+npm run build
+npm run test:smoke
+```
+
+`core.autocrlf=false` mantém os finais LF exigidos pela formatação e pelos scripts `sh`. O `npm ci` no Windows instala os binários nativos do Windows, por isso o `node_modules` não é compartilhado com o WSL. As falhas conhecidas do Vitest no Windows nativo estão na [evidência da T038](evidence/tasks/T038.md#gates-gerais-no-windows) e continuam abertas.
+
 ## Segurança e estado
 
 - Não inclua chaves, transcrições, áudio, screenshots, logs sensíveis ou `.env` no Git.

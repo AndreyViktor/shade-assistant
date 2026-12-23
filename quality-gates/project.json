@@ -57,6 +57,18 @@
       "timeout": 1800
     },
     {
+      "id": "verify-windows-task",
+      "command": ["npm", "run", "verify:windows:task"],
+      "stages": ["task"],
+      "timeout": 1800
+    },
+    {
+      "id": "verify-windows",
+      "command": ["npm", "run", "verify:windows"],
+      "stages": ["feature", "release"],
+      "timeout": 1800
+    },
+    {
       "id": "test-helper",
       "command": ["npm", "run", "test:helper"],
       "stages": ["feature", "release"],
