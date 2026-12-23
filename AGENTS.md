@@ -1,30 +1,12 @@
 # Meeting Copilot — instruções do repositório
 
-## Navegação por tarefa
+## Fontes por tarefa
 
-Não leia toda a documentação por padrão. Comece por:
+Antes de executar, confira `git status` e os últimos commits. Leia somente a linha selecionada, dependências e aceite em [TASKS.md](docs/TASKS.md), o handoff em [PROGRESS.md](docs/PROGRESS.md) e o código relacionado. Consulte as seções necessárias de [PRD.md](docs/PRD.md), [DECISIONS.md](docs/DECISIONS.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md) e [ENGINEERING-STANDARDS.md](docs/ENGINEERING-STANDARDS.md). ADRs, evidências e [PROGRESS-HISTORY.md](docs/PROGRESS-HISTORY.md) entram apenas quando a tarefa exigir. Não releia arquivos já presentes no contexto.
 
-1. `git status` e últimos commits; preserve alterações existentes.
-2. A linha da tarefa e suas dependências em [docs/TASKS.md](docs/TASKS.md).
-3. O estado atual e o handoff em [docs/PROGRESS.md](docs/PROGRESS.md).
-4. Código e testes diretamente relacionados.
-5. Consulte apenas a fonte especializada necessária:
-   - comportamento do produto: [docs/PRD.md](docs/PRD.md);
-   - decisões confirmadas: [docs/DECISIONS.md](docs/DECISIONS.md);
-   - arquitetura entre módulos: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md);
-   - padrões e gates: seção relevante de [docs/ENGINEERING-STANDARDS.md](docs/ENGINEERING-STANDARDS.md);
-   - sessões, Git ou runner: [docs/WORKFLOW.md](docs/WORKFLOW.md);
-   - detalhes técnicos/evidências: documentos especializados ligados pela tarefa ou pelo handoff.
+Use a [metodologia compartilhada do Flexus](../../flexus/methodology/ENGINEERING-STANDARDS.md) quando o checkout adotado estiver acessível. A entrada opt-in do [Runner Flexus](scripts/run-flexus-tasks.py) e a entrada local preservada estão em [WORKFLOW.md](docs/WORKFLOW.md). O Flexus v0.1.0 ainda não fornece perfis tecnológicos operacionais nem os gates do produto; as regras locais continuam em vigor.
 
-Use [docs/PROGRESS-HISTORY.md](docs/PROGRESS-HISTORY.md) somente para investigar decisões ou execuções passadas. Ele é histórico; status e critérios atuais vêm de `TASKS.md`, decisões atuais de `DECISIONS.md`/ADRs, e handoff de `PROGRESS.md`.
-
-## Uma tarefa por sessão
-
-- Execute somente uma tarefa do backlog por sessão. Marque `IN_PROGRESS`, registre um plano específico antes de editar, implemente a menor fatia testável e encerre a sessão após registrar resultado e limites.
-- Marque `DONE` somente com critérios e gates aplicáveis comprovados. Atualize `TASKS.md` e o handoff curto em `PROGRESS.md`; faça pelo menos um commit local com `Txxx` no título. Nunca faça push sem autorização.
-- Não comece uma tarefa cujo pré-requisito esteja pendente. Se hardware, credencial, permissão ou ambiente impedir o aceite, marque `BLOCKED` e registre o motivo; não pule bloqueios silenciosamente.
-- Ao surgir bloqueio humano, avance o trabalho independente autorizado e, quando houver entrega comprovada que possa ser separada, divida a tarefa: conclua somente essa entrega e registre todo o aceite remanescente em nova tarefa, redirecionando as dependências que precisam do resultado integral. Se não houver parte separável, mantenha `BLOCKED` com próximo passo concreto. Use os marcadores e verificações de [WORKFLOW.md](docs/WORKFLOW.md); não divida para ocultar falhas, ignorar critérios ou contornar recusas.
-- Não iniciar tarefas Windows enquanto estiverem `DEFERRED`. A pesquisa T036 pode ocorrer em paralelo à distribuição macOS; POC, instalação de dependências e download de modelos continuam sujeitos ao backlog e às autorizações aplicáveis.
+Sessões de **discussão** analisam opções sem alterar o backlog; **especificação** atualiza requisitos/decisões autorizados; **planejamento** prepara escopo e aceite; **execução** trabalha uma única tarefa elegível do backlog, registra plano e estado antes da implementação, valida, atualiza o handoff e encerra após commit local com `Txxx`. Não inicie tarefa com pré-requisito pendente. Não execute tarefas `DEFERRED`. O Runner controla seleção e sessões automáticas; [WORKFLOW.md](docs/WORKFLOW.md) cobre os procedimentos locais e a compatibilidade.
 
 ## Invariantes do produto
 
@@ -34,4 +16,4 @@ Use [docs/PROGRESS-HISTORY.md](docs/PROGRESS-HISTORY.md) somente para investigar
 - Preservar as fronteiras de segurança Electron (`contextIsolation`, `nodeIntegration` desativado, IPC validado e `webSecurity` ativo); não prometer ocultação universal do overlay.
 - Não autorizar custos, permissões privilegiadas, instalação de drivers, remoção do Gatekeeper, push ou deploy sem consentimento humano.
 
-O escopo e decisões atuais estão em `PRD.md` e `DECISIONS.md`; critérios de conclusão e regras de implementação estão em `ENGINEERING-STANDARDS.md`.
+Estado e critérios atuais: [TASKS.md](docs/TASKS.md). Requisitos: [PRD.md](docs/PRD.md). Decisões: [DECISIONS.md](docs/DECISIONS.md) e ADRs. Gates: [ENGINEERING-STANDARDS.md](docs/ENGINEERING-STANDARDS.md).

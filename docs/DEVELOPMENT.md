@@ -72,8 +72,9 @@ Copie `.env.example` para `.env` e preencha `OPENAI_API_KEY`. Em desenvolvimento
 
 ## Documentação de trabalho
 
-- [WORKFLOW.md](WORKFLOW.md): Git, sessões independentes por tarefa e handoff.
-- [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md): arquitetura modular, padrões e critérios de conclusão.
-- [TASKS.md](TASKS.md): status e aceite. [PROGRESS.md](PROGRESS.md): snapshot e próximo passo. Consulte evidências especializadas ligadas pela tarefa; o histórico antigo está em [PROGRESS-HISTORY.md](PROGRESS-HISTORY.md).
-- [DECISIONS.md](DECISIONS.md): decisões confirmadas, propostas e questões abertas.
-- [ARCHITECTURE.md](ARCHITECTURE.md): desenho técnico proposto, não uma lista de recursos já integrados.
+- [WORKFLOW.md](WORKFLOW.md): entrada do Runner, compatibilidade e handoff.
+- [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md): fronteiras, padrões tecnológicos e gates locais.
+- [TASKS.md](TASKS.md): estados, dependências e aceite; [PROGRESS.md](PROGRESS.md): snapshot atual.
+- [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md) e [DECISIONS.md](DECISIONS.md): requisitos, desenho vigente e decisões.
+
+Consulte evidências e ADRs apenas quando a tarefa exigir. O prompt legado foi incorporado ao fluxo do Runner e não é uma fonte independente.

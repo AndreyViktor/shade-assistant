@@ -48,9 +48,9 @@
 | ---- | -------- | ---------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | T036 | DONE | — | Pesquisar APIs Windows para mic/system (ex.: WASAPI loopback) e STT local; direção escolhida: `whisper.cpp` ([ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md)) | Pesquisa documental de compatibilidade, privacidade, permissões, licenças, modelos e alternativas concluída; `verify` passou com Node 26. Sem medições Windows ou download de modelos. [Fontes e limites](evidence/tasks/T036.md). |
 | T037 | DONE | T036 | Desenhar `WindowsTranscriptionProvider` e abstrações multiplataforma | Interface de sessão existente e desenho tipado de fábrica/configuração Windows, com ciclo, privacidade, compatibilidade v1 e matriz de ensaios. `npm run verify` passou; sem implementação ou medição Windows. [Desenho, gates e limites](evidence/tasks/T037.md). |
-| T038 | BLOCKED | T037 | POC real no Windows com duas fontes e idiomas alvo | [AGUARDA_HUMANO] A implementação offline, o transporte por stdin e os testes sintéticos estão concluídos; falta executar a matriz com duas fontes físicas independentes em T105, completar o ciclo de sessão T037 e aprovar os gates gerais Windows. Qualidade, latência de sessão, robustez e recursos não podem ser comprovados sem essa preparação. [Evidências e retomada](evidence/tasks/T038.md). |
+| T038 | BLOCKED | T037 | POC real no Windows com duas fontes e idiomas alvo | [AGUARDA_HUMANO] A implementação offline, o transporte por stdin e os testes sintéticos estão concluídos; falta executar a matriz com duas fontes físicas independentes em T107, completar o ciclo de sessão T037 e aprovar os gates gerais Windows. Qualidade, latência de sessão, robustez e recursos não podem ser comprovados sem essa preparação. [Evidências e retomada](evidence/tasks/T038.md). |
 | T039 | TODO | T038 | Planejamento de empacotamento, distribuição e paridade | Critérios de release Windows, testes e segurança; validar licenças/assets; sujeito à conclusão de T038. |
-| T105 | TODO | T037 | Preparar duas fontes físicas independentes para o ensaio Windows | [AGUARDA_HUMANO] Disponibilizar fones na saída do Windows e uma pessoa ao microfone para ler frases de teste distintas do que tocar nos fones, em `pt-BR` e `en-US`. Confirmar que é possível interromper e trocar a saída durante o ensaio; não usar reunião real. T038 mantém a execução e o aceite da matriz; implementação e gates offline podem avançar antes desta preparação. [Roteiro](evidence/tasks/T038.md#retomada-poc-real). |
+| T107 | TODO | T037 | Preparar duas fontes físicas independentes para o ensaio Windows | [AGUARDA_HUMANO] Disponibilizar fones na saída do Windows e uma pessoa ao microfone para ler frases de teste distintas do que tocar nos fones, em `pt-BR` e `en-US`. Confirmar que é possível interromper e trocar a saída durante o ensaio; não usar reunião real. T038 mantém a execução e o aceite da matriz; implementação e gates offline podem avançar antes desta preparação. [Roteiro](evidence/tasks/T038.md#retomada-poc-real). |
 
 ## M7 — Usabilidade da sessão macOS (uma tarefa por sessão)
 
@@ -204,17 +204,29 @@ Planejado após o relato de uso real: transcrição precisa permanecer visível 
 | --- | --- | --- | --- | --- |
 | T102 | TODO | T034 | Concluir aceite do pacote macOS para distribuição | [AGUARDA_HUMANO] Disponibilizar Mac limpo e identidade Developer ID válida, além das autorizações necessárias para os ensaios. Assinar app e todo código aninhado de dentro para fora com mesma identidade estável, hardened runtime e timestamp seguro; verificar assinaturas, notarização e staple; documentar permissões e entitlements mínimos. Em Mac limpo, demonstrar inicialização e transcrição local sem transcritor externo, verificar prontidão e atribuição TCC; repetir prontidão e TCC após mudança real de identidade/assinatura. Registrar condições, resultados e limites antes de entregar a desenvolvedores confiáveis, conforme D022 e ADR 0029. T072 conserva hardening e auditoria final. [Preparação](evidence/tasks/T034.md). |
 
-## M23 — Planejamento Windows em paralelo
+## M24 — Planejamento Windows em paralelo
 
 | ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
 | --- | --- | --- | --- | --- |
 | T103 | DONE | — | Liberar pesquisa Windows independente da distribuição macOS | Dependência T036→T035 removida por decisão do usuário; T036 liberada inicialmente, com expansão posterior em T104. Decisão, instruções e roadmap alinhados. |
 
-## M24 — Sequência Windows
+## M25 — Sequência Windows
 
 | ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
 | --- | --- | --- | --- | --- |
 | T104 | DONE | T103 | Liberar sequência Windows solicitada | T036–T039 ativas por solicitação do usuário, com dependências preservadas e limites de ambiente, custos e permissões registrados. |
+
+## M26 — Piloto Flexus
+
+| ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
+| --- | --- | --- | --- | --- |
+| T105 | DONE | T101 | Adicionar entrada opt-in para o Runner Flexus no Meeting Copilot | Wrapper local usa o artefato de paridade da T001 do Flexus. Entrada legada e seus testes preservados. `npm run verify` aprovado. T038 ainda bloqueia o backlog real. [Evidências, uso e limites](evidence/tasks/T105.md). |
+
+## M27 — Consolidação documental após extração do Flexus
+
+| ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
+| --- | --- | --- | --- | --- |
+| T106 | DONE | T105 | Auditar e reorganizar a documentação do Meeting Copilot diante do Flexus adotado | Classificar regras universais, tecnológicas e de produto; manter regras sem substituto operacional; alinhar AGENTS, fluxo, padrões, prompt, handoff, backlog, roadmap, guias, PRD, arquitetura e decisões; corrigir M23; validar links, parser do Runner e gates aplicáveis; medir caracteres/linhas antes e depois; registrar migrações pendentes ao Flexus e limites. Sem alterar produto nem o Flexus. [Evidências e limites](evidence/tasks/T106.md). |
 
 ## Critérios gerais
 

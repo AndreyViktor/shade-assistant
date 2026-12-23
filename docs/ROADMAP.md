@@ -1,6 +1,6 @@
 # Roadmap por áreas — Meeting Copilot
 
-**Atualizado:** 2026-12-10. **Fonte de verdade:** [TASKS.md](TASKS.md).
+**Atualizado:** 2026-12-11. **Fonte de verdade:** [TASKS.md](TASKS.md).
 
 O produto evolui de uma base local e segura para transcrição confiável, assistência avaliada, resultados estruturados, fluxos de reunião reutilizáveis e distribuição macOS endurecida. Marcos e percentuais representam escopo verificável, não estimativas de data.
 
@@ -20,14 +20,14 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Área evolutiva | Progresso ativo | DONE | Ativas não concluídas | DEFERRED |
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
-| Ferramentas e documentação | **100%** | 13 | 0 | 0 |
+| Ferramentas e documentação | **100%** | 15 | 0 | 0 |
 | Transcrição e áudio | **83%** | 15 | 3 | 2 |
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
-| Segurança, privacidade e distribuição | **50%** | 6 | 6 | 2 |
+| Segurança, privacidade e distribuição | **58%** | 7 | 5 | 2 |
 | Windows futuro | **40%** | 2 | 3 | 0 |
-| **Total ativo** | **85%** | **82** | **14** | **9** |
+| **Total ativo** | **87%** | **85** | **13** | **9** |
 
 ## Fase atual e sequência protegida
 
@@ -51,6 +51,8 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | --- | --- | --- | ---: | --- |
 | Gates locais e CI básico | T002 | DONE | 100% | Manter lint, formato, tipos, testes e build. |
 | Runner com tarefas/sessões isoladas | T044, T101 | DONE | 100% | Uma tarefa por sessão; divisão rastreável e continuidade de tarefas independentes após espera humana registrada. |
+| Piloto Flexus | T105 | DONE | 100% | Wrapper opt-in para o Runner compartilhado. Paridade verificada e entrada legada disponível. [Evidências](evidence/tasks/T105.md). |
+| Consolidação documental pós-Flexus | T106 | DONE | 100% | Fontes canônicas alinhadas ao Flexus v0.1.0; regras locais preservadas até haver substitutos operacionais. [Evidências](evidence/tasks/T106.md). |
 | Roadmap e evidências rastreáveis | T059, T062, T063, T073 | DONE | 100% | Manter áreas, definições e percentuais derivados do backlog em cada mudança de estado/escopo. |
 | Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
 | Plano de avaliação com Opik | T093 | DONE | 100% | Inventário do que pode ser reaproveitado, protocolo e aceite da POC textual. [Plano e fontes](evidence/tasks/T093.md). |
@@ -116,7 +118,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 
 A T092 grava transcrição final e cartões localmente ao parar uma sessão Apple Local com a cópia habilitada. A opção vem marcada e pode ser desativada por sessão. A avaliação tem finalidade e autorização próprias.
 
-## 7. Segurança, privacidade e distribuição — 50%
+## 7. Segurança, privacidade e distribuição — 58%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Próximo resultado |
 | --- | --- | --- | ---: | --- |
@@ -139,7 +141,7 @@ A antiga dependência de T032 em fallback remoto e screenshot foi removida: o ba
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039, T105 | DONE / BLOCKED / TODO | 40% | Pesquisa e desenho concluídos. T038 implementa a POC e corrige os gates Windows, mas está bloqueada por T105: fontes físicas independentes e frases distintas são necessárias para concluir o aceite. T039 depende da conclusão da POC. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039, T107 | DONE / BLOCKED / TODO | 40% | Pesquisa e desenho concluídos. T038 implementa a POC e corrige os gates Windows, mas está bloqueada por T107: fontes físicas independentes e frases distintas são necessárias para concluir o aceite. T039 depende da conclusão da POC. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
 
 ## Guardrails de produto
 
