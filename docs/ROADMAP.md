@@ -1,6 +1,6 @@
 # Roadmap por áreas — Meeting Copilot
 
-**Atualizado:** 2026-12-11. **Fonte de verdade:** [TASKS.md](TASKS.md).
+**Atualizado:** 2026-12-22. **Fonte de verdade:** [TASKS.md](TASKS.md).
 
 O produto evolui de uma base local e segura para transcrição confiável, assistência avaliada, resultados estruturados, fluxos de reunião reutilizáveis e distribuição macOS endurecida. Marcos e percentuais representam escopo verificável, não estimativas de data.
 
@@ -20,14 +20,14 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | Área evolutiva | Progresso ativo | DONE | Ativas não concluídas | DEFERRED |
 | --- | ---: | ---: | ---: | ---: |
 | Fundação e arquitetura | **100%** | 6 | 0 | 0 |
-| Ferramentas e documentação | **100%** | 15 | 0 | 0 |
+| Ferramentas e documentação | **100%** | 16 | 0 | 0 |
 | Transcrição e áudio | **83%** | 15 | 3 | 2 |
 | Sugestões de IA e qualidade | **91%** | 20 | 2 | 1 |
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **58%** | 7 | 5 | 2 |
-| Windows futuro | **50%** | 2 | 2 | 0 |
-| **Total ativo** | **88%** | **85** | **12** | **9** |
+| Windows futuro | **67%** | 2 | 1 | 1 |
+| **Total ativo** | **89%** | **86** | **11** | **10** |
 
 ## Fase atual e sequência protegida
 
@@ -53,6 +53,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Runner com tarefas/sessões isoladas | T044, T101 | DONE | 100% | Uma tarefa por sessão; divisão rastreável e continuidade de tarefas independentes após espera humana registrada. |
 | Piloto Flexus | T105 | DONE | 100% | Wrapper opt-in para o Runner compartilhado. Paridade verificada e entrada legada disponível. [Evidências](evidence/tasks/T105.md). |
 | Consolidação documental pós-Flexus | T106 | DONE | 100% | Fontes canônicas alinhadas ao Flexus v0.1.0; regras locais preservadas até haver substitutos operacionais. [Evidências](evidence/tasks/T106.md). |
+| Ciclo por papéis do Flexus | T107 | DONE | 100% | Runtime fixado, gates do produto no Runner e regras locais sem duplicidade. Falta o primeiro ciclo com modelo real, no piloto do Flexus. [Evidências](evidence/T107.md). |
 | Roadmap e evidências rastreáveis | T059, T062, T063, T073 | DONE | 100% | Manter áreas, definições e percentuais derivados do backlog em cada mudança de estado/escopo. |
 | Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
 | Plano de avaliação com Opik | T093 | DONE | 100% | Inventário do que pode ser reaproveitado, protocolo e aceite da POC textual. [Plano e fontes](evidence/tasks/T093.md). |
@@ -137,11 +138,11 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.
 
-## 8. Windows futuro — 50%
+## 8. Windows futuro — 67%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / BLOCKED / TODO | 50% | Pesquisa e desenho concluídos. T038 tem sonda WASAPI testada offline; faltam gates gerais e ensaios autorizados com um modelo local. T039 depende da POC real. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039 | DONE / DEFERRED / TODO | 67% | Pesquisa e desenho concluídos. T038 adiada por enquanto pelo usuário. T038 tem sonda WASAPI testada offline; faltam gates gerais e ensaios autorizados com um modelo local. T039 depende da POC real. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
 
 ## Guardrails de produto
 

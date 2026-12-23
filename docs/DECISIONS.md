@@ -8,7 +8,7 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 - **D007–D009:** transcrição Apple local prioritária no Mac; macOS primeiro; o MVP implementará seu próprio módulo de transcrição em Swift usando APIs Apple. STT remoto OpenAI é fallback consentido; ferramentas externas de STT não serão dependências do MVP macOS.
 - **D010–D011:** oferecer pt-BR e avaliar pt-BR+en-US somente após validação; o MVP atual é macOS.
 - **D012:** priorizar código organizado, testável e fácil de manter; seguir os padrões de engenharia do projeto.
-- **D013–D015:** Git local simples, ao menos um commit por tarefa concluída e sem push automático; uma sessão Codex nova por tarefa; executor Python opcional e limitado para abrir `codex exec` independente por tarefa.
+- **D013–D015:** Git local simples, ao menos um commit por tarefa concluída e sem push automático; uma sessão Codex nova por tarefa; executor Python opcional e limitado para abrir `codex exec` independente por tarefa. A sessão por tarefa vale só para a contingência desde D026.
 
 - **D016 (2026-11-06):** após informar funcionamento no app e conhecer as pendências, o usuário determinou considerar T018 validada. Aceitar a entrega temporal/eco textual atual, os gates e o retorno qualitativo como conclusão da tarefa; medições de p95/sobreposição reais e implementação/validação simultânea pt-BR+en-US permanecem questões abertas O002/O003, sem bloquear T018 ou o avanço T020/T021. Esta decisão não afirma que essas medições ocorreram nem habilita suporte bilíngue.
 
@@ -29,6 +29,8 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 - **D024 (2026-12-08).** Na primeira versão da assistência visual, o atalho captura a janela ativa. Todos os perfis analisam a imagem de acordo com seu objetivo. Um exercício sem indicação de linguagem no enunciado, editor ou conversa recebe solução em TypeScript. [Jornada e exemplos de aceite](PRD.md#45-assistência-a-partir-de-uma-captura).
 
 - **D025 (2026-12-09):** RF13 permite recuperação limitada na mesma sessão por gesto manual após falha de transporte, sujeita a consentimento e orçamento, sem retry automático; demais falhas permanecem suspensas. [ADR 0038](adr/0038-manual-network-recovery.md).
+
+- **D026 (2026-12-22):** adotar o ciclo por papéis do Flexus como entrada de execução do backlog, com runtime fixado, gates do produto executados pelo Runner e commits locais assinados autorizados. O harness é escolhido a cada execução. A entrada `run-codex-tasks.py` permanece como contingência até o fim do piloto. Por decisão do usuário, T038 fica adiada por enquanto, sem alterar seu aceite. [Operação](WORKFLOW.md).
 
 ## Propostas técnicas reversíveis
 

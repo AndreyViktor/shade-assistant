@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 import { ESLint } from 'eslint';
 import * as prettier from 'prettier';
 import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// These cases load the full ESLint and TypeScript projects, which exceeds the
+// default 5 s when other gates or a Swift build compete for the CPU.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe('ESLint quality gates', () => {
   const eslint = new ESLint();

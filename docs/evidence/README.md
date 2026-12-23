@@ -2,7 +2,8 @@
 
 Esta pasta guarda evidências duráveis que complementam os critérios de aceite do backlog:
 
-- `tasks/Txxx.md`: relatório de implementação, gates, validação manual e limites de uma tarefa;
+- `Txxx.md`: relatório de implementação, gates, validação manual e limites de uma tarefa, a partir da T107;
+- `tasks/Txxx.md`: relatórios das tarefas até a T106, preservados no local original;
 - `Txxx/`: imagens ou outros artefatos vinculados ao relatório da tarefa;
 - arquivos de dados diretamente nesta pasta: resultados estruturados de ensaios específicos.
 

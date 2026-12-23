@@ -48,7 +48,7 @@
 | ---- | -------- | ---------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | T036 | DONE | — | Pesquisar APIs Windows para mic/system (ex.: WASAPI loopback) e STT local; direção escolhida: `whisper.cpp` ([ADR 0035](adr/0035-windows-local-stt-whisper-cpp.md)) | Pesquisa documental de compatibilidade, privacidade, permissões, licenças, modelos e alternativas concluída; `verify` passou com Node 26. Sem medições Windows ou download de modelos. [Fontes e limites](evidence/tasks/T036.md). |
 | T037 | DONE | T036 | Desenhar `WindowsTranscriptionProvider` e abstrações multiplataforma | Interface de sessão existente e desenho tipado de fábrica/configuração Windows, com ciclo, privacidade, compatibilidade v1 e matriz de ensaios. `npm run verify` passou; sem implementação ou medição Windows. [Desenho, gates e limites](evidence/tasks/T037.md). |
-| T038 | BLOCKED | T037 | POC real no Windows com duas fontes e idiomas alvo | Sonda WASAPI compilada, testada offline e revisada; a suíte geral Windows não passou (falhas fora da sonda). Investigar as incompatibilidades dos gates sem afrouxar critérios. Para o aceite físico, obter autorização para captura local de mic/loopback com áudio de teste e para disponibilização ou download informado do modelo, concluir a integração local e comprovar a matriz T037, incluindo qualidade, latência, CPU, memória, falhas e limpeza em `pt-BR`/`en-US`. [Evidências e retomada](evidence/tasks/T038.md). |
+| T038 | DEFERRED | T037 | POC real no Windows com duas fontes e idiomas alvo | Adiada por enquanto pelo usuário em 2026-12-22 (D026); o aceite abaixo continua integral e a T039 depende dele. Sonda WASAPI compilada, testada offline e revisada; a suíte geral Windows não passou (falhas fora da sonda). Investigar as incompatibilidades dos gates sem afrouxar critérios. Para o aceite físico, obter autorização para captura local de mic/loopback com áudio de teste e para disponibilização ou download informado do modelo, concluir a integração local e comprovar a matriz T037, incluindo qualidade, latência, CPU, memória, falhas e limpeza em `pt-BR`/`en-US`. [Evidências e retomada](evidence/tasks/T038.md). |
 | T039 | TODO | T038 | Planejamento de empacotamento, distribuição e paridade | Critérios de release Windows, testes e segurança; validar licenças/assets; sujeito à conclusão de T038. |
 
 ## M7 — Usabilidade da sessão macOS (uma tarefa por sessão)
@@ -189,7 +189,7 @@ Planejado após o relato de uso real: transcrição precisa permanecer visível 
 
 | ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
 | --- | --- | --- | --- | --- |
-| T100 | TODO | T084 | Comparar supressão do mic e cancelamento acústico Apple nas rotas físicas | Completar calibração de relógios/canais e métricas de reconciliação; comparar controle T056, supressão e Voice Processing em Mac autorizado, com outro app, alto-falantes e fones. Medir eco, fala local perdida dentro e fora de sobreposição, retomada, alinhamento temporal e efeito no áudio da chamada; documentar condições, limites e recomendação por rota. Se nenhuma rota passar, preservar a política atual. [Preparação e limites](evidence/tasks/T084.md). |
+| T100 | TODO | T084 | Comparar supressão do mic e cancelamento acústico Apple nas rotas físicas | [AGUARDA_HUMANO] Autorizar a captura e disponibilizar o Mac, os alto-falantes e os fones para os ensaios. Completar calibração de relógios/canais e métricas de reconciliação; comparar controle T056, supressão e Voice Processing em Mac autorizado, com outro app, alto-falantes e fones. Medir eco, fala local perdida dentro e fora de sobreposição, retomada, alinhamento temporal e efeito no áudio da chamada; documentar condições, limites e recomendação por rota. Se nenhuma rota passar, preservar a política atual. [Preparação e limites](evidence/tasks/T084.md). |
 
 ## M22 — Continuidade do runner
 
@@ -226,6 +226,12 @@ Planejado após o relato de uso real: transcrição precisa permanecer visível 
 | ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
 | --- | --- | --- | --- | --- |
 | T106 | DONE | T105 | Auditar e reorganizar a documentação do Meeting Copilot diante do Flexus adotado | Classificar regras universais, tecnológicas e de produto; manter regras sem substituto operacional; alinhar AGENTS, fluxo, padrões, prompt, handoff, backlog, roadmap, guias, PRD, arquitetura e decisões; corrigir M23; validar links, parser do Runner e gates aplicáveis; medir caracteres/linhas antes e depois; registrar migrações pendentes ao Flexus e limites. Sem alterar produto nem o Flexus. [Evidências e limites](evidence/tasks/T106.md). |
+
+## M28 — Ciclo por papéis do Flexus
+
+| ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
+| --- | --- | --- | --- | --- |
+| T107 | DONE | T106 | Adotar o ciclo por papéis do Flexus no Meeting Copilot | Fixar o runtime em `flexus.yaml` e os gates do produto em `quality-gates/project.json`; `scripts/run-flexus-tasks.py` abre o ciclo por papéis com Node e harness localizados; eliminar entrada duplicada e contradições de sessão, gates, commits assinados, handoff e evidências nas regras locais; deixar T038 fora da seleção por decisão do usuário, com aceite preservado. Gates da etapa task, que contêm os componentes de `npm run verify`, aprovados; dry-run seleciona uma tarefa. Sem sessão com modelo real. [Evidências](evidence/T107.md). |
 
 ## Critérios gerais
 

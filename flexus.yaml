@@ -1,0 +1,10 @@
+# Configuração do ciclo por papéis. Ao promover outra versão do Flexus, atualize runtime após validar os gates.
+flexus_version: '0.1.0'
+project: meeting-copilot
+runtime: '796a518969a5178c33991da5f1523f1c33a23412'
+profiles: [typescript, react, electron, swift]
+agents:
+  technical_planner: { model: reasoning, effort: high }
+  tester: { model: efficient, effort: max }
+  developer: { model: coding, effort: medium }
+  reviewer: { model: reasoning, effort: high }

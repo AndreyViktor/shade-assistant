@@ -72,7 +72,7 @@ O diagnóstico fica em memória e só guarda a última tentativa. Pausar limpa o
 
 - [PRD](docs/PRD.md) — escopo e comportamento esperado.
 - [Roadmap](docs/ROADMAP.md) e [tarefas](docs/TASKS.md) — marcos, dependências e aceite.
-- [Progresso](docs/PROGRESS.md) — snapshot atual e próximo passo; histórico detalhado em [PROGRESS-HISTORY](docs/PROGRESS-HISTORY.md).
+- [Progresso](docs/PROGRESS.md) — estado vigente e tarefas em andamento; histórico até a T106 em [PROGRESS-HISTORY](docs/PROGRESS-HISTORY.md).
 - [Decisões](docs/DECISIONS.md) — decisões confirmadas e questões abertas.
 - [Arquitetura](docs/ARCHITECTURE.md) — desenho técnico vigente, limites e evoluções planejadas.
 - [Padrões de engenharia](docs/ENGINEERING-STANDARDS.md) e [fluxo de trabalho](docs/WORKFLOW.md) — contribuições e validação.

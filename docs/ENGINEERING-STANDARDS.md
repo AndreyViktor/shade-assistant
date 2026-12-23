@@ -1,6 +1,6 @@
 # Padrões e gates — Meeting Copilot
 
-A [metodologia universal do Flexus](../../../flexus/methodology/ENGINEERING-STANDARDS.md) cobre composição, dependências, validação de fronteiras, testes ligados a riscos, evidência e ADRs. O Runner adotado ainda não carrega perfis tecnológicos nem executa os gates do consumidor. As regras abaixo permanecem locais até haver substitutos operacionais e paridade verificada; os comandos reproduzíveis estão em [DEVELOPMENT.md](DEVELOPMENT.md).
+A [metodologia do Flexus](../../../flexus-runtime/methodology/ENGINEERING-STANDARDS.md) cobre composição, dependências, validação de fronteiras, testes ligados a riscos, evidência e ADRs. O Runner executa os gates do [catálogo do projeto](../quality-gates/project.json). Este arquivo guarda o que é local: fronteiras, padrões tecnológicos, escolha dos gates e autorizações. Os comandos reproduzíveis estão em [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## 1. Fronteiras do produto
 
@@ -31,6 +31,12 @@ Mantenha um contrato para estados, eventos e configuração; estado derivado é 
 
 Mudanças no helper/macOS exigem `npm run verify:swift` e, quando tocar seu lifecycle/protocolo, `npm run test:helper`. Mudanças visuais ou de jornada exigem smoke Electron e inspeção adequada. Captura real, permissões, modelos e API paga exigem autorização e ambiente; não trate mocks como aceite físico. Consulte os comandos e requisitos em [DEVELOPMENT.md](DEVELOPMENT.md).
 
+No ciclo por papéis, o Runner executa os gates sobre o commit, inclusive `verify:swift`, fora da sandbox do agente. A etapa task roda os componentes do `verify` e o `verify:swift`; as etapas feature e release rodam `verify`, `verify:swift`, `test:helper` e `test:smoke`. O ciclo de tarefa não executa essas duas últimas etapas: quando a mudança exigir `test:helper` ou smoke, rode-os e registre o resultado na evidência. A sessão roda só os testes afetados. Fora do ciclo, a sessão executa os gates aplicáveis. Uma mudança no catálogo precisa manter esta seção correta.
+
 ## 5. Critério de conclusão
 
-Uma tarefa só é `DONE` quando seu aceite em [TASKS.md](TASKS.md) e os gates aplicáveis forem comprovados. A implementação deve respeitar as fronteiras, ter testes da lógica/contrato alterado e não suprimir erros relevantes. Registre resultados e limites na linha do backlog ou em evidência especializada ligada por ela. [PROGRESS.md](PROGRESS.md) contém apenas o handoff. Mudança arquitetural relevante usa ADR. Não apague testes nem desabilite regras para contornar falha; bloqueios de hardware/serviço não viram aprovação por simulação.
+Uma tarefa só é `DONE` quando seu aceite em [TASKS.md](TASKS.md) e os gates aplicáveis forem comprovados. A implementação deve respeitar as fronteiras, ter testes da lógica/contrato alterado e não suprimir erros relevantes. Registre resultados e limites em `docs/evidence/Txxx.md`, ligado na linha do backlog por um link com o texto `Evidências`, que o Runner confere. [PROGRESS.md](PROGRESS.md) contém apenas o estado vigente e as tarefas em andamento; a seção de uma tarefa concluída vai para `docs/history/progress/Txxx.md`. Mudança arquitetural relevante usa ADR. Não apague testes nem desabilite regras para contornar falha; bloqueios de hardware/serviço não viram aprovação por simulação.
+
+## 6. Commits assinados
+
+A pessoa responsável autorizou as sessões a preparar com `git add` os arquivos da tarefa e a criar commits locais assinados com `git commit`. A autorização cobre o uso, pelo próprio Git, da chave SSH configurada. Não leia nem copie a chave e não desative a assinatura. Se a sandbox impedir o acesso, peça a escalada pelo mecanismo normal; uma recusa encerra a sessão. Push continua exigindo autorização específica.
