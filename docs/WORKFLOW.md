@@ -21,7 +21,7 @@ python3 scripts/run-flexus-tasks.py status
 python3 scripts/run-flexus-tasks.py pause
 ```
 
-A entrada localiza o checkout `flexus` irmão, ou o de `FLEXUS_DIR`, e chama o runtime `flexus-runtime` ao lado dele com este projeto como alvo. Ela também coloca no `PATH` o Node de `.nvmrc` e `~/.local/bin`. Aceita `run`, que é o padrão, `status`, `pause`, `cancel`, `tick` e `schedule`, com as opções do [guia de operação](../../../flexus-runtime/docs/DOGFOODING.md). Use `--harness codex` para o Codex. Cada papel é uma sessão com consumo próprio; `--recoveries N` autoriza sessões extras.
+A entrada localiza o checkout `flexus` irmão, ou o de `FLEXUS_DIR`, e chama o runtime `flexus-runtime` ao lado dele com este projeto como alvo. Ela também coloca no `PATH` o Node de `.nvmrc` e `~/.local/bin` e define `NO_COLOR=1`, porque os códigos de cor do Vitest impedem o Flexus de reconhecer o RED. Aceita `run`, que é o padrão, `status`, `pause`, `cancel`, `tick` e `schedule`, com as opções do [guia de operação](../../../flexus-runtime/docs/DOGFOODING.md). Use `--harness codex` para o Codex. Cada papel é uma sessão com consumo próprio; `--recoveries N` autoriza sessões extras.
 
 A execução exige árvore limpa e parte do commit atual, que precisa passar nos gates da etapa task antes da primeira sessão. Mudanças no catálogo ou nas regras locais entregues em um ciclo só valem no seguinte.
 

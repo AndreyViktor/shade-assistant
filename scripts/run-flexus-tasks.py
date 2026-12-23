@@ -57,6 +57,8 @@ def main() -> int:
             if not required.is_file():
                 raise RuntimeError(f"{required} não encontrado. Instale o runtime conforme o guia do Flexus.")
         environment = dict(os.environ)
+        # Flexus looks for the RED test name and cause in the raw gate output, and color codes split them.
+        environment["NO_COLOR"] = "1"
         if command in NODE_COMMANDS:
             environment["PATH"] = tools_path(project)
         os.execve(python, [str(python), str(cli), command, "--project-dir", str(project), *arguments], environment)

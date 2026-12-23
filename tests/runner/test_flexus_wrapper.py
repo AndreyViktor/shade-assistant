@@ -13,7 +13,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 CLI = """import json, os, shutil, subprocess, sys
 node = shutil.which("node")
-print(json.dumps({"args": sys.argv[1:], "claude": shutil.which("claude"),
+print(json.dumps({"args": sys.argv[1:], "no_color": os.environ.get("NO_COLOR"), "claude": shutil.which("claude"),
                   "node": subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip()
                   if node else None}))
 raise SystemExit(int(os.environ.get("FAKE_EXIT", "0")))
@@ -73,6 +73,10 @@ class FlexusEntryTests(unittest.TestCase):
         called = self.called(self.invoke("cancel", "--reason", "quality"))
         self.assertEqual(called["args"], ["cancel", "--project-dir", str(self.project), "--reason", "quality"])
         self.assertEqual(self.invoke("status", FAKE_EXIT="3").returncode, 3)
+
+    def test_disables_colors_that_would_split_the_red_evidence(self):
+        for command in ("run", "tick"):
+            self.assertEqual(self.called(self.invoke(command))["no_color"], "1")
 
     def test_finds_flexus_beside_the_workspace_and_in_the_explicit_location(self):
         self.install(self.root.parent / "flexus")
