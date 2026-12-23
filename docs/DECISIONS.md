@@ -32,6 +32,8 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 
 - **D026 (2026-12-22):** adotar o ciclo por papéis do Flexus como entrada de execução do backlog, com runtime fixado, gates do produto executados pelo Runner e commits locais assinados autorizados. O harness é escolhido a cada execução. A entrada `run-codex-tasks.py` permanece como contingência até o fim do piloto. Por decisão do usuário, T038 fica adiada por enquanto, sem alterar seu aceite. [Operação](WORKFLOW.md).
 
+- **D027 (2026-12-22):** permitir o ciclo por papéis fora do macOS, com uso previsto no WSL2, em tarefas que não alterem Swift. O gate da etapa task dispensa a verificação Swift só quando nada mudou em relação a `origin/main` e informa a dispensa; feature e release continuam exigindo o Mac. Uma quebra indireta do Swift pode aparecer só nessa verificação. [Evidências](evidence/T109.md).
+
 ## Propostas técnicas reversíveis
 
 Defaults sujeitos a validação de implementação; detalhes do fluxo e fronteiras estão em [ARCHITECTURE.md](ARCHITECTURE.md).

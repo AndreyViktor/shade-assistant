@@ -48,7 +48,7 @@ npm run verify
 npm run test:smoke
 ```
 
-No macOS, os gates Swift e o diagnóstico são:
+Fora do macOS, `npm run verify:swift:task` confirma que não há mudança Swift desde `origin/main`; ele não testa Swift. No macOS, os gates Swift e o diagnóstico são:
 
 ```bash
 npm run verify:swift

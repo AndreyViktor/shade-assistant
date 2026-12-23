@@ -27,6 +27,7 @@
     "evaluate:suggestions:real": "vitest run tests/manual/suggestionModelComparison.test.ts",
     "prepare:native-assets": "sh scripts/prepare-native-assets.sh",
     "verify:swift": "sh scripts/verify-swift.sh",
+    "verify:swift:task": "sh scripts/verify-swift-task.sh",
     "probe:swift": "swift run --package-path native/macos MeetingCopilotCapabilities",
     "build": "electron-vite build",
     "verify": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:runner && npm run build",

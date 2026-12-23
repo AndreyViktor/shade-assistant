@@ -43,8 +43,16 @@
       "timeout": 1800
     },
     {
+      "id": "verify-swift-task",
+      "command": ["npm", "run", "verify:swift:task"],
+      "stages": ["task"],
+      "profiles": ["swift"],
+      "timeout": 1800
+    },
+    {
       "id": "verify-swift",
       "command": ["npm", "run", "verify:swift"],
+      "stages": ["feature", "release"],
       "profiles": ["swift"],
       "timeout": 1800
     },

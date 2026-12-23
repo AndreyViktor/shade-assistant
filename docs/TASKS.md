@@ -234,6 +234,12 @@ Planejado após o relato de uso real: transcrição precisa permanecer visível 
 | --- | --- | --- | --- | --- |
 | T107 | DONE | T106 | Adotar o ciclo por papéis do Flexus no Meeting Copilot | Fixar o runtime em `flexus.yaml` e os gates do produto em `quality-gates/project.json`; `scripts/run-flexus-tasks.py` abre o ciclo por papéis com Node e harness localizados; eliminar entrada duplicada e contradições de sessão, gates, commits assinados, handoff e evidências nas regras locais; deixar T038 fora da seleção por decisão do usuário, com aceite preservado. Gates da etapa task, que contêm os componentes de `npm run verify`, aprovados; dry-run seleciona uma tarefa. Sem sessão com modelo real. [Evidências](evidence/T107.md). |
 
+## M29 — Ciclo do Flexus fora do macOS
+
+| ID | Estado | Depende de | Implementação | Critério de aceite/evidência |
+| --- | --- | --- | --- | --- |
+| T109 | DONE | T107 | Permitir a etapa task fora do macOS sem enfraquecer o gate Swift | Corrigir o erro de lint herdado de T038; dispensar a verificação Swift fora do macOS só quando nada em Swift mudou desde `origin/main`, com a dispensa informada na saída; manter a verificação completa no macOS e obrigatória em feature e release; cobrir a regra com testes. Execução do ciclo no WSL2 fora do escopo. [Evidências](evidence/T109.md). |
+
 ## Critérios gerais
 
 Uma tarefa só pode ser `DONE` quando cumprir seus critérios específicos e os gates aplicáveis definidos em [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md), com resultados e limitações registrados na própria linha ou em evidência especializada linkada. [PROGRESS.md](PROGRESS.md) mantém apenas o snapshot/handoff atual; o histórico antigo está em [PROGRESS-HISTORY.md](PROGRESS-HISTORY.md). Regras técnicas globais estão em [AGENTS.md](../AGENTS.md) e o fluxo de sessão/Git está em [WORKFLOW.md](WORKFLOW.md).

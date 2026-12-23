@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type * as FileSystem from 'node:fs/promises';
 import {
   chmod,
   mkdir,
@@ -20,7 +21,7 @@ import {
 const fixtureModes = vi.hoisted(() => new Map<string, number>());
 
 vi.mock('node:fs/promises', async (importOriginal) => {
-  const fs = await importOriginal<typeof import('node:fs/promises')>();
+  const fs = await importOriginal<typeof FileSystem>();
   return {
     ...fs,
     lstat: async (...args: Parameters<typeof fs.lstat>) => {
