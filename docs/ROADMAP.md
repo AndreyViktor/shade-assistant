@@ -26,8 +26,8 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **58%** | 7 | 5 | 2 |
-| Windows futuro | **50%** | 2 | 2 | 1 |
-| **Total ativo** | **88%** | **87** | **12** | **10** |
+| Windows futuro | **40%** | 2 | 3 | 1 |
+| **Total ativo** | **87%** | **87** | **13** | **10** |
 
 ## Fase atual e sequência protegida
 
@@ -139,11 +139,11 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.
 
-## 8. Windows futuro — 50%
+## 8. Windows futuro — 40%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039, T108 | DONE / DEFERRED / TODO | 50% | Pesquisa e desenho concluídos. T038 adiada por enquanto pelo usuário. A implementação offline, o transporte por stdin e os testes sintéticos estão concluídos; faltam o ensaio com duas fontes físicas independentes (T108), o ciclo de sessão T037 e os gates gerais Windows. T039 depende da POC real. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039, T108, T110 | DONE / DEFERRED / TODO | 40% | Pesquisa e desenho concluídos. T038 adiada por enquanto pelo usuário. A implementação offline, o transporte por stdin e os testes sintéticos estão concluídos; faltam o ensaio com duas fontes físicas independentes (T108), o ciclo de sessão T037 e os gates gerais Windows. A retomada também depende do gate `verify-windows` (T110). T039 depende da POC real. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
 
 ## Guardrails de produto
 
