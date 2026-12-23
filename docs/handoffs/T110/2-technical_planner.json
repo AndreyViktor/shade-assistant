@@ -1,0 +1,200 @@
+{
+  "version": "0.3.0",
+  "task": "T110",
+  "role": "technical_planner",
+  "criteria": [
+    {
+      "id": "C1",
+      "criterion": "No WSL2 com interop, `npm run verify:windows` copia os `.cs` de `native/windows` para um diretório temporário novo no disco do Windows (sob %TEMP%), compila com o `csc.exe` do .NET Framework x64 usando `/nologo /warnaserror+ /platform:x64`, executa o executável gerado com `--self-test`, remove o diretório temporário e termina com 0 no código atual.",
+      "verification": "Vitest em tests/tooling/verifyWindows.test.ts com `uname`, `cmd.exe`, `wslpath` e `csc.exe` falsos no PATH: confere os argumentos do csc (incluindo `/warnaserror+`, `/platform:x64` e `/out:` dentro do temporário falso), a chamada do autoteste e a remoção do temporário. Execução real no WSL2 fora da sandbox registrada em docs/evidence/T110.md com saída `self-test: passed`."
+    },
+    {
+      "id": "C2",
+      "criterion": "No Windows nativo, executado pelo `sh` do Git for Windows (uname MINGW*/MSYS*), o mesmo script compila e executa o autoteste com o mesmo comportamento de C1, convertendo caminhos com `cygpath` e usando o temporário do Windows.",
+      "verification": "Vitest com `uname` falso retornando MINGW64_NT e `cygpath` falso, conferindo o mesmo contrato de C1. Execução real com `/mnt/c/Program Files/Git/bin/sh.exe` (ou Git Bash no Windows) sobre uma cópia do repositório no disco do Windows, registrada na evidência."
+    },
+    {
+      "id": "C3",
+      "criterion": "O gate reprova com código diferente de zero e mensagem clara quando a compilação falha (inclusive por aviso, devido a `/warnaserror+`) e quando o autoteste falha; nos dois casos o diretório temporário é removido e o autoteste não roda após falha de compilação.",
+      "verification": "Vitest com `csc.exe` falso saindo com erro e com executável de autoteste falso saindo com 1: status diferente de zero, mensagem distinta por causa e temporário removido. Evidência real: uma execução sobre cópia temporária com um `.cs` quebrado e outra com o autoteste forçado a falhar (por exemplo, `ProbeSelfTest` lançando `InvalidOperationException` na cópia), sem alterar `native/windows` no Git."
+    },
+    {
+      "id": "C4",
+      "criterion": "O gate não abre dispositivos de áudio, rede ou modelo: o único executável da sonda chamado é o gerado, com exatamente o argumento `--self-test`; nenhum caminho de captura ou transcrição, modelo, whisper ou download é usado, e nada é gravado fora do temporário.",
+      "verification": "Vitest registrando os argumentos recebidos pelo executável falso e falhando se houver algo além de `--self-test`; o teste também confere que nenhum arquivo novo aparece no projeto após o gate. Revisão do script."
+    },
+    {
+      "id": "C5",
+      "criterion": "O catálogo quality-gates/project.json inclui `verify-windows-task` (`npm run verify:windows:task`) na etapa task e `verify-windows` (`npm run verify:windows`) nas etapas feature e release, sem `profiles`, com timeout, e o package.json define os dois scripts npm.",
+      "verification": "Validação do catálogo pelo schema gates-0.1.0 do runtime (o Runner recusa catálogo inválido) e caso Vitest que lê quality-gates/project.json e confere ids, comandos e etapas. O Runner deve executar `verify-windows-task` nesta tarefa no WSL2; o reviewer confere em `Gates da etapa task executados pelo Runner`."
+    },
+    {
+      "id": "C6",
+      "criterion": "`npm run verify:windows:task` sem acesso ao Windows (Linux, macOS ou WSL sem interop) só passa quando `native/windows` e `scripts/*windows*` não mudaram desde `git merge-base HEAD refs/remotes/origin/main`, considerando commits, alterações não commitadas, arquivos não rastreados e movimentações, e imprime a dispensa dizendo que nada Windows foi compilado. Reprova com a lista dos arquivos quando há mudança e reprova sem `origin/main`. Com acesso ao Windows, nunca dispensa e propaga o resultado da verificação completa. `verify:windows` sem acesso ao Windows sempre reprova.",
+      "verification": "Vitest em repositório Git temporário no padrão de tests/tooling/verifySwiftTask.test.ts: dispensa com mudança só em src, recusa para mudança commitada, não commitada, não rastreada, no script do gate e para arquivo movido para fora de native/windows, recusa sem origin/main, propagação de falha com acesso ao Windows e reprovação do gate completo sem acesso."
+    },
+    {
+      "id": "C7",
+      "criterion": "docs/DEVELOPMENT.md documenta os comandos `verify:windows` e `verify:windows:task`, os requisitos (Windows com .NET Framework 4.x, interop do WSL ou Git for Windows) e como Vitest, build e smoke Electron rodam no Windows nas etapas feature e release de entregas Windows, em checkout próprio no disco do Windows com `core.autocrlf=false` e `node_modules` próprio instalado por `npm ci` no Windows, sem compartilhar o `node_modules` do WSL. docs/ENGINEERING-STANDARDS.md §4 descreve os novos gates e a dispensa só na etapa task.",
+      "verification": "Revisão das seções contra este critério; `npm run format:check`, links locais e `git diff --check` aprovados."
+    },
+    {
+      "id": "C8",
+      "criterion": "docs/evidence/T110.md registra as execuções reais de C1, C2 e C3, o resultado do gate executado pelo Runner do Flexus no WSL2 e se a sandbox dos agentes permite o interop com o Windows, com os limites (o autoteste não substitui o ensaio físico de T038/T108).",
+      "verification": "Gate `task-evidence` do Runner e conferência pelo reviewer entre a evidência e os fatos do Runner; a evidência fica ligada na linha da T110 com `[Evidências](evidence/T110.md)`."
+    }
+  ],
+  "steps": [
+    "Criar scripts/verify-windows.sh (POSIX sh, `set -eu`, `cd \"$(dirname \"$0\")/..\"`) com a receita da seção Reprodução offline de docs/evidence/tasks/T038.md: detectar o ambiente por `uname -s` (Linux com WSL via `cmd.exe`, MINGW*/MSYS*/CYGWIN* nativo), obter %WINDIR% e %TEMP% do Windows, criar temporário único, copiar `native/windows/*.cs`, compilar, executar `--self-test`, limpar com `trap` e reprovar sem acesso ao Windows.",
+    "No WSL2, obter WINDIR e TEMP com `cmd.exe /d /c` a partir de um cwd no disco do Windows (por exemplo `/mnt/c`) para evitar o aviso de UNC, remover o `\\r` da saída e converter com `wslpath -u`/`wslpath -w`; no Git for Windows usar `$WINDIR`/`$TEMP` e `cygpath`.",
+    "Criar scripts/verify-windows-task.sh no padrão de scripts/verify-swift-task.sh: se houver acesso ao Windows, `exec sh scripts/verify-windows.sh`; senão comparar `native/windows` e `scripts/*windows*` com o merge-base de origin/main (diff com `--no-renames` mais `ls-files --others --exclude-standard`) e dispensar ou reprovar.",
+    "Isolar a detecção de acesso ao Windows numa função compartilhada pelos dois scripts (por exemplo, scripts/verify-windows.sh aceitando `--probe` ou um trecho reutilizado) para que a etapa task e a verificação completa decidam o acesso da mesma forma.",
+    "Adicionar `verify:windows` e `verify:windows:task` ao package.json, ao lado de `verify:swift:task`.",
+    "Adicionar `verify-windows-task` (stages [task], timeout 1800) e `verify-windows` (stages [feature, release], timeout 1800) ao quality-gates/project.json, sem profiles, seguindo as entradas Swift.",
+    "Criar tests/tooling/verifyWindows.test.ts reutilizando a estrutura de tests/tooling/verifySwiftTask.test.ts (workspace temporário, `git` com assinatura desativada, executáveis falsos no PATH) para C1 a C6.",
+    "Atualizar docs/DEVELOPMENT.md (bloco ao lado do parágrafo de `verify:swift:task`) e docs/ENGINEERING-STANDARDS.md §4; registrar D028 em docs/DECISIONS.md após D027, porque o gate muda a política das etapas feature e release.",
+    "Executar o gate real fora da sandbox pelo mecanismo de escalada (no WSL2 e via Git for Windows) e as duas reprovações em cópias temporárias; registrar em docs/evidence/T110.md e ligar na linha da T110.",
+    "Rodar só os testes afetados (`npx vitest run tests/tooling/verifyWindows.test.ts tests/tooling/verifySwiftTask.test.ts`), `npm run lint`, `npm run format:check` e `git diff --check`."
+  ],
+  "files": [
+    {
+      "path": "scripts/verify-windows.sh",
+      "symbols": [],
+      "reason": "Verificação completa: compila native/windows com csc.exe e executa --self-test no temporário do Windows (C1–C4).",
+      "new": true
+    },
+    {
+      "path": "scripts/verify-windows-task.sh",
+      "symbols": [],
+      "reason": "Gate da etapa task com a dispensa restrita sem acesso ao Windows (C6).",
+      "new": true
+    },
+    {
+      "path": "package.json",
+      "symbols": [
+        "scripts.verify:windows",
+        "scripts.verify:windows:task"
+      ],
+      "reason": "Entradas npm usadas pelo catálogo (C5)."
+    },
+    {
+      "path": "quality-gates/project.json",
+      "symbols": [
+        "verify-windows-task",
+        "verify-windows"
+      ],
+      "reason": "Inclusão do gate nas etapas task, feature e release (C5)."
+    },
+    {
+      "path": "tests/tooling/verifyWindows.test.ts",
+      "symbols": [],
+      "reason": "RED e regressão de C1–C6 com executáveis falsos.",
+      "new": true
+    },
+    {
+      "path": "docs/DEVELOPMENT.md",
+      "symbols": [],
+      "reason": "Comandos, requisitos e execução de Vitest, build e smoke no Windows (C7)."
+    },
+    {
+      "path": "docs/ENGINEERING-STANDARDS.md",
+      "symbols": [
+        "§4 Gates por tipo de mudança"
+      ],
+      "reason": "Manter a seção coerente com o catálogo (C7)."
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "symbols": [
+        "D028"
+      ],
+      "reason": "Registrar a política do gate Windows e da dispensa, como D027 fez para o Swift."
+    },
+    {
+      "path": "docs/evidence/T110.md",
+      "symbols": [],
+      "reason": "Execuções reais, reprovações, Runner e sandbox (C8).",
+      "new": true
+    },
+    {
+      "path": "docs/TASKS.md",
+      "symbols": [
+        "T110"
+      ],
+      "reason": "Estado IN_PROGRESS pelo planner e link de evidências pelo developer."
+    },
+    {
+      "path": "docs/PROGRESS.md",
+      "symbols": [
+        "T110"
+      ],
+      "reason": "Plano e bloqueios do handoff do projeto."
+    }
+  ],
+  "patterns": [
+    "scripts/verify-swift-task.sh: detecção de plataforma por `uname -s`, merge-base com refs/remotes/origin/main, diff --no-renames mais arquivos não rastreados, mensagem de dispensa em stdout e recusa com a lista em stderr.",
+    "tests/tooling/verifySwiftTask.test.ts: `// @vitest-environment node`, repositório Git temporário, `uname` falso no PATH, `it.each` para as variações de mudança e `rmSync` com maxRetries.",
+    "docs/evidence/tasks/T038.md seção Reprodução offline: temporário com GUID, csc do Framework64 v4.0.30319, `/nologo /warnaserror+ /platform:x64`, todos os `*.cs` de native/windows e `--self-test`.",
+    "native/windows/WindowsAudioProbe.cs Main: `--self-test` imprime `self-test: passed` e retorna 0, ou a mensagem e 1; não grava arquivos nem abre dispositivos.",
+    "quality-gates/project.json: entradas verify-swift-task e verify-swift com stages separados e timeout 1800.",
+    "docs/evidence/T109.md: estrutura Entrega, Validação e Limites."
+  ],
+  "constraints": [
+    "Não alterar código em native/windows; as reprovações reais usam cópias temporárias fora do Git.",
+    "Não abrir dispositivos, rede, modelo, whisper ou download; não usar `--capture` nem `--transcribe`.",
+    "Não usar `-ExecutionPolicy Bypass`, instalar ferramentas, alterar configuração Git global ou do Windows.",
+    "Não criar variável de ambiente que troque o compilador ou pule a verificação; os testes usam executáveis falsos no PATH, como em T109.",
+    "A dispensa vale só no script da etapa task; `verify:windows` nunca dispensa.",
+    "Os scripts devem manter LF e rodar com `sh` POSIX (dash no WSL, sh do Git for Windows).",
+    "Push, custos e permissões privilegiadas continuam fora do autorizado."
+  ],
+  "dependencies": [
+    "T109 DONE: scripts/verify-swift-task.sh e tests/tooling/verifySwiftTask.test.ts são o modelo."
+  ],
+  "decisions": [
+    "Dois ids no catálogo, como no Swift: `verify-windows-task` (task, com dispensa) e `verify-windows` (feature e release, sem dispensa), porque o script não conhece a etapa.",
+    "Sem `profiles`: o schema gates-0.1.0 só aceita typescript, react, electron e swift, e um gate sem perfil roda sempre.",
+    "Acesso ao Windows = Windows nativo pelo sh do Git for Windows ou WSL cujo `cmd.exe` responde; falha do probe conta como sem acesso, e só então a dispensa é avaliada. Falha de compilação ou autoteste com acesso nunca vira dispensa.",
+    "\"O próprio gate\" = `scripts/*windows*`; package.json e o catálogo ficam fora da comparação porque mudam por outros motivos e passam pela revisão.",
+    "Fontes copiadas para o temporário no disco do Windows antes de compilar, para não depender de caminhos UNC \\\\wsl.localhost.",
+    "Vitest, build e smoke no Windows são definidos em documentação, sem automação nova, por ser a menor entrega que atende o aceite.",
+    "Registrar D028 em DECISIONS.md, no padrão de D027."
+  ],
+  "test_strategy": [
+    "RED: tests/tooling/verifyWindows.test.ts falha porque os scripts e as entradas do catálogo não existem.",
+    "Executáveis falsos no PATH (`uname`, `cmd.exe`, `wslpath`, `cygpath`) e uma raiz Windows falsa no workspace com `Microsoft.NET/Framework64/v4.0.30319/csc.exe` falso que grava os argumentos e cria o `.exe` falso de autoteste no `/out:`.",
+    "Casos: sucesso no WSL e no Git for Windows; falha de compilação; falha do autoteste; argumentos exatos do autoteste; temporário removido em sucesso e falha; sem acesso ao Windows no gate completo; matriz de dispensa da etapa task; catálogo com ids e etapas.",
+    "Execução real fora da sandbox no WSL2 e no Windows nativo e duas reprovações reais registradas na evidência; o Runner executa o gate no commit do developer.",
+    "Os testes não podem depender de Windows real e devem passar no Linux e no macOS."
+  ],
+  "edge_cases": [
+    "Saída de `cmd.exe` com `\\r` final e aviso de caminho UNC quando o cwd está no filesystem do WSL.",
+    "%TEMP% com espaços no caminho (C:\\Users\\Nome Sobrenome\\AppData\\Local\\Temp).",
+    "Interop do WSL desativado ou bloqueado pela sandbox (`UtilBindVsockAnyPort ... socket failed 1`): tratar como sem acesso, sem travar.",
+    "csc.exe ausente com cmd.exe disponível: reprovar com mensagem clara, não dispensar.",
+    "Aviso de compilação deve reprovar por causa de `/warnaserror+`.",
+    "Arquivo movido de native/windows para fora, arquivo não rastreado e alteração não commitada em native/windows ou scripts/*windows*.",
+    "origin/main ausente.",
+    "Interrupção ou falha no meio: o `trap` remove o temporário."
+  ],
+  "invariants": [
+    "verify-swift-task, verify-swift e os demais gates continuam iguais.",
+    "O gate nunca abre áudio, rede ou modelo e não grava no checkout.",
+    "Com acesso ao Windows, o resultado da compilação e do autoteste é sempre propagado.",
+    "O código em native/windows não muda nesta tarefa."
+  ],
+  "out_of_scope": [
+    "Ensaio físico de T038/T108, captura, transcrição e medição com whisper.",
+    "Corrigir as falhas conhecidas do Vitest no Windows nativo listadas em T038 e T109.",
+    "Automatizar a execução de Vitest, build e smoke no Windows; só a definição documental.",
+    "Adicionar um perfil `windows` ao Flexus ou mudar o runtime.",
+    "Alterar ROADMAP.md e mover a seção do handoff para o histórico, que cabem ao reviewer ao concluir.",
+    "Executar `test:helper`, `test:smoke` ou verify-swift no Mac."
+  ],
+  "risks": [
+    "Na sandbox do planner, `csc.exe` e `cmd.exe` falharam com `UtilBindVsockAnyPort:317: socket failed 1`: o interop do WSL é bloqueado na sandbox; execuções reais precisam de escalada ou do Runner, e uma recusa deve ser registrada como bloqueio.",
+    "Com `verify-windows` e `verify-swift` em feature e release, nenhum host único aprova essas etapas (Mac sem Windows, Windows sem Swift). É o que o aceite pede; a pessoa responsável precisa decidir como rodar essas etapas, e o developer deve registrar isso em D028 e na evidência.",
+    "A lista de gates obrigatórios desta tarefa veio do catálogo no commit inicial e não inclui `verify-windows-task`; se o Runner não executar o gate novo nesta etapa, C5 e C8 dependem de uma execução do Runner após o commit, a confirmar pelo reviewer.",
+    "Num checkout Windows com `core.autocrlf=true`, os scripts sh ganhariam CRLF e quebrariam; a documentação exige `core.autocrlf=false`, sem `.gitattributes` novo nesta tarefa."
+  ]
+}
