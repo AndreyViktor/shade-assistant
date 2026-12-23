@@ -1,0 +1,93 @@
+{
+  "version": "0.3.0",
+  "task": "T110",
+  "role": "reviewer",
+  "verdict": "approved",
+  "summary": "Aprovado. O Runner não executou verify-windows-task nesta tarefa porque a lista de gates veio do catálogo inicial; conferi pelo próprio executor do runtime 796a518 (runner.gates.read_catalog e run_command sobre quality-gates/project.json): o catálogo valida no schema gates-0.1.0, e verify-windows-task e verify-windows aprovam no WSL2 fora da sandbox, com self-test: passed, %TEMP% sem diretórios do gate e árvore intacta; na sandbox, ambos reprovam como sem acesso. Reproduzi por conta própria, em cópias fora do Git, a reprovação por CS1002 e por exceção forçada no ProbeSelfTest.Run (código 1, mensagens distintas) e a aprovação pelo sh.exe do Git for Windows (MINGW64_NT) numa cópia no disco do Windows. Notas sem bloqueio: detecção de acesso repetida nos dois scripts, contra o passo 4 do plano, mas coerente e declarada; feature e release não têm hoje host único (D028); links relativos da seção movida para docs/history/progress/T110.md ficaram sem ajuste por exigência de texto inalterado.",
+  "criteria": [
+    {
+      "criterion": "C1",
+      "status": "proven",
+      "evidence": "tests/tooling/verifyWindows.test.ts 'compiles copies of native/windows ... on WSL with interop' confere /nologo, /warnaserror+, /platform:x64, /out: e fontes no TEMP falso e remoção do temporário; docs/evidence/T110.md C1; reexecutado pelo reviewer no WSL2 via runner.gates.run_command: self-test: passed, código 0, %TEMP% limpo."
+    },
+    {
+      "criterion": "C2",
+      "status": "proven",
+      "evidence": "Caso Vitest 'Git for Windows' com uname MINGW64_NT e cygpath falsos; docs/evidence/T110.md C2; reexecutado pelo reviewer com C:\\Program Files\\Git\\bin\\sh.exe (uname MINGW64_NT-10.0-19045) numa cópia no %TEMP%: self-test: passed, código 0, cópia e temporário removidos."
+    },
+    {
+      "criterion": "C3",
+      "status": "proven",
+      "evidence": "Testes 'refuses a compilation failure', 'refuses a missing csc.exe' e 'refuses a failing probe' (sem autoteste após falha de compilação, temporário removido); docs/evidence/T110.md C3 inclui CS0219 com /warnaserror+; reviewer reproduziu CS1002 ('compilação ... falhou') e InvalidOperationException ('autoteste (--self-test) ... falhou'), ambos código 1, %TEMP% limpo."
+    },
+    {
+      "criterion": "C4",
+      "status": "proven",
+      "evidence": "Teste 'runs only the generated probe with --self-test and leaves the project untouched' (argumentos exatamente --self-test, git status vazio); leitura de scripts/verify-windows.sh: só .cs copiados, só a sonda gerada executada com --self-test, nenhum caminho de captura, modelo ou rede; árvore intacta após a execução real do reviewer."
+    },
+    {
+      "criterion": "C5",
+      "status": "proven",
+      "evidence": "quality-gates/project.json com verify-windows-task (task) e verify-windows (feature, release), sem profiles, timeout 1800; package.json com os dois scripts; testes do describe 'verify-windows catalog'; runner.gates.read_catalog do runtime 796a518 aceitou o catálogo no schema, executada pelo reviewer."
+    },
+    {
+      "criterion": "C6",
+      "status": "proven",
+      "evidence": "describe 'verify-windows-task gate': dispensa em Linux e Darwin com mudança só em src e mensagem DISPENSADO/compilado; recusa commitada, não commitada, não rastreada, no script do gate e por movimentação; recusa sem origin/main; propagação do código 7 com acesso; 'refuses without Windows access' no gate completo. Na sandbox, o reviewer viu a recusa listando os dois scripts alterados desde origin/main."
+    },
+    {
+      "criterion": "C7",
+      "status": "proven",
+      "evidence": "docs/DEVELOPMENT.md seção 'Código nativo Windows' com comandos, requisitos (.NET Framework 4.x, interop do WSL2, Git for Windows) e clone com core.autocrlf=false, npm ci, npm test, build e test:smoke no Windows sem compartilhar node_modules; docs/ENGINEERING-STANDARDS.md §4 descreve os dois gates e a dispensa só na etapa task, coerente com o catálogo; gates format e diff-check aprovados."
+    },
+    {
+      "criterion": "C8",
+      "status": "proven",
+      "evidence": "docs/evidence/T110.md registra as execuções reais de C1 a C3, a sandbox (cmd.exe falha com UtilBindVsockAnyPort) e os limites ante T038/T108, e delega ao reviewer a confirmação do Runner; feita pelo reviewer com runner.gates.run_command do runtime 796a518 no WSL2: PASS nos dois gates fora da sandbox e FAIL como sem acesso dentro dela. Evidência ligada na linha da T110."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "note",
+      "category": "unnecessary_code",
+      "origin": "implementation",
+      "criterion": "C6",
+      "file": "scripts/verify-windows-task.sh",
+      "problem": "windows_access repete a detecção de verify-windows.sh (passo 4 do plano previa compartilhá-la). Hoje as duas decidem igual: Git for Windows sempre tem acesso e no Linux ambas exigem eco não vazio de %WINDIR% pelo cmd.exe; uma divergência futura só faria o gate completo reprovar com acesso, nunca dispensar.",
+      "correction": "Se a detecção mudar, extrair um único teste de acesso (por exemplo verify-windows.sh --probe) e manter os dois scripts sobre ele.",
+      "cause": {
+        "description": "Os testes copiam cada script isoladamente e substituem o completo por um falso no teste da etapa task.",
+        "basis": "confirmed"
+      }
+    },
+    {
+      "id": "R2",
+      "severity": "note",
+      "category": "unproven_acceptance",
+      "origin": "infrastructure",
+      "criterion": "C8",
+      "file": "docs/evidence/T110.md",
+      "problem": "O ciclo do Runner não executou verify-windows-task nesta tarefa, porque os gates obrigatórios vêm do catálogo do commit inicial; a confirmação foi feita pelo reviewer com o executor do runtime, não registrada pelo próprio ciclo.",
+      "correction": "Conferir nos fatos do Runner da próxima tarefa que verify-windows-task aparece como executado e aprovado no WSL2.",
+      "cause": {
+        "description": "Gates novos do catálogo só entram na lista obrigatória do ciclo seguinte.",
+        "basis": "confirmed"
+      }
+    },
+    {
+      "id": "R3",
+      "severity": "note",
+      "category": "incorrect_documentation",
+      "origin": "context",
+      "criterion": null,
+      "file": "docs/history/progress/T110.md",
+      "problem": "A seção movida do handoff mantém links relativos a docs/ (handoffs/..., evidence/..., ../tests/...), que não resolvem a partir de docs/history/progress/.",
+      "correction": "Decidir no Flexus se a movimentação deve reescrever links relativos; o workflow exige hoje texto inalterado.",
+      "cause": {
+        "description": "Primeira seção movida para docs/history/progress/, com a regra de cópia literal.",
+        "basis": "confirmed"
+      }
+    }
+  ]
+}
