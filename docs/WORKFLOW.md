@@ -1,19 +1,40 @@
 # Execução de tarefas no Meeting Copilot
 
-A [metodologia compartilhada](../../../flexus/methodology/ENGINEERING-STANDARDS.md) e o [contrato do Runner Flexus](../../../flexus/docs/WORKFLOW.md) descrevem as práticas gerais. Este arquivo cobre a entrada adotada pelo Meeting Copilot e a compatibilidade enquanto a migração não estiver completa. A fonte de estados, dependências e aceite é [TASKS.md](TASKS.md); [PROGRESS.md](PROGRESS.md) é apenas o handoff atual.
+O backlog é executado pelo ciclo por papéis do Flexus. Nesse ciclo valem o [workflow](../../../flexus-runtime/docs/WORKFLOW.md) e a [metodologia](../../../flexus-runtime/methodology/ENGINEERING-STANDARDS.md) do runtime, que o Runner inclui no prompt de cada papel, junto com [AGENTS.md](../AGENTS.md) e [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md) deste projeto. Este arquivo cobre o que é local: a entrada, a versão adotada e a contingência. A fonte de estados, dependências e aceite é [TASKS.md](TASKS.md).
 
-## Entradas disponíveis
+## Quem responde por quê
 
-- `python3 scripts/run-flexus-tasks.py --dry-run` usa o Runner Flexus v0.1.0 do checkout irmão (`../../flexus` neste layout) ou de `FLEXUS_DIR`. O wrapper verifica o hash do Runner de paridade antes de executá-lo; alterações no checkout Flexus exigem nova validação e atualização consciente do pin. Os argumentos e o código de saída são repassados. A [T105](evidence/tasks/T105.md) registra a paridade.
-- `python3 scripts/run-codex-tasks.py --dry-run` mantém a entrada legada e seus testes. Sem `--dry-run`, cada tarefa executada inicia um `codex exec` independente; `--tasks Txxx ...` seleciona IDs explícitos e `--max-tasks N` limita o ciclo. A CLI exige `codex exec --approve-for-me`, Git limpo e commit local com o ID para concluir. O Runner não substitui os [gates do produto](ENGINEERING-STANDARDS.md#5-critério-de-conclusão).
-- Ambas as entradas usam o mesmo backlog. `IN_PROGRESS` ou `BLOCKED` sem espera humana interrompe a seleção, inclusive em dry-run. No estado atual, T038 bloqueia o avanço automático; consulte sua [linha](TASKS.md) e [evidência](evidence/tasks/T038.md) antes de retomar. `DEFERRED` não é selecionável.
+| Assunto | Responsável |
+| --- | --- |
+| Seleção, sessões, papéis, handoffs, TDD, recuperação e métricas | Flexus, na versão fixada em [flexus.yaml](../flexus.yaml) |
+| Execução dos gates e decisão de avançar | Runner do Flexus, com o [catálogo do projeto](../quality-gates/project.json) |
+| Quais gates existem, padrões tecnológicos e autorizações | [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md) |
+| Requisitos, decisões, backlog e invariantes do produto | Este repositório |
+| Aceite físico, custos, captura, permissões, push e publicação | Uma pessoa |
 
-O Flexus v0.1.0 não executa os gates do consumidor nem fornece perfis tecnológicos operacionais. Mantenha os comandos e aceites de [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md) e [DEVELOPMENT.md](DEVELOPMENT.md). Melhorias previstas no roadmap do Flexus não constituem substitutos instalados. Não crie um mecanismo paralelo de gerenciamento de contexto: a navegação seletiva está em [AGENTS.md](../AGENTS.md), e seleção de trechos por papel/tarefa depende de evolução do Flexus.
+## Ciclo por papéis
 
-## Compatibilidade de estado e espera humana
+```sh
+python3 scripts/run-flexus-tasks.py --harness claude-code --dry-run
+python3 scripts/run-flexus-tasks.py --harness claude-code --tasks Txxx
+python3 scripts/run-flexus-tasks.py status
+python3 scripts/run-flexus-tasks.py pause
+```
 
-O parser da fase A reconhece linhas `| Txxx | ESTADO | dependências | ... |` com estados `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE` e `DEFERRED`. Preserve esse formato. Antes de implementar, registre `IN_PROGRESS` e um plano curto em `PROGRESS.md`. Conclua apenas com aceite e gates demonstrados; a linha de `TASKS.md` liga a evidência especializada. Ao final, faça commit local com `Txxx` no título e deixe a árvore limpa. Não faça push sem autorização.
+A entrada localiza o checkout `flexus` irmão, ou o de `FLEXUS_DIR`, e chama o runtime `flexus-runtime` ao lado dele com este projeto como alvo. Ela também coloca no `PATH` o Node de `.nvmrc` e `~/.local/bin`. Aceita `run`, que é o padrão, `status`, `pause`, `cancel`, `tick` e `schedule`, com as opções do [guia de operação](../../../flexus-runtime/docs/DOGFOODING.md). Use `--harness codex` para o Codex. Cada papel é uma sessão com consumo próprio; `--recoveries N` autoriza sessões extras.
 
-Se faltar uma ação humana, complete primeiro a parte independente autorizada. Uma entrega separável e comprovada pode ser `DONE` com `[CONTINUA:Txxx]`; a continuação `TODO` depende dela, conserva **todo** o aceite restante e contém `[AGUARDA_HUMANO]` com a ação concreta. Redirecione dependentes que precisem do resultado integral. Se a entrega for indivisível, use `BLOCKED` com o marcador e a ação. Falha técnica, gate reprovado, recusa de aprovação ou problema Git não são espera humana. O Runner valida a estrutura da divisão; a suficiência da evidência requer revisão.
+A execução exige árvore limpa e parte do commit atual, que precisa passar nos gates da etapa task antes da primeira sessão. Mudanças no catálogo ou nas regras locais entregues em um ciclo só valem no seguinte.
 
-O Runner não concede permissões, paga APIs, instala drivers, desativa proteções nem autoriza captura ou publicação. O fluxo Windows T036–T039 foi liberado pelo usuário, mas T038 requer correção dos gates e ensaio/modelo autorizados; T039 depende de seu aceite. A distribuição macOS segue T102/T072/T035.
+**Atualizar a versão.** O campo `runtime` precisa ser igual ao runtime ativo. Depois de uma promoção no Flexus, o ciclo recusa este projeto até alguém rodar os gates com a nova versão e atualizar o campo.
+
+**Paralelismo dos gates.** `parallel: 2` limita a carga na máquina de trabalho, porque Vitest, typecheck e build Swift já usam vários núcleos.
+
+## Escolher a tarefa
+
+`IN_PROGRESS` ou `BLOCKED` sem espera humana interrompe a seleção, inclusive em dry-run. `DEFERRED` não é selecionável e não interrompe. Uma tarefa `TODO` com `[AGUARDA_HUMANO] ação` fica fora da seleção automática. Prefira `--tasks` quando o aceite depender de insumo, custo ou ambiente a confirmar.
+
+## Contingência
+
+`python3 scripts/run-codex-tasks.py` abre uma sessão `codex exec` por tarefa, sem papéis nem gates do Runner. Fica disponível até a conclusão do piloto do Flexus, para retorno e comparação. Não a use enquanto houver um ciclo do Flexus registrado como ativo ou pausado.
+
+Nessa entrada, e em uma sessão manual, a própria sessão registra `IN_PROGRESS` e o plano, executa os gates, marca `DONE` com a evidência, faz o commit local com `Txxx` no título e deixa a árvore limpa. As regras de divisão com `[CONTINUA:Txxx]` e de espera humana são as do [workflow do runtime](../../../flexus-runtime/docs/WORKFLOW.md#espera-humana). Os estados com `ACEITE_PENDENTE` e `ACEITO` não são lidos por ela.

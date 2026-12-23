@@ -72,9 +72,9 @@ Copie `.env.example` para `.env` e preencha `OPENAI_API_KEY`. Em desenvolvimento
 
 ## Documentação de trabalho
 
-- [WORKFLOW.md](WORKFLOW.md): entrada do Runner, compatibilidade e handoff.
+- [WORKFLOW.md](WORKFLOW.md): ciclo por papéis do Flexus, versão adotada e contingência.
 - [ENGINEERING-STANDARDS.md](ENGINEERING-STANDARDS.md): fronteiras, padrões tecnológicos e gates locais.
 - [TASKS.md](TASKS.md): estados, dependências e aceite; [PROGRESS.md](PROGRESS.md): snapshot atual.
 - [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md) e [DECISIONS.md](DECISIONS.md): requisitos, desenho vigente e decisões.
 
-Consulte evidências e ADRs apenas quando a tarefa exigir. O prompt legado foi incorporado ao fluxo do Runner e não é uma fonte independente.
+Consulte evidências e ADRs apenas quando a tarefa exigir.

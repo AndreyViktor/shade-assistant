@@ -1,0 +1,66 @@
+{
+  "version": "0.1.0",
+  "parallel": 2,
+  "gates": [
+    {
+      "id": "lint",
+      "command": ["npm", "run", "lint"],
+      "stages": ["task"],
+      "profiles": ["typescript"]
+    },
+    {
+      "id": "format",
+      "command": ["npm", "run", "format:check"],
+      "stages": ["task"]
+    },
+    {
+      "id": "typecheck",
+      "command": ["npm", "run", "typecheck"],
+      "stages": ["task"],
+      "profiles": ["typescript"]
+    },
+    {
+      "id": "test",
+      "command": ["npm", "run", "test"],
+      "stages": ["task"],
+      "profiles": ["typescript"]
+    },
+    {
+      "id": "test-python",
+      "command": ["npm", "run", "test:runner"],
+      "stages": ["task"]
+    },
+    {
+      "id": "build",
+      "command": ["npm", "run", "build"],
+      "stages": ["task"],
+      "profiles": ["electron"]
+    },
+    {
+      "id": "verify",
+      "command": ["npm", "run", "verify"],
+      "stages": ["feature", "release"],
+      "timeout": 1800
+    },
+    {
+      "id": "verify-swift",
+      "command": ["npm", "run", "verify:swift"],
+      "profiles": ["swift"],
+      "timeout": 1800
+    },
+    {
+      "id": "test-helper",
+      "command": ["npm", "run", "test:helper"],
+      "stages": ["feature", "release"],
+      "profiles": ["swift"],
+      "timeout": 1800
+    },
+    {
+      "id": "test-smoke",
+      "command": ["npm", "run", "test:smoke"],
+      "stages": ["feature", "release"],
+      "profiles": ["electron"],
+      "timeout": 1800
+    }
+  ]
+}
