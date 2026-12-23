@@ -26,8 +26,8 @@ O produto evolui de uma base local e segura para transcrição confiável, assis
 | UI/UX e overlay | **100%** | 14 | 0 | 4 |
 | Resultados e fluxo da reunião | **100%** | 6 | 0 | 0 |
 | Segurança, privacidade e distribuição | **58%** | 7 | 5 | 2 |
-| Windows futuro | **40%** | 2 | 3 | 1 |
-| **Total ativo** | **87%** | **87** | **13** | **10** |
+| Windows futuro | **27%** | 3 | 8 | 0 |
+| **Total ativo** | **83%** | **88** | **18** | **9** |
 
 ## Fase atual e sequência protegida
 
@@ -54,7 +54,7 @@ Próxima evolução arquitetural ocorre apenas quando uma tarefa concreta exigir
 | Piloto Flexus | T105 | DONE | 100% | Wrapper opt-in para o Runner compartilhado. Paridade verificada e entrada legada disponível. [Evidências](evidence/tasks/T105.md). |
 | Consolidação documental pós-Flexus | T106 | DONE | 100% | Fontes canônicas alinhadas ao Flexus v0.1.0; regras locais preservadas até haver substitutos operacionais. [Evidências](evidence/tasks/T106.md). |
 | Ciclo por papéis do Flexus | T107 | DONE | 100% | Runtime fixado, gates do produto no Runner e regras locais sem duplicidade. Falta o primeiro ciclo com modelo real, no piloto do Flexus. [Evidências](evidence/T107.md). |
-| Etapa task fora do macOS | T109 | DONE | 100% | Gate Swift condicional por tarefa; verificação completa mantida em feature e release. Falta ensaiar o ciclo no WSL2. [Evidências](evidence/T109.md). |
+| Etapa task fora do macOS | T109 | DONE | 100% | Gate Swift condicional por tarefa; verificação completa mantida em feature e release. Primeiro ciclo no WSL2 feito na T110. [Evidências](evidence/T109.md). |
 | Roadmap e evidências rastreáveis | T059, T062, T063, T073 | DONE | 100% | Manter áreas, definições e percentuais derivados do backlog em cada mudança de estado/escopo. |
 | Plano de qualidade da reunião | T081 | DONE | 100% | Pesquisa e critérios de aceite para salvamento, áudio e entrevista. [Plano e fontes](evidence/tasks/T081.md). |
 | Plano de avaliação com Opik | T093 | DONE | 100% | Inventário do que pode ser reaproveitado, protocolo e aceite da POC textual. [Plano e fontes](evidence/tasks/T093.md). |
@@ -139,11 +139,11 @@ A T092 grava transcrição final e cartões localmente ao parar uma sessão Appl
 
 A antiga dependência de T032 em fallback remoto e screenshot foi removida: o baseline local agora pode ser auditado antes desses recursos. T035 também não depende mais de uma matriz visual adiada; ela permanece uma fase separada e não será declarada validada.
 
-## 8. Windows futuro — 40%
+## 8. Windows futuro — 27%
 
 | Funcionalidade | Tarefas | Estado | Progresso | Condição de retomada |
 | --- | --- | --- | ---: | --- |
-| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039, T108, T110 | DONE / DEFERRED / TODO | 40% | Pesquisa e desenho concluídos. T038 adiada por enquanto pelo usuário. A implementação offline, o transporte por stdin e os testes sintéticos estão concluídos; faltam o ensaio com duas fontes físicas independentes (T108), o ciclo de sessão T037 e os gates gerais Windows. A retomada também depende do gate `verify-windows` (T110). T039 depende da POC real. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
+| Pesquisa, arquitetura, POC e distribuição Windows | T036–T039, T108, T110–T115 | DONE / TODO | 27% | Pesquisa, desenho e gate `verify-windows` (T110) concluídos. T038 reativada pelo usuário. A sonda offline está pronta; faltam o helper com ciclo de sessão (T111), a transcrição contínua (T112), o provider (T113), a jornada no app (T114) e os gates gerais no Windows (T115). Depois, o ensaio com duas fontes físicas independentes (T108 e T038). T039 depende da POC real. [Fontes](evidence/tasks/T036.md), [desenho](evidence/tasks/T037.md) e [sonda e retomada](evidence/tasks/T038.md). |
 
 ## Guardrails de produto
 

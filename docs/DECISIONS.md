@@ -36,6 +36,8 @@ Decisões confirmadas pelo usuário prevalecem sobre propostas e hipóteses anti
 
 - **D028 (2026-12-23):** verificar `native/windows` com o gate `verify-windows`, que compila com o `csc.exe` do Windows, com avisos como erros, e executa o autoteste a partir do WSL2 com interop ou do Git for Windows. Na etapa task, sem acesso ao Windows, o gate dispensa só quando `native/windows` e os scripts do gate não mudaram desde `origin/main` e informa a dispensa; feature e release sempre exigem o Windows. Como `verify-swift` exige o Mac, nenhum host único aprova hoje essas etapas; como executá-las fica para a pessoa responsável. [Evidências](evidence/T110.md).
 
+- **D029 (2026-12-23):** por decisão do usuário, reativar a T038 e avançar as tarefas próprias de Windows no ambiente atual. A implementação sem hardware foi separada em T111–T115; o ensaio físico permanece em T108 e T038, com o mesmo aceite. Substitui o adiamento registrado em D026.
+
 ## Propostas técnicas reversíveis
 
 Defaults sujeitos a validação de implementação; detalhes do fluxo e fronteiras estão em [ARCHITECTURE.md](ARCHITECTURE.md).

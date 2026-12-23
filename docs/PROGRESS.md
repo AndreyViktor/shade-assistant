@@ -6,6 +6,6 @@ O backlog usa o [ciclo por papéis do Flexus](WORKFLOW.md) desde a [T107](eviden
 
 **Aguardando pessoa:** T102 requer Mac limpo e identidade Developer ID; T072 e T035 dependem dela. T100 requer autorização de captura e equipamento de áudio.
 
-**Adiada por enquanto:** T038, por decisão do usuário. T039 depende dela. A implementação offline está concluída; a retomada requer T108, com duas fontes físicas independentes; o gate `verify-windows` da T110 já está disponível. [Evidências](evidence/tasks/T038.md).
+**Windows:** T038 foi reativada pelo usuário (D029). T111 a T115 concentram a implementação sem hardware. Depois delas, T038 requer T108, com duas fontes físicas independentes. T039 depende da T038. [Evidências](evidence/tasks/T038.md).
 
-**Próximo passo:** a seleção automática aponta T083, que precisa das saídas autorizadas do Perssua para concluir o aceite.
+**Próximo passo:** executar T111 a T115 com `--tasks`. A seleção automática aponta T083, que precisa das saídas autorizadas do Perssua para concluir o aceite.
