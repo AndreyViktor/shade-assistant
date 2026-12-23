@@ -1,0 +1,87 @@
+{
+  "version": "0.3.0",
+  "task": "T110",
+  "role": "tester",
+  "red": {
+    "gate": "test",
+    "test": "verify-windows gate > compiles copies of native/windows in a new directory under the Windows TEMP on WSL with interop",
+    "cause": "AssertionError: expected 2 to be +0 // Object.is equality"
+  },
+  "tests": [
+    {
+      "path": "tests/tooling/verifyWindows.test.ts",
+      "symbols": [
+        "compiles copies of native/windows in a new directory under the Windows TEMP on %s"
+      ],
+      "criteria": ["C1", "C2"]
+    },
+    {
+      "path": "tests/tooling/verifyWindows.test.ts",
+      "symbols": [
+        "runs only the generated probe with --self-test and leaves the project untouched"
+      ],
+      "criteria": ["C4"]
+    },
+    {
+      "path": "tests/tooling/verifyWindows.test.ts",
+      "symbols": [
+        "refuses a compilation failure, skips the probe and removes the temporary directory",
+        "refuses a missing csc.exe, skips the probe and removes the temporary directory",
+        "refuses a failing probe and removes the temporary directory"
+      ],
+      "criteria": ["C3"]
+    },
+    {
+      "path": "tests/tooling/verifyWindows.test.ts",
+      "symbols": [
+        "refuses without Windows access and compiles nothing",
+        "exempts the task on %s when no Windows file changed and Windows is unreachable",
+        "refuses a %s Windows change",
+        "refuses a source moved out of native/windows",
+        "refuses to guess without origin/main",
+        "never exempts with Windows access on %s and propagates the full verification"
+      ],
+      "criteria": ["C6"]
+    },
+    {
+      "path": "tests/tooling/verifyWindows.test.ts",
+      "symbols": [
+        "runs the task gate in task and the full gate in feature and release, without profiles",
+        "defines the npm scripts that the catalog runs"
+      ],
+      "criteria": ["C5"]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "tests/tooling/verifyWindows.test.ts",
+      "symbols": [
+        "createWorkspace",
+        "commitProject",
+        "copyScript",
+        "installWindowsTools",
+        "runGate",
+        "WSL",
+        "GIT_FOR_WINDOWS",
+        "LINUX_WITHOUT_INTEROP",
+        "MACOS"
+      ]
+    }
+  ],
+  "limitations": [
+    "uname, cmd.exe, wslpath, cygpath e csc.exe são falsos; nenhum teste compila nem executa código Windows real.",
+    "Aviso real não é simulado: o csc falso falha por decisão do teste, então /warnaserror+ é conferido só como argumento (C1), não como transformação de aviso em erro (C3).",
+    "A execução real no WSL2 e no Windows nativo, a sandbox dos agentes e o gate do Runner não são comprovados por estes testes; ficam para docs/evidence/T110.md (C1, C2, C8).",
+    "No Git for Windows, uname, cygpath e cmd.exe são falsos; o sh real do Git for Windows não é executado.",
+    "A dispensa da etapa task roda num repositório temporário com origin/main criado pelo teste; Darwin é só o uname falso, e o macOS real não é executado.",
+    "Só arquivos .cs chegam ao csc é conferido; um arquivo que não é .cs copiado para o temporário não muda os argumentos e não é reprovado.",
+    "Mensagens do gate são conferidas por padrão (compila, csc ou compil, autoteste ou self-test, DISPENSADO, compilad), não pelo texto exato.",
+    "O catálogo é lido como JSON e confere ids, comandos, etapas, timeout e ausência de profiles; a validação pelo schema gates-0.1.0 cabe ao Runner.",
+    "O interop real do WSL não é simulado além de cmd.exe e wslpath; caminhos UNC do tipo wsl.localhost não são cobertos.",
+    "C4 é conferido só pelo git status do projeto e pelos argumentos da sonda; escrita fora do projeto e do temporário não é observada.",
+    "Interrupção por sinal, com o trap, não é testada; as falhas cobertas são erro de compilação, csc ausente e autoteste com saída 1.",
+    "Recusas esperam código 1 e a propagação espera o código do script completo (7), como em verifySwiftTask.test.ts; o plano não fixa esses códigos.",
+    "C7 (documentação) e C8 (evidência) não têm caso Vitest; são conferidos por revisão e pelos gates.",
+    "A implementação de referência descartável relatada no handoff 3-tester.json, recusado, não foi repetida nesta sessão; a validação dos mutantes fica para o developer e o reviewer."
+  ]
+}

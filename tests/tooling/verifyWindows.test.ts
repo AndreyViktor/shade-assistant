@@ -261,6 +261,19 @@ describe('verify-windows gate', () => {
     expect(readdirSync(winTemp())).toEqual([]);
   });
 
+  it('refuses a missing csc.exe, skips the probe and removes the temporary directory', () => {
+    rmSync(join(winRoot, 'Windows', 'Microsoft.NET'), {
+      recursive: true,
+      force: true,
+    });
+    const result = runGate('scripts/verify-windows.sh', WSL);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout + result.stderr).toMatch(/csc|compil/i);
+    expect(existsSync(join(logs, 'selftest.args'))).toBe(false);
+    expect(readdirSync(winTemp())).toEqual([]);
+  });
+
   it('refuses a failing probe and removes the temporary directory', () => {
     installWindowsTools({ selfTestFails: true });
     const result = runGate('scripts/verify-windows.sh', WSL);
