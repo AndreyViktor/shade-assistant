@@ -4,6 +4,7 @@
 from hashlib import sha256
 import os
 from pathlib import Path
+import subprocess
 import sys
 
 
@@ -24,7 +25,11 @@ def main() -> int:
         if sha256(runner.read_bytes()).hexdigest() != RUNNER_SHA256:
             print(f"ERRO: o Runner Flexus difere do baseline validado para o piloto: {runner}", file=sys.stderr)
             return 1
-        os.execv(sys.executable, [sys.executable, str(runner), "--project-dir", str(project), *sys.argv[1:]])
+        command = [sys.executable, str(runner), "--project-dir", str(project), *sys.argv[1:]]
+        if os.name == "nt":
+            # No Windows, execv encerra o processo pai com 0 e perde o código de saída do Runner.
+            return subprocess.run(command, check=False).returncode
+        os.execv(sys.executable, command)
     except OSError as exc:
         print(f"ERRO: não foi possível iniciar o Runner Flexus em {runner}. Confira FLEXUS_DIR. {exc}", file=sys.stderr)
         return 1
